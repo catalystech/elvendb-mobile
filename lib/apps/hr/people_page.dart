@@ -301,7 +301,7 @@ class _LeaveCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 18, 14, 14),
       decoration: BoxDecoration(
         color: d.accent,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -344,7 +344,7 @@ class _LeaveCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8, right: 6),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(13),
                 child: Stack(
                   children: [
                     Positioned.fill(
@@ -357,7 +357,7 @@ class _LeaveCard extends StatelessWidget {
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: on.withValues(alpha: .2),
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                         ),
                       ),

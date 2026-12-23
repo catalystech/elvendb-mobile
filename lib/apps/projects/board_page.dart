@@ -199,7 +199,7 @@ class _BoardPageState extends State<BoardPage> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: on ? d.ink : d.card,
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: on ? d.ink : d.faint),
                         ),
                         child: Text(

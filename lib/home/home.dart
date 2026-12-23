@@ -482,7 +482,7 @@ class _Split extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
               decoration: BoxDecoration(
                 color: d.card,
-                borderRadius: BorderRadius.circular(left == null ? 28 : 24),
+                borderRadius: BorderRadius.circular(left == null ? 20 : 15),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,10 +509,10 @@ class _Split extends StatelessWidget {
             ),
           );
     return Container(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: d.isDark ? d.accent : const Color(0xFF4F46E5),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -623,11 +623,11 @@ class _DueTile extends StatelessWidget {
     return Surface(
       color: d.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: d.faint),
       ),
       child: Tap(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         onTap: () => Navigator.of(
           context,
         ).push(deckRoute(builder: (_) => TaskPage(taskId: task.id))),

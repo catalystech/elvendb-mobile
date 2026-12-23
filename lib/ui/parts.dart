@@ -20,7 +20,7 @@ class DeckCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(20),
-    this.radius = 28,
+    this.radius = 20,
     this.raised = false,
     this.color,
   });
@@ -221,7 +221,7 @@ Future<T?> deckSheet<T>(BuildContext context, WidgetBuilder builder) {
     barrierColor: const Color(0x660F172A),
     builder: (context) => ShadSheet(
       backgroundColor: d.card,
-      radius: const BorderRadius.vertical(top: Radius.circular(28)),
+      radius: const BorderRadius.vertical(top: Radius.circular(22)),
       border: const Border(),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       closeIcon: const SizedBox.shrink(),
@@ -1020,7 +1020,7 @@ class Tray extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.color,
-    this.radius = 32,
+    this.radius = 20,
   });
 
   final Widget child;

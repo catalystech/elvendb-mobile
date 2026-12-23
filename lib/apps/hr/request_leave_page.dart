@@ -342,7 +342,7 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
             decoration: BoxDecoration(
               color: d.card,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: d.faint),
             ),
             child: DeckField(

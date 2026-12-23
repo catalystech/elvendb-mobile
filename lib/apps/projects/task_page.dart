@@ -330,7 +330,7 @@ class _TaskPageState extends State<TaskPage> {
             padding: const EdgeInsets.fromLTRB(20, 14, 14, 14),
             decoration: BoxDecoration(
               color: Deck.light.ink,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(18),
               border: Deck.of(context).isDark
                   ? Border.all(color: d.faint)
                   : null,
@@ -376,9 +376,9 @@ class _TaskPageState extends State<TaskPage> {
                 if (t.canEdit)
                   Surface(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(18),
                     child: Tap(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(18),
                       onTap: _timer,
                       child: Container(
                         height: 48,
@@ -477,7 +477,7 @@ class _TaskPageState extends State<TaskPage> {
                         color: d.card,
                         shape: StadiumBorder(side: BorderSide(color: d.faint)),
                         child: Tap(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(18),
                           onTap: t.canEdit ? _pickStatus : null,
                           child: Container(
                             height: 44,
@@ -544,7 +544,7 @@ class _TaskPageState extends State<TaskPage> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: d.card,
-                            borderRadius: BorderRadius.circular(26),
+                            borderRadius: BorderRadius.circular(18),
                             border: Border.all(color: d.faint),
                           ),
                           child: DeckField(
@@ -599,11 +599,11 @@ class _Row extends StatelessWidget {
       child: Surface(
         color: color ?? d.card,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           side: color == null ? BorderSide(color: d.faint) : BorderSide.none,
         ),
         child: Tap(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
