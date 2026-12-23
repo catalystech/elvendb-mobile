@@ -78,4 +78,6 @@ class Iconsax {
     0xebe0,
     fontFamily: 'Iconsax',
   );
+  static const airplane_outline = IconData(0xebb0, fontFamily: 'Iconsax');
+  static const task_outline = IconData(0xeec7, fontFamily: 'Iconsax');
 }

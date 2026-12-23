@@ -1012,3 +1012,175 @@ class _Bouncy extends ScrollBehavior {
   @override
   Widget buildOverscrollIndicator(context, child, details) => child;
 }
+
+/// A soft panel that holds a group: no edge, a tint a step off the page.
+class Tray extends StatelessWidget {
+  const Tray({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+    this.color,
+    this.radius = 32,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+  final Color? color;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: padding,
+    decoration: BoxDecoration(
+      color: color ?? Deck.of(context).sunk,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+    child: child,
+  );
+}
+
+enum Mark { check, cross }
+
+/// A tick or a cross, drawn so both have the same weight.
+class MarkIcon extends StatelessWidget {
+  const MarkIcon(this.mark, {super.key, required this.color, this.size = 18});
+
+  final Mark mark;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _MarkPainter(mark, color));
+}
+
+class _MarkPainter extends CustomPainter {
+  _MarkPainter(this.mark, this.color);
+
+  final Mark mark;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * .11
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path();
+    if (mark == Mark.check) {
+      path
+        ..moveTo(w * .2, w * .53)
+        ..lineTo(w * .42, w * .74)
+        ..lineTo(w * .8, w * .28);
+    } else {
+      path
+        ..moveTo(w * .26, w * .26)
+        ..lineTo(w * .74, w * .74)
+        ..moveTo(w * .74, w * .26)
+        ..lineTo(w * .26, w * .74);
+    }
+    canvas.drawPath(path, pen);
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) =>
+      old.mark != mark || old.color != color;
+}
+
+/// A round button that does one thing: filled when it is the main one.
+class RoundAction extends StatelessWidget {
+  const RoundAction({
+    super.key,
+    required this.label,
+    required this.child,
+    required this.onPressed,
+    this.filled = false,
+    this.busy = false,
+    this.size = 44,
+    this.color,
+  });
+
+  final String label;
+  final Widget child;
+  final VoidCallback? onPressed;
+  final bool filled;
+  final bool busy;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      enabled: onPressed != null,
+      child: Tap(
+        onTap: onPressed == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onPressed!();
+              },
+        child: Opacity(
+          opacity: onPressed == null && !busy ? .4 : 1,
+          child: Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: filled ? (color ?? d.accent) : d.card,
+              shape: BoxShape.circle,
+              border: filled ? null : Border.all(color: d.faint),
+            ),
+            child: busy
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: DeckRing(
+                      strokeWidth: 2.2,
+                      color: filled ? d.onAccent : d.muted,
+                    ),
+                  )
+                : child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small pill of words: a date, a count, a state.
+class DeckPill extends StatelessWidget {
+  const DeckPill(this.text, {super.key, this.color, this.onColor});
+
+  final String text;
+  final Color? color;
+  final Color? onColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: color ?? d.sunk,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: 12,
+          height: 1.2,
+          fontWeight: FontWeight.w700,
+          color: onColor ?? d.ink,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}

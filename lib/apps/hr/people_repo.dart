@@ -16,6 +16,7 @@ class Person {
     this.email = '',
     this.mobile = '',
     this.awayUntil,
+    this.cameIn = false,
   });
 
   final String id;
@@ -27,6 +28,9 @@ class Person {
 
   /// The last day of approved leave covering today; null when in.
   final DateTime? awayUntil;
+
+  /// Has clocked in today.
+  final bool cameIn;
 }
 
 /// The signed-in person's attendance today.
@@ -54,6 +58,11 @@ class People {
   /// Null where the workspace keeps no attendance.
   final ClockDay? clock;
   final bool linked;
+
+  List<Person> get present => [
+    for (final p in everyone)
+      if (p.cameIn && p.awayUntil == null) p,
+  ];
 
   List<Person> get away => [
     for (final p in everyone)
@@ -102,6 +111,16 @@ class PeopleRepo {
         );
       }
     }
+    // Everyone's attendance today, where this role may read it.
+    final inToday = <String>{};
+    if (Hr.tableOrNull('attendance') != null && _c('checkIn') != null) {
+      try {
+        for (final r in await HrData.attendance(today, tomorrow)) {
+          final who = HrData.attendanceEmployee(r);
+          if (who != null && r.data[_c('checkIn')] != null) inToday.add(who);
+        }
+      } catch (_) {}
+    }
     return People(
       linked: me != null,
       kinds: kinds,
@@ -118,6 +137,7 @@ class PeopleRepo {
               email: text(r, 'email'),
               mobile: text(r, 'mobile'),
               awayUntil: until[r.$id],
+              cameIn: inToday.contains(r.$id),
             ),
       ],
     );

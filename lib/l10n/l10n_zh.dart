@@ -465,4 +465,67 @@ class SZh extends S {
 
   @override
   String get daysLeftLabel => '剩余天数';
+
+  @override
+  String goodMorning(String name) {
+    return '早上好，$name';
+  }
+
+  @override
+  String goodAfternoon(String name) {
+    return '下午好，$name';
+  }
+
+  @override
+  String goodEvening(String name) {
+    return '晚上好，$name';
+  }
+
+  @override
+  String get inToday => '今日在岗';
+
+  @override
+  String youAreIn(String time) {
+    return '你已于 $time 上班';
+  }
+
+  @override
+  String get youAreNotIn => '你还没有打卡';
+
+  @override
+  String youLeft(String time) {
+    return '你已于 $time 下班';
+  }
+
+  @override
+  String legendIn(int n) {
+    return '在岗 $n';
+  }
+
+  @override
+  String legendAway(int n) {
+    return '休假 $n';
+  }
+
+  @override
+  String legendOut(int n) {
+    return '未到 $n';
+  }
+
+  @override
+  String get openTasks => '进行中\n的任务';
+
+  @override
+  String get leaveDaysLeft => '剩余\n假期天数';
+
+  @override
+  String get needsYou => '待你处理';
+
+  @override
+  String get leaveBalance => '今年剩余假期';
+
+  @override
+  String ofTotal(String n) {
+    return '共 $n';
+  }
 }

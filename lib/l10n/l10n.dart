@@ -837,6 +837,96 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Days left'**
   String get daysLeftLabel;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String goodMorning(String name);
+
+  /// No description provided for @goodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String goodAfternoon(String name);
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String goodEvening(String name);
+
+  /// No description provided for @inToday.
+  ///
+  /// In en, this message translates to:
+  /// **'In today'**
+  String get inToday;
+
+  /// No description provided for @youAreIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in since {time}'**
+  String youAreIn(String time);
+
+  /// No description provided for @youAreNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t clocked in'**
+  String get youAreNotIn;
+
+  /// No description provided for @youLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You clocked out at {time}'**
+  String youLeft(String time);
+
+  /// No description provided for @legendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In {n}'**
+  String legendIn(int n);
+
+  /// No description provided for @legendAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Away {n}'**
+  String legendAway(int n);
+
+  /// No description provided for @legendOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in yet {n}'**
+  String legendOut(int n);
+
+  /// No description provided for @openTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Open\ntasks'**
+  String get openTasks;
+
+  /// No description provided for @leaveDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of\nleave left'**
+  String get leaveDaysLeft;
+
+  /// No description provided for @needsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get needsYou;
+
+  /// No description provided for @leaveBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave left this year'**
+  String get leaveBalance;
+
+  /// No description provided for @ofTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {n}'**
+  String ofTotal(String n);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

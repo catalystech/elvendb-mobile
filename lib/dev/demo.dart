@@ -292,6 +292,7 @@ class Demo {
     everyone: [
       Person(
         id: 'e1',
+        cameIn: true,
         name: '陈伟',
         role: 'Operations Manager',
         department: 'Operations',
@@ -316,6 +317,7 @@ class Demo {
       ),
       Person(
         id: 'e4',
+        cameIn: clockDay.cameIn != null,
         name: '王丽',
         role: 'Project Lead',
         department: 'Operations',
@@ -323,6 +325,7 @@ class Demo {
       ),
       Person(
         id: 'e5',
+        cameIn: true,
         name: '赵敏',
         role: 'Warehouse Supervisor',
         department: 'Operations',
@@ -331,6 +334,7 @@ class Demo {
       ),
       Person(
         id: 'e6',
+        cameIn: true,
         name: 'Marco Bianchi',
         role: 'Sales, Europe',
         department: 'Sales',
@@ -338,6 +342,7 @@ class Demo {
       ),
       Person(
         id: 'e7',
+        cameIn: true,
         name: '孙悦',
         role: 'HR Officer',
         department: 'People',

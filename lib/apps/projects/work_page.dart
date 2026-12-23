@@ -115,7 +115,7 @@ class _WorkPageState extends State<WorkPage> {
               if (w.projects.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 SizedBox(
-                  height: 148,
+                  height: 178,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -123,7 +123,7 @@ class _WorkPageState extends State<WorkPage> {
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
                     itemBuilder: (context, i) => _ProjectCard(
                       project: w.projects[i],
-                      lead: i == 0,
+                      index: i,
                       onTap: () => _open(BoardPage(project: w.projects[i])),
                     ),
                   ),
@@ -171,108 +171,99 @@ class _WorkPageState extends State<WorkPage> {
 Color lateColor(BuildContext context) =>
     Deck.of(context).isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
 
-/// A project as a card: the first on the ink, the rest white.
+/// A project as a card, each in a tint of its own.
 class _ProjectCard extends StatelessWidget {
   const _ProjectCard({
     required this.project,
-    required this.lead,
+    required this.index,
     required this.onTap,
   });
 
   final WorkProject project;
-  final bool lead;
+  final int index;
   final VoidCallback onTap;
+
+  static const _tints = [
+    (Color(0xFFE8EAFF), Color(0xFF3730A3)),
+    (Color(0xFFDDF3F7), Color(0xFF155E75)),
+    (Color(0xFFFBEED5), Color(0xFF92400E)),
+    (Color(0xFFFBE4EF), Color(0xFF9D174D)),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final dark = Deck.of(context).isDark;
-    final onInk = lead && !dark;
-    final fg = onInk ? Colors.white : d.ink;
-    final sub = onInk ? const Color(0xFFCBD5E1) : d.muted;
+    final (soft, deep) = _tints[index % _tints.length];
+    final bg = d.isDark ? Color.lerp(d.card, deep, .35)! : soft;
+    final fg = d.isDark ? soft : deep;
     final lang = Localizations.localeOf(context).languageCode;
-    final due = project.due == null
-        ? null
-        : s.dueOn(
-            DateFormat(
-              lang == 'zh' ? 'M月d日' : 'd MMM',
-              lang,
-            ).format(project.due!),
-          );
-    return Surface(
-      color: onInk ? d.ink : d.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: onInk ? BorderSide.none : BorderSide(color: d.faint),
-      ),
-      child: Tap(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: SizedBox(
-          width: 208,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Tap(
+      onTap: onTap,
+      child: Container(
+        width: 216,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              project.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 17,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.2,
+                color: d.ink,
+              ),
+            ),
+            const Spacer(),
+            Row(
               children: [
-                Text(
-                  project.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 17,
-                    height: 1.2,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.2,
-                    color: fg,
+                Expanded(
+                  child: Text(
+                    s.pctDone(project.progress),
+                    style: TextStyle(fontSize: 13, color: d.ink),
                   ),
                 ),
-                const Spacer(),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '${project.progress}%',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.5,
-                        color: fg,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                if (project.open > 0)
+                  Text(
+                    s.openCount(project.open),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        [
-                          if (project.open > 0) s.openCount(project.open),
-                          ?due,
-                        ].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style: TextStyle(fontSize: 12, color: sub),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: DeckBar(
-                    value: project.progress / 100,
-                    minHeight: 5,
-                    backgroundColor: onInk ? const Color(0x33FFFFFF) : d.sunk,
-                    color: onInk
-                        ? Colors.white
-                        : Deck.appHue(Pm.appId, Deck.brightnessOf(context)),
                   ),
-                ),
               ],
             ),
-          ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: DeckBar(
+                value: project.progress / 100,
+                minHeight: 6,
+                backgroundColor: d.card.withValues(alpha: d.isDark ? .2 : .8),
+                color: fg,
+              ),
+            ),
+            if (project.due != null) ...[
+              const SizedBox(height: 12),
+              DeckPill(
+                DateFormat(
+                  lang == 'zh' ? 'M月d日' : 'd MMM',
+                  lang,
+                ).format(project.due!),
+                color: d.card,
+                onColor: fg,
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -357,28 +348,8 @@ class TaskRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            if (due != null)
-                              TextSpan(
-                                text: due,
-                                style: bucket == 'late'
-                                    ? TextStyle(
-                                        color: lateColor(context),
-                                        fontWeight: FontWeight.w600,
-                                      )
-                                    : null,
-                              ),
-                            if (due != null &&
-                                (showProject ? task.project : task.assignee)
-                                    .isNotEmpty)
-                              const TextSpan(text: ' · '),
-                            TextSpan(
-                              text: showProject ? task.project : task.assignee,
-                            ),
-                          ],
-                        ),
+                      Text(
+                        showProject ? task.project : task.assignee,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DeckText.small(d),
@@ -386,6 +357,22 @@ class TaskRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (due != null) ...[
+                  const SizedBox(width: 10),
+                  DeckPill(
+                    due,
+                    color: bucket == 'late'
+                        ? lateColor(context).withValues(alpha: .1)
+                        : bucket == 'today'
+                        ? d.ink
+                        : d.sunk,
+                    onColor: bucket == 'late'
+                        ? lateColor(context)
+                        : bucket == 'today'
+                        ? d.ground
+                        : d.ink,
+                  ),
+                ],
                 ?trailing,
               ],
             ),

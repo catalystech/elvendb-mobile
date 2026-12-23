@@ -472,4 +472,67 @@ class SEn extends S {
 
   @override
   String get daysLeftLabel => 'Days left';
+
+  @override
+  String goodMorning(String name) {
+    return 'Good morning, $name';
+  }
+
+  @override
+  String goodAfternoon(String name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String goodEvening(String name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String get inToday => 'In today';
+
+  @override
+  String youAreIn(String time) {
+    return 'You\'re in since $time';
+  }
+
+  @override
+  String get youAreNotIn => 'You haven\'t clocked in';
+
+  @override
+  String youLeft(String time) {
+    return 'You clocked out at $time';
+  }
+
+  @override
+  String legendIn(int n) {
+    return 'In $n';
+  }
+
+  @override
+  String legendAway(int n) {
+    return 'Away $n';
+  }
+
+  @override
+  String legendOut(int n) {
+    return 'Not in yet $n';
+  }
+
+  @override
+  String get openTasks => 'Open\ntasks';
+
+  @override
+  String get leaveDaysLeft => 'Days of\nleave left';
+
+  @override
+  String get needsYou => 'Needs you';
+
+  @override
+  String get leaveBalance => 'Leave left this year';
+
+  @override
+  String ofTotal(String n) {
+    return 'of $n';
+  }
 }

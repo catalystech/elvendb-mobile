@@ -6,6 +6,9 @@ import 'package:elvendb/apps/hr/leave_actions.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/people_page.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
+import 'package:elvendb/apps/hr/presence.dart';
+import 'package:elvendb/apps/projects/work_page.dart' show workToday;
+import 'package:elvendb/apps/projects/work_repo.dart';
 import 'package:elvendb/home/inbox.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/tide.dart';
@@ -29,6 +32,9 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   HomeFeed? _feed;
   People? _people;
+  Work? _work;
+  String? _busyId;
+  bool _clocking = false;
   int _at = 0;
   String? _deciding;
 
@@ -46,10 +52,17 @@ class _HomePageState extends State<HomePage> {
         people = await PeopleRepo.load();
       } catch (_) {}
     }
+    Work? work;
+    if (kDemo || Core.instance.central.appInstalled(Pm.appId)) {
+      try {
+        work = await WorkRepo.load();
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() {
       _feed = feed;
       _people = people;
+      _work = work;
       _at = _at.clamp(0, feed.asks.isEmpty ? 0 : feed.asks.length - 1);
     });
   }
@@ -70,6 +83,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _decide(LeaveAsk ask, bool approve) async {
     final s = S.of(context);
     if (_deciding != null) return;
+    _busyId = ask.id;
     final row = ask.row;
     if (row != null && approve) {
       setState(() => _deciding = 'approve');
@@ -139,88 +153,110 @@ class _HomePageState extends State<HomePage> {
     return go == true;
   }
 
+  Future<void> _clock() async {
+    setState(() => _clocking = true);
+    await clockNow(context, _people!.clock!);
+    if (!mounted) return;
+    _clocking = false;
+    _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
     final me = Core.instance.current;
     final feed = _feed;
-    final lang = Localizations.localeOf(context).languageCode;
-    final today = DateFormat(
-      lang == 'zh' ? 'M月d日 EEE' : 'EEE d MMM',
-      lang,
-    ).format(DateTime.now());
-
     final people = _people;
-    final dark = Deck.of(context).isDark;
+    final work = _work;
+    final lang = Localizations.localeOf(context).languageCode;
+    final now = DateTime.now();
+    final today = DateFormat(
+      lang == 'zh' ? 'M月d日 EEEE' : 'EEEE, d MMM',
+      lang,
+    ).format(now);
+    // Family name first for CJK, so the whole name; else the first name.
+    final full = me?.displayName ?? '';
+    final latin = RegExp(r'^[\x00-\u024F]+$').hasMatch(full);
+    final first = (me?.firstname ?? '').trim();
+    final name = latin && first.isNotEmpty ? first : full;
+    final hello = now.hour < 12
+        ? s.goodMorning(name)
+        : now.hour < 18
+        ? s.goodAfternoon(name)
+        : s.goodEvening(name);
+    final kinds = people?.kinds.where((k) => k.limited).toList() ?? const [];
+    final late =
+        work?.tasks.where((t) => t.bucket(workToday()) == 'late').length ?? 0;
+
     return Stack(
       children: [
-        // The desktop's sea of light, low on the page.
-        if (_feed != null && _feed!.asks.isEmpty)
+        // The desktop's sea of light, low on the page when little is on it.
+        if (feed != null && feed.asks.isEmpty && feed.due.isEmpty)
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            height: 260,
+            height: 240,
             child: IgnorePointer(
-              child: Opacity(
-                opacity: dark ? .5 : .55,
-                child: Tide(dark: dark),
-              ),
+              child: Opacity(opacity: .55, child: Tide(dark: d.isDark)),
             ),
           ),
         SafeArea(
           bottom: false,
           child: DeckRefresh(
             color: d.accent,
-            backgroundColor: d.card,
             onRefresh: _load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
               children: [
                 Row(
                   children: [
-                    PersonDisc(name: me?.displayName ?? ''),
-                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            me?.displayName ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DeckText.strong(d),
-                          ),
-                          Text(
                             '${Core.instance.container.name} · $today',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: DeckText.small(d).copyWith(fontSize: 12),
+                            style: DeckText.small(d).copyWith(fontSize: 14),
+                          ),
+                          const SizedBox(height: 2),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              hello,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: DeckText.title(d).copyWith(fontSize: 26),
+                            ),
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(width: 12),
                     if (feed != null)
                       Stack(
                         children: [
                           RoundButton(
                             icon: Iconsax.notification_outline,
                             label: s.notifications,
+                            size: 48,
                             onPressed: () => Navigator.of(context).push(
                               deckRoute(builder: (_) => InboxPage(feed: feed)),
                             ),
                           ),
                           if (feed.asks.isNotEmpty || feed.due.isNotEmpty)
                             Positioned(
-                              top: 10,
-                              right: 11,
+                              top: 12,
+                              right: 13,
                               child: Container(
                                 width: 9,
                                 height: 9,
                                 decoration: BoxDecoration(
-                                  color: d.accent,
+                                  color: const Color(0xFFEF4444),
                                   shape: BoxShape.circle,
                                   border: Border.all(color: d.card, width: 1.5),
                                 ),
@@ -230,73 +266,101 @@ class _HomePageState extends State<HomePage> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
                 if (feed == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 120),
-                    child: Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: DeckRing(strokeWidth: 2.4, color: d.muted),
-                      ),
-                    ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 140),
+                    child: DeckLoading(),
                   )
                 else ...[
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      feed.asks.isEmpty
-                          ? s.allClear
-                          : s.thingsNeedYou(feed.asks.length),
-                      style: DeckText.headline(d),
+                  if (people != null && people.everyone.isNotEmpty) ...[
+                    PresenceTray(
+                      people: people,
+                      busy: _clocking,
+                      onClock: _clock,
                     ),
-                  ),
-                  if (feed.asks.isEmpty) ...[
+                    const SizedBox(height: 12),
+                  ],
+                  if (work != null || kinds.isNotEmpty) ...[
+                    _Split(
+                      open: work?.tasks.length,
+                      late: late,
+                      leave: kinds.isEmpty ? null : kinds.first.left,
+                      onLeave: () => openRequestLeave(context),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (feed.asks.isNotEmpty) ...[
+                    Tray(
+                      padding: const EdgeInsets.fromLTRB(22, 20, 16, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  s.needsYou,
+                                  style: DeckText.title(
+                                    d,
+                                  ).copyWith(fontSize: 20),
+                                ),
+                              ),
+                              Container(
+                                width: 30,
+                                height: 30,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: d.ink,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  '${feed.asks.length}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: d.ground,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                            alignment: Alignment.topCenter,
+                            child: Column(
+                              children: [
+                                for (final a in feed.asks)
+                                  _AskRow(
+                                    key: ValueKey(a.id),
+                                    ask: a,
+                                    deciding: _busyId == a.id
+                                        ? _deciding
+                                        : null,
+                                    locked: _deciding != null,
+                                    onDecide: (ok) => _decide(a, ok),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ] else if (feed.due.isEmpty &&
+                      people == null &&
+                      work == null) ...[
+                    Text(s.allClear, style: DeckText.headline(d)),
                     const SizedBox(height: 8),
                     Text(
                       s.allClearSub,
                       style: DeckText.body(d).copyWith(color: d.muted),
                     ),
-                  ] else ...[
-                    const SizedBox(height: 14),
-                    _Stack(
-                      behind: feed.asks.length - 1 - _at,
-                      onSwipe: (forward) => setState(() {
-                        _at = (_at + (forward ? 1 : -1)).clamp(
-                          0,
-                          feed.asks.length - 1,
-                        );
-                      }),
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 320),
-                        switchInCurve: Curves.easeOutCubic,
-                        switchOutCurve: Curves.easeInCubic,
-                        transitionBuilder: (child, a) => FadeTransition(
-                          opacity: a,
-                          child: SlideTransition(
-                            position: Tween(
-                              begin: const Offset(0, .06),
-                              end: Offset.zero,
-                            ).animate(a),
-                            child: child,
-                          ),
-                        ),
-                        child: _AskCard(
-                          key: ValueKey(feed.asks[_at].id),
-                          ask: feed.asks[_at],
-                          index: _at + 1,
-                          count: feed.asks.length,
-                          deciding: _deciding,
-                          onDecide: (ok) => _decide(feed.asks[_at], ok),
-                        ),
-                      ),
-                    ),
                   ],
                   if (feed.due.isNotEmpty) ...[
-                    const SizedBox(height: 22),
-                    Text(s.dueToday, style: DeckText.label(d)),
-                    const SizedBox(height: 10),
+                    DeckSection(s.dueToday, trailing: '${feed.due.length}'),
                     for (var i = 0; i < feed.due.length; i += 2)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -316,41 +380,6 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                   ],
-                  if (people?.clock != null) ...[
-                    const SizedBox(height: 12),
-                    ClockCard(
-                      day: people!.clock!,
-                      onPressed: () async {
-                        await clockNow(context, people.clock!);
-                        _load();
-                      },
-                    ),
-                  ],
-                  if (people != null && people.away.isNotEmpty) ...[
-                    const SizedBox(height: 22),
-                    Text(s.awayToday, style: DeckText.label(d)),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        for (final a in people.away.take(4))
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: PersonDisc(name: a.name, size: 36),
-                          ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            people.away
-                                .map((a) => a.name)
-                                .join(lang == 'zh' ? '、' : ', '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DeckText.body(d).copyWith(color: d.muted),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                   if (feed.failed) ...[
                     const SizedBox(height: 16),
                     Text(s.couldNotLoad, style: DeckText.small(d)),
@@ -365,64 +394,152 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// The card on top with the edges of the ones waiting behind it. A swipe
-/// left or right moves through them.
-class _Stack extends StatelessWidget {
-  const _Stack({
-    required this.child,
-    required this.behind,
-    required this.onSwipe,
-  });
+/// Two numbers side by side: work on the accent, leave on white set
+/// into it.
+class _Split extends StatelessWidget {
+  const _Split({this.open, this.late = 0, this.leave, required this.onLeave});
 
-  final Widget child;
-  final int behind;
-  final ValueChanged<bool> onSwipe;
+  final int? open;
+  final int late;
+  final double? leave;
+  final VoidCallback onLeave;
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
-    final dark = Deck.of(context).isDark;
-    Widget edge(double inset, double top, double alpha) => Positioned(
-      top: top,
-      left: inset,
-      right: inset,
-      height: 40,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color.lerp(d.ground, dark ? d.card : d.muted, alpha),
-          borderRadius: BorderRadius.circular(26),
-        ),
+    final s = S.of(context);
+    Widget chip(IconData icon, Color bg, Color fg) => Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
       ),
+      child: Icon(icon, size: 20, color: fg),
     );
-    return GestureDetector(
-      onHorizontalDragEnd: (details) {
-        final v = details.primaryVelocity ?? 0;
-        if (v.abs() > 200) onSwipe(v < 0);
-      },
-      child: Stack(
-        children: [
-          if (behind > 1) edge(28, 0, dark ? .45 : .16),
-          if (behind > 0) edge(14, 8, dark ? .7 : .09),
-          Padding(padding: const EdgeInsets.only(top: 16), child: child),
-        ],
+    Widget figure(String n, String words, Color fg, Color sub) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          n,
+          style: TextStyle(
+            fontSize: 34,
+            height: 1,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1,
+            color: fg,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            words,
+            style: TextStyle(fontSize: 12, height: 1.25, color: sub),
+          ),
+        ),
+      ],
+    );
+    final onAccent = d.isDark ? d.ink : const Color(0xFFFFFFFF);
+    final left = open == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    chip(
+                      Iconsax.task_square_outline,
+                      onAccent.withValues(alpha: .16),
+                      onAccent,
+                    ),
+                    const Spacer(),
+                    if (late > 0)
+                      DeckPill(
+                        s.overdueCount(late),
+                        color: onAccent.withValues(alpha: .16),
+                        onColor: onAccent,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                figure(
+                  '$open',
+                  s.openTasks,
+                  onAccent,
+                  onAccent.withValues(alpha: .8),
+                ),
+              ],
+            ),
+          );
+    final right = leave == null
+        ? null
+        : Tap(
+            onTap: onLeave,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              decoration: BoxDecoration(
+                color: d.card,
+                borderRadius: BorderRadius.circular(left == null ? 28 : 24),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      chip(
+                        Iconsax.airplane_outline,
+                        d.accentSoft,
+                        d.onAccentSoft,
+                      ),
+                      const Spacer(),
+                      Icon(
+                        Iconsax.arrow_right_3_outline,
+                        size: 18,
+                        color: d.muted,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  figure(HrData.days(leave!), s.leaveDaysLeft, d.ink, d.muted),
+                ],
+              ),
+            ),
+          );
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: d.isDark ? d.accent : const Color(0xFF4F46E5),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (left != null) Expanded(child: left),
+            if (right != null) Expanded(child: right),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _AskCard extends StatelessWidget {
-  const _AskCard({
+/// A request waiting on this person: who, what, and the two answers.
+class _AskRow extends StatelessWidget {
+  const _AskRow({
     super.key,
     required this.ask,
-    required this.index,
-    required this.count,
     required this.deciding,
+    required this.locked,
     required this.onDecide,
   });
 
   final LeaveAsk ask;
-  final int index, count;
   final String? deciding;
+  final bool locked;
   final ValueChanged<bool> onDecide;
 
   @override
@@ -430,98 +547,59 @@ class _AskCard extends StatelessWidget {
     final d = Deck.of(context);
     final s = S.of(context);
     final lang = Localizations.localeOf(context).languageCode;
-    final fmt = DateFormat(lang == 'zh' ? 'M月d日 EEE' : 'EEE d MMM', lang);
+    final fmt = DateFormat(lang == 'zh' ? 'M月d日' : 'd MMM', lang);
     final from = ask.from, to = ask.to;
     final dates = from == null
         ? ''
         : to == null || sameDay(from, to)
         ? fmt.format(from)
         : '${fmt.format(from)} – ${fmt.format(to)}';
-    final whole = ask.days == ask.days.roundToDouble();
-    return DeckCard(
-      raised: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: Deck.appHue(Hr.appId, Deck.brightnessOf(context)),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  s.leaveRequest,
-                  style: DeckText.label(d).copyWith(fontSize: 12),
-                ),
-              ),
-              if (count > 1)
+          PersonDisc(name: ask.person, size: 46),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  s.positionOf(index, count),
-                  style: DeckText.small(d).copyWith(
-                    fontSize: 12,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ask.person,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DeckText.strong(d).copyWith(fontSize: 16),
+                ),
+                Text(
+                  [ask.type, dates].where((x) => x.isNotEmpty).join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DeckText.small(d),
+                ),
+                if (ask.reason.isNotEmpty)
+                  Text(
+                    ask.reason,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DeckText.small(d).copyWith(color: d.ink),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            whole
-                ? s.asksForDaysOff(ask.person, ask.days.toInt())
-                : s.asksForTimeOff(ask.person, HrData.days(ask.days)),
-            style: DeckText.title(d),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            [ask.type, dates].where((x) => x.isNotEmpty).join(' · '),
-            style: DeckText.small(d).copyWith(fontSize: 14),
-          ),
-          if (ask.reason.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: d.sunk,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Text(
-                ask.reason,
-                style: DeckText.body(d).copyWith(fontSize: 14),
-              ),
+              ],
             ),
-          ],
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                flex: 10,
-                child: DeckButton(
-                  label: s.decline,
-                  kind: DeckButtonKind.quiet,
-                  busy: deciding == 'decline',
-                  onPressed: deciding == 'approve'
-                      ? null
-                      : () => onDecide(false),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 14,
-                child: DeckButton(
-                  label: s.approve,
-                  busy: deciding == 'approve',
-                  onPressed: deciding == 'decline'
-                      ? null
-                      : () => onDecide(true),
-                ),
-              ),
-            ],
+          ),
+          const SizedBox(width: 8),
+          RoundAction(
+            label: s.decline,
+            busy: deciding == 'decline',
+            onPressed: locked ? null : () => onDecide(false),
+            child: MarkIcon(Mark.cross, color: d.ink),
+          ),
+          const SizedBox(width: 8),
+          RoundAction(
+            label: s.approve,
+            filled: true,
+            busy: deciding == 'approve',
+            onPressed: locked ? null : () => onDecide(true),
+            child: MarkIcon(Mark.check, color: d.onAccent, size: 20),
           ),
         ],
       ),

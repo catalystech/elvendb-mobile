@@ -351,5 +351,83 @@
       }
     }
   },
-  "daysLeftLabel": "Days left"
+  "daysLeftLabel": "Days left",
+  "goodMorning": "Good morning, {name}",
+  "@goodMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodAfternoon": "Good afternoon, {name}",
+  "@goodAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodEvening": "Good evening, {name}",
+  "@goodEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inToday": "In today",
+  "youAreIn": "You're in since {time}",
+  "@youAreIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "youAreNotIn": "You haven't clocked in",
+  "youLeft": "You clocked out at {time}",
+  "@youLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "legendIn": "In {n}",
+  "@legendIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legendAway": "Away {n}",
+  "@legendAway": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legendOut": "Not in yet {n}",
+  "@legendOut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openTasks": "Open\ntasks",
+  "leaveDaysLeft": "Days of\nleave left",
+  "needsYou": "Needs you",
+  "leaveBalance": "Leave left this year",
+  "ofTotal": "of {n}",
+  "@ofTotal": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

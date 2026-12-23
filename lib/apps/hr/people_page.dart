@@ -3,6 +3,7 @@
 import 'package:elvendb/apps/hr/leave_repo.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
+import 'package:elvendb/apps/hr/presence.dart';
 import 'package:elvendb/apps/hr/request_leave_page.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -158,8 +159,8 @@ class PeoplePageState extends State<PeoplePage> {
                   s.notLinkedMsg,
                   style: DeckText.body(d).copyWith(color: d.muted),
                 ),
-              if (p.clock != null)
-                ClockCard(day: p.clock!, busy: clocking, onPressed: _clock),
+              if (p.everyone.isNotEmpty)
+                PresenceTray(people: p, busy: clocking, onClock: _clock),
               if (p.kinds.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _LeaveCard(
@@ -279,103 +280,8 @@ class PeoplePageState extends State<PeoplePage> {
   }
 }
 
-/// The signed-in person's day on the ink: in, out, and the button for
-/// whichever comes next.
-class ClockCard extends StatelessWidget {
-  const ClockCard({
-    super.key,
-    required this.day,
-    required this.onPressed,
-    this.busy = false,
-  });
-
-  final ClockDay day;
-  final VoidCallback onPressed;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = Deck.of(context);
-    final s = S.of(context);
-    final dark = Deck.of(context).isDark;
-    final t = DateFormat('HH:mm');
-    final done = day.left != null;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 14, 16),
-      decoration: BoxDecoration(
-        color: dark ? d.card : d.ink,
-        borderRadius: BorderRadius.circular(24),
-        border: dark ? Border.all(color: d.faint) : null,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.myDay,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFFA9B4C6),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: Text(
-                    done
-                        ? '${t.format(day.cameIn!)} – ${t.format(day.left!)}'
-                        : day.cameIn != null
-                        ? s.inSince(t.format(day.cameIn!))
-                        : s.notClockedIn,
-                    key: ValueKey('${day.cameIn}${day.left}'),
-                    style: const TextStyle(
-                      fontSize: 22,
-                      height: 1.2,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.4,
-                      color: Colors.white,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (done)
-            Text(
-              s.doneForToday,
-              style: const TextStyle(fontSize: 13, color: Color(0xFFCBD5E1)),
-            )
-          else
-            Surface(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              child: Tap(
-                borderRadius: BorderRadius.circular(24),
-                onTap: busy ? null : onPressed,
-                child: Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  alignment: Alignment.center,
-                  child: Text(
-                    day.cameIn == null ? s.clockIn : s.clockOut,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Deck.light.ink,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Leave left, by type, and the way to ask for some.
+/// Leave left, by type, on the accent: each bar is as full as what
+/// remains of the year's allowance.
 class _LeaveCard extends StatelessWidget {
   const _LeaveCard({required this.kinds, required this.onRequest});
 
@@ -386,80 +292,129 @@ class _LeaveCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
+    final on = d.isDark ? d.ink : const Color(0xFFFFFFFF);
     final shown = [
       for (final k in kinds)
         if (k.limited) k,
-    ].take(3).toList();
-    return DeckCard(
-      radius: 24,
+    ].take(4).toList();
+    return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 14, 14),
+      decoration: BoxDecoration(
+        color: d.accent,
+        borderRadius: BorderRadius.circular(30),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (shown.isNotEmpty) ...[
-            Text(
-              s.daysLeftLabel,
-              style: DeckText.label(d).copyWith(fontSize: 12),
-            ),
-            const SizedBox(height: 10),
-          ],
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final k in shown)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        HrData.days(k.left),
-                        style: TextStyle(
-                          fontSize: 28,
-                          height: 1.1,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -.8,
-                          color: d.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        k.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DeckText.small(d).copyWith(fontSize: 12),
-                      ),
-                    ],
+              Expanded(
+                child: Text(
+                  s.leaveBalance,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: on.withValues(alpha: .85),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              const Spacer(),
-              Surface(
-                color: d.accentSoft,
-                borderRadius: BorderRadius.circular(20),
-                child: Tap(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: onRequest,
-                  child: Container(
-                    height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    alignment: Alignment.center,
-                    child: Text(
-                      s.requestLeave,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: d.onAccentSoft,
-                      ),
+              ),
+              Tap(
+                onTap: onRequest,
+                child: Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: on,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    s.requestLeave,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: d.isDark ? d.accent : d.onAccentSoft,
                     ),
                   ),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          for (final k in shown)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8, right: 6),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ColoredBox(color: on.withValues(alpha: .14)),
+                    ),
+                    Positioned.fill(
+                      child: FractionallySizedBox(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: (k.left / k.allowance).clamp(.0, 1.0),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: on.withValues(alpha: .2),
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              k.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: on,
+                              ),
+                            ),
+                          ),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: HrData.days(k.left),
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text:
+                                      '  ${s.ofTotal(HrData.days(k.allowance))}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: on.withValues(alpha: .8),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            style: TextStyle(
+                              color: on,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -123,5 +123,20 @@
   "comments": "评论",
   "leave": "休假",
   "asksForLeave": "{name} 申请休假 {days} 天",
-  "daysLeftLabel": "剩余天数"
+  "daysLeftLabel": "剩余天数",
+  "goodMorning": "早上好，{name}",
+  "goodAfternoon": "下午好，{name}",
+  "goodEvening": "晚上好，{name}",
+  "inToday": "今日在岗",
+  "youAreIn": "你已于 {time} 上班",
+  "youAreNotIn": "你还没有打卡",
+  "youLeft": "你已于 {time} 下班",
+  "legendIn": "在岗 {n}",
+  "legendAway": "休假 {n}",
+  "legendOut": "未到 {n}",
+  "openTasks": "进行中\n的任务",
+  "leaveDaysLeft": "剩余\n假期天数",
+  "needsYou": "待你处理",
+  "leaveBalance": "今年剩余假期",
+  "ofTotal": "共 {n}"
 }
