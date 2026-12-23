@@ -1,7 +1,7 @@
 import 'package:appwrite/appwrite.dart';
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/models/api.dart';
-import 'package:elvendb_mobile/models/roles.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/models/api.dart';
+import 'package:elvendb/models/roles.dart';
 
 class PermissionResolver {
   PermissionResolver._();

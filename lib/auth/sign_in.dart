@@ -1,11 +1,11 @@
 // Sign in: the workspace's name for the app, two fields and the sea of
 // light rolling in underneath.
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/config/environment.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
-import 'package:elvendb_mobile/ui/tide.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/config/environment.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
+import 'package:elvendb/ui/tide.dart';
 import 'package:flutter/material.dart';
 
 class SignInPage extends StatefulWidget {

@@ -1,8 +1,8 @@
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/helpers/permission_resolver.dart';
-import 'package:elvendb_mobile/models/app.dart';
-import 'package:elvendb_mobile/models/db.dart';
-import 'package:elvendb_mobile/models/roles.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/helpers/permission_resolver.dart';
+import 'package:elvendb/models/app.dart';
+import 'package:elvendb/models/db.dart';
+import 'package:elvendb/models/roles.dart';
 
 class AppAccessHelper {
   AppAccessHelper._();

@@ -1,11 +1,11 @@
 // Work, as the phone lists it: the tasks that are mine, the projects, and
 // a project's board. Reads go through the desktop's PmData.
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/projects/data.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/tasks_repo.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/projects/data.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/tasks_repo.dart';
+import 'package:elvendb/dev/demo.dart';
 
 class WorkTask {
   WorkTask({

@@ -1,21 +1,21 @@
 // Home: the things that need this person, one card at a time with the
 // action on the card, then what is due today.
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/hr/leave_actions.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart';
-import 'package:elvendb_mobile/apps/hr/people_page.dart';
-import 'package:elvendb_mobile/apps/hr/people_repo.dart';
-import 'package:elvendb_mobile/home/inbox.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/tide.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/task_page.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/home/feed.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/leave_actions.dart';
+import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/people_page.dart';
+import 'package:elvendb/apps/hr/people_repo.dart';
+import 'package:elvendb/home/inbox.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/tide.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/task_page.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/home/feed.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

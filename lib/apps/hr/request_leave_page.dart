@@ -1,11 +1,11 @@
 // Asking for time off, as a sentence: how long, of what, from when. The
 // working days, the return date and what is left follow as it is filled in.
-import 'package:elvendb_mobile/apps/hr/leave_repo.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apps/hr/leave_repo.dart';
+import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';

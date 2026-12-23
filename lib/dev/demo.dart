@@ -1,14 +1,14 @@
 // A build with made-up data and no server, for looking at the screens:
 //   flutter run --dart-define=ELVEN_DEMO=true
 // Nothing here is reachable in a normal build.
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/leave_repo.dart';
-import 'package:elvendb_mobile/apps/hr/people_repo.dart';
-import 'package:elvendb_mobile/apps/projects/work_repo.dart';
-import 'package:elvendb_mobile/apps/projects/tasks_repo.dart';
-import 'package:elvendb_mobile/home/feed.dart';
-import 'package:elvendb_mobile/models/clients.dart';
-import 'package:elvendb_mobile/models/db.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/leave_repo.dart';
+import 'package:elvendb/apps/hr/people_repo.dart';
+import 'package:elvendb/apps/projects/work_repo.dart';
+import 'package:elvendb/apps/projects/tasks_repo.dart';
+import 'package:elvendb/home/feed.dart';
+import 'package:elvendb/models/clients.dart';
+import 'package:elvendb/models/db.dart';
 
 const kDemo = bool.fromEnvironment('ELVEN_DEMO');
 

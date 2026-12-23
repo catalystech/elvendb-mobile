@@ -3,9 +3,9 @@
 // billable unless said otherwise, and which board columns are used.
 import 'dart:convert';
 
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/config/environment.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/config/environment.dart';
 
 class PmSettings {
   const PmSettings({

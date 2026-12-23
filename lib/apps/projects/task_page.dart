@@ -2,13 +2,13 @@
 // the conversation. Editing the task itself stays on the desktop.
 import 'dart:async';
 
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/tasks_repo.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/tasks_repo.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';

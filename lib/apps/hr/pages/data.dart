@@ -1,13 +1,13 @@
 // Human Resources: reading what its pages show. Every table and column
 // is looked up through the install's bindings, and a page simply leaves
 // out what the client has not mapped.
-import 'package:elvendb_mobile/apps/shared/person_name.dart';
+import 'package:elvendb/apps/shared/person_name.dart';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/shared/employees.dart';
-import 'package:elvendb_mobile/models/db.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/shared/employees.dart';
+import 'package:elvendb/models/db.dart';
 
 /// How much of one kind of leave a person has used in a year.
 class LeaveBalance {

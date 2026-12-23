@@ -1,15 +1,15 @@
 // A project's board on a phone: one column at a time, the columns along
 // the top with their counts, and a card moved by choosing where it goes.
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/task_page.dart';
-import 'package:elvendb_mobile/apps/projects/tasks_repo.dart';
-import 'package:elvendb_mobile/apps/projects/work_page.dart';
-import 'package:elvendb_mobile/apps/projects/work_repo.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/task_page.dart';
+import 'package:elvendb/apps/projects/tasks_repo.dart';
+import 'package:elvendb/apps/projects/work_page.dart';
+import 'package:elvendb/apps/projects/work_repo.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

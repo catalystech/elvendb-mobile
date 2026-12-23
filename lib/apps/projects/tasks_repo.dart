@@ -3,12 +3,12 @@
 // go through the desktop's PmData, so both apps keep the same sums.
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/helpers/access.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/projects/data.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/helpers/access.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/projects/data.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/dev/demo.dart';
 import 'package:flutter/foundation.dart';
 
 class TaskStep {

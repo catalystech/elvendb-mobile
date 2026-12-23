@@ -1,14 +1,14 @@
 // Human Resources: the client's tables and columns behind the app's keys,
 // and reading the values a row page holds.
-import 'package:elvendb_mobile/models/app.dart';
+import 'package:elvendb/models/app.dart';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/helpers/access.dart';
-import 'package:elvendb_mobile/apps/hr/settings.dart';
-import 'package:elvendb_mobile/apps/shared/employees.dart';
-import 'package:elvendb_mobile/config/apps.dart';
-import 'package:elvendb_mobile/models/db.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/helpers/access.dart';
+import 'package:elvendb/apps/hr/settings.dart';
+import 'package:elvendb/apps/shared/employees.dart';
+import 'package:elvendb/config/apps.dart';
+import 'package:elvendb/models/db.dart';
 import 'package:intl/intl.dart';
 
 class Hr {

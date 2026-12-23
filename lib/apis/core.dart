@@ -5,12 +5,12 @@ import 'dart:async';
 
 import 'package:appwrite/appwrite.dart' hide Locale;
 import 'package:appwrite/models.dart' hide Locale, Account;
-import 'package:elvendb_mobile/apis/central.dart';
-import 'package:elvendb_mobile/apps/helpers/permission_resolver.dart';
-import 'package:elvendb_mobile/config/environment.dart';
-import 'package:elvendb_mobile/models/api.dart';
-import 'package:elvendb_mobile/models/app.dart' show I18nOption;
-import 'package:elvendb_mobile/models/clients.dart';
+import 'package:elvendb/apis/central.dart';
+import 'package:elvendb/apps/helpers/permission_resolver.dart';
+import 'package:elvendb/config/environment.dart';
+import 'package:elvendb/models/api.dart';
+import 'package:elvendb/models/app.dart' show I18nOption;
+import 'package:elvendb/models/clients.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';

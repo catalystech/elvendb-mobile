@@ -1,6 +1,6 @@
 {
-    "name": "elvendb_mobile",
-    "short_name": "elvendb_mobile",
+    "name": "ElvenDB",
+    "short_name": "ElvenDB",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -1,13 +1,13 @@
 // Work: the projects across the top, then the tasks that are mine, by
 // when they are due.
-import 'package:elvendb_mobile/apps/projects/board_page.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/task_page.dart';
-import 'package:elvendb_mobile/apps/projects/work_repo.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apps/projects/board_page.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/task_page.dart';
+import 'package:elvendb/apps/projects/work_repo.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

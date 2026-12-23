@@ -3,9 +3,9 @@
 // holidays, the pay day and how amounts are written.
 import 'dart:convert';
 
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/config/environment.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/config/environment.dart';
 
 /// Days nobody works: one day, or several in a row.
 class Holiday {

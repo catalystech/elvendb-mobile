@@ -2,19 +2,19 @@
 // between them. The installed apps are not listed anywhere: Projects
 // becomes Work and Human Resources becomes People, each a page of its
 // own, and what they have to say shows up on Home.
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/hr/people_page.dart';
-import 'package:elvendb_mobile/apps/hr/people_repo.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/work_page.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/home/home.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/me/me.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/people_page.dart';
+import 'package:elvendb/apps/hr/people_repo.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/work_page.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/home/home.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/me/me.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -1,14 +1,14 @@
 // Notifications. In this phase they are worked out from what is waiting
 // and what is due, each time the page opens; nothing is stored or pushed.
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/task_page.dart';
-import 'package:elvendb_mobile/home/feed.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/task_page.dart';
+import 'package:elvendb/home/feed.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 
 class InboxPage extends StatelessWidget {

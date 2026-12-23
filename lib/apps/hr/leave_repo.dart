@@ -2,11 +2,11 @@
 // each this year, and sending the request. Counts and columns are the
 // desktop's.
 import 'package:appwrite/appwrite.dart';
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart';
-import 'package:elvendb_mobile/apps/hr/settings.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/settings.dart';
+import 'package:elvendb/dev/demo.dart';
 
 class LeaveKind {
   LeaveKind({

@@ -5,12 +5,12 @@ import 'dart:convert';
 
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/enums.dart';
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/config/environment.dart';
-import 'package:elvendb_mobile/models/api.dart';
-import 'package:elvendb_mobile/models/app.dart';
-import 'package:elvendb_mobile/models/clients.dart';
-import 'package:elvendb_mobile/models/db.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/config/environment.dart';
+import 'package:elvendb/models/api.dart';
+import 'package:elvendb/models/app.dart';
+import 'package:elvendb/models/clients.dart';
+import 'package:elvendb/models/db.dart';
 import 'package:flutter/foundation.dart';
 
 class GrandCentral with ChangeNotifier {

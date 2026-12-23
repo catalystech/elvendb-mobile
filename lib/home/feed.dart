@@ -3,12 +3,12 @@
 // never sees it offered.
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/helpers/access.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart';
-import 'package:elvendb_mobile/apps/projects/data.dart';
-import 'package:elvendb_mobile/apps/projects/keys.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/helpers/access.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/projects/data.dart';
+import 'package:elvendb/apps/projects/keys.dart';
 
 /// A leave request waiting for this person to approve or decline.
 class LeaveAsk {

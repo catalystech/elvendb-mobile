@@ -1,16 +1,16 @@
 // Project Management: reading the app's rows and the small sums the pages
 // share (who a task is with, how late it is, what a project's tasks add up
 // to by state).
-import 'package:elvendb_mobile/apps/shared/person_name.dart';
+import 'package:elvendb/apps/shared/person_name.dart';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart' show PeopleSearch;
-import 'package:elvendb_mobile/apps/projects/keys.dart';
-import 'package:elvendb_mobile/apps/projects/settings.dart';
-import 'package:elvendb_mobile/apps/shared/employees.dart';
-import 'package:elvendb_mobile/models/db.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/pages/data.dart' show PeopleSearch;
+import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/settings.dart';
+import 'package:elvendb/apps/shared/employees.dart';
+import 'package:elvendb/models/db.dart';
 
 import 'dart:ui' show Color;
 

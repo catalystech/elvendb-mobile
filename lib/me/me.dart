@@ -1,11 +1,11 @@
 // Me: who is signed in, the workspace they are in, then settings as rows.
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/config/environment.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/config/environment.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 
 class MePage extends StatelessWidget {

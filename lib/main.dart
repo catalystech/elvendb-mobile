@@ -1,10 +1,10 @@
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/auth/sign_in.dart';
-import 'package:elvendb_mobile/config/environment.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/shell/shell.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/auth/sign_in.dart';
+import 'package:elvendb/config/environment.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/shell/shell.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 

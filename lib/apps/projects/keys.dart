@@ -1,10 +1,10 @@
 // Project Management: the client's tables and columns behind the app's
 // keys, and the sums that keep tasks and projects up to date.
 import 'package:appwrite/appwrite.dart';
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/helpers/access.dart';
-import 'package:elvendb_mobile/config/apps.dart';
-import 'package:elvendb_mobile/models/db.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/helpers/access.dart';
+import 'package:elvendb/config/apps.dart';
+import 'package:elvendb/models/db.dart';
 
 class Pm {
   Pm._();

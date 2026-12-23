@@ -1,14 +1,14 @@
 // People: my own day first (clocking in, leave left), then who is away
 // today and everyone who works here.
-import 'package:elvendb_mobile/apps/hr/leave_repo.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart';
-import 'package:elvendb_mobile/apps/hr/people_repo.dart';
-import 'package:elvendb_mobile/apps/hr/request_leave_page.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
-import 'package:elvendb_mobile/l10n/l10n.dart';
-import 'package:elvendb_mobile/ui/iconsax.dart';
-import 'package:elvendb_mobile/ui/parts.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apps/hr/leave_repo.dart';
+import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/people_repo.dart';
+import 'package:elvendb/apps/hr/request_leave_page.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';

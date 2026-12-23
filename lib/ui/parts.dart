@@ -1,6 +1,6 @@
 // The few building blocks every page shares.
-import 'package:elvendb_mobile/apps/shared/person_name.dart';
-import 'package:elvendb_mobile/ui/theme.dart';
+import 'package:elvendb/apps/shared/person_name.dart';
+import 'package:elvendb/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

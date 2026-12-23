@@ -1,7 +1,7 @@
 // The employees table, which the apps share: where an employee's ElvenDB
 // user id is kept, and who may link the two. Ported from the desktop app
 // without its buttons (only admins link people, and they do it there).
-import 'package:elvendb_mobile/apis/core.dart';
+import 'package:elvendb/apis/core.dart';
 
 class Employees {
   Employees._();

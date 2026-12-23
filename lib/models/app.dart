@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:appwrite/models.dart';
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/config/environment.dart';
-import 'package:elvendb_mobile/models/db.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/config/environment.dart';
+import 'package:elvendb/models/db.dart';
 
 enum AppStatus { draft, published, deprecated }
 

@@ -3,8 +3,8 @@
 // and an approval past the yearly allowance asks first.
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apis/core.dart';
-import 'package:elvendb_mobile/apps/hr/keys.dart';
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
 
 enum LeaveOutcome { done, ownRequest, failed }
 

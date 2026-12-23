@@ -1,11 +1,11 @@
 // People, as the phone shows them: who works here, who is away today,
 // and the signed-in person's own day (clocking in and out).
 import 'package:appwrite/models.dart' as aw;
-import 'package:elvendb_mobile/apps/hr/keys.dart';
-import 'package:elvendb_mobile/apps/hr/leave_repo.dart';
-import 'package:elvendb_mobile/apps/hr/pages/data.dart';
-import 'package:elvendb_mobile/apps/hr/settings.dart';
-import 'package:elvendb_mobile/dev/demo.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/leave_repo.dart';
+import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/settings.dart';
+import 'package:elvendb/dev/demo.dart';
 
 class Person {
   Person({
