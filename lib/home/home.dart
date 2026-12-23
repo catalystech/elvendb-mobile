@@ -22,6 +22,7 @@ import 'package:elvendb/home/feed.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
+import 'package:elvendb/ui/tide.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -426,7 +427,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                   ],
                   if (!base) ...[
-                    if (feed.due.isEmpty && work != null)
+                    if (work != null)
                       _UpNext(
                         tasks: work.tasks,
                         skip: {for (final t in feed.due) t.id},
@@ -910,7 +911,7 @@ class _UpNext extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final lang = Localizations.localeOf(context).languageCode;
+    final today = workToday();
     final next =
         [
           for (final t in tasks)
@@ -937,11 +938,11 @@ class _UpNext extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: _DueTile(task: shown[i])),
+                  Expanded(child: _tile(shown[i], today)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: i + 1 < shown.length
-                        ? _DueTile(task: shown[i + 1])
+                        ? _tile(shown[i + 1], today)
                         : const SizedBox(),
                   ),
                 ],
@@ -970,6 +971,18 @@ class _UpNext extends StatelessWidget {
     );
   }
 }
+
+Widget _tile(WorkTask t, DateTime today) => _DueTile(
+  task: DueTask(
+    id: t.id,
+    title: t.title,
+    project: t.project,
+    late: t.bucket(today) == 'late',
+    stepsDone: t.stepsDone,
+    steps: t.steps,
+  ),
+  due: t.due,
+);
 
 /// Who is away today, and until when.
 class _AwayRow extends StatelessWidget {
@@ -1032,15 +1045,19 @@ class _AwayRow extends StatelessWidget {
 }
 
 class _DueTile extends StatelessWidget {
-  const _DueTile({required this.task});
+  const _DueTile({required this.task, this.due});
 
   final DueTask task;
+
+  /// The day it is due, for a task that is not due yet.
+  final DateTime? due;
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
     final hue = Deck.appHue(Pm.appId, Deck.brightnessOf(context));
+    final lang = Localizations.localeOf(context).languageCode;
     final late = Deck.of(context).isDark
         ? const Color(0xFFFCA5A5)
         : const Color(0xFFB91C1C);
@@ -1080,6 +1097,21 @@ class _DueTile extends StatelessWidget {
                   fontWeight: task.late ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
+              if (due != null && !task.late) ...[
+                const SizedBox(height: 8),
+                Text(
+                  DateFormat(
+                    lang == 'zh' ? 'M月d日' : 'd MMM',
+                    lang,
+                  ).format(due!),
+                  style: DeckText.small(d).copyWith(
+                    fontSize: 12,
+                    color: d.ink,
+                    fontWeight: FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
               if (task.steps > 0) ...[
                 const Spacer(),
                 const SizedBox(height: 12),
