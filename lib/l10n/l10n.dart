@@ -1701,6 +1701,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'ElvenDB is only allowed your approximate location. Turn on precise location for it in settings, then try again.'**
   String get locImpreciseSub;
+
+  /// No description provided for @upNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNext;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

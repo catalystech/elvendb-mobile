@@ -959,4 +959,10 @@ class SZh extends S {
 
   @override
   String get locImpreciseSub => 'ElvenDB 目前只能获取大致位置。请在设置中为它开启精确位置后重试。';
+
+  @override
+  String get upNext => '接下来';
+
+  @override
+  String get seeAll => '查看全部';
 }

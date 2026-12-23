@@ -7,6 +7,7 @@ import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:elvendb/ui/tide.dart';
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 
 class SignInPage extends StatefulWidget {
@@ -79,11 +80,11 @@ class _SignInPageState extends State<SignInPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        Environment.projectName,
-                        style: DeckText.strong(
-                          d,
-                        ).copyWith(fontSize: 14, letterSpacing: .3),
+                      SvgPicture.asset(
+                        'assets/images/elven-logo-variant-${dark ? 'dark' : 'light'}.svg',
+                        height: 16,
+                        fit: BoxFit.contain,
+                        semanticsLabel: Environment.projectName,
                       ),
                       Text(Environment.mobile, style: DeckText.small(d)),
                     ],

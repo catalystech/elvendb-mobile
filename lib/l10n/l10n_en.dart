@@ -1006,4 +1006,10 @@ class SEn extends S {
   @override
   String get locImpreciseSub =>
       'ElvenDB is only allowed your approximate location. Turn on precise location for it in settings, then try again.';
+
+  @override
+  String get upNext => 'Up next';
+
+  @override
+  String get seeAll => 'See all';
 }
