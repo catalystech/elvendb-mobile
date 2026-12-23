@@ -1,7 +1,11 @@
+import 'dart:async';
+
 // The signed-in app: its pages and the bar along the bottom that moves
 // between them. The installed apps are not listed anywhere: Projects
 // becomes Work, Finaxt becomes Money and Human Resources becomes People,
 // each a page of its own, and what they have to say shows up on Home.
+import 'package:elvendb/apps/projects/task_page.dart';
+import 'package:elvendb/apps/projects/tasks_repo.dart';
 import 'package:elvendb/base/files_page.dart';
 import 'package:elvendb/base/tables_page.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
@@ -39,6 +43,7 @@ class _ShellState extends State<Shell> {
   void initState() {
     super.initState();
     if (kDemo) Demo.flips.addListener(_flipped);
+    TaskTimer.restore();
   }
 
   @override
@@ -236,9 +241,122 @@ class _ShellState extends State<Shell> {
         child: SafeArea(
           top: false,
           minimum: const EdgeInsets.only(bottom: 10),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-            child: Row(children: items),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // A running timer stays in sight on every tab.
+              if (pm) const _TimerPill(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                child: Row(children: items),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The task being timed and how long for, above the bar; a touch opens
+/// the task, where it is stopped.
+class _TimerPill extends StatefulWidget {
+  const _TimerPill();
+
+  @override
+  State<_TimerPill> createState() => _TimerPillState();
+}
+
+class _TimerPillState extends State<_TimerPill> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    TaskTimer.running.addListener(_changed);
+    _changed();
+  }
+
+  @override
+  void dispose() {
+    TaskTimer.running.removeListener(_changed);
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _changed() {
+    _tick?.cancel();
+    _tick = TaskTimer.running.value == null
+        ? null
+        : Timer.periodic(const Duration(seconds: 1), (_) {
+            if (mounted) setState(() {});
+          });
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = TaskTimer.running.value;
+    if (on == null) return const SizedBox.shrink();
+    final d = Deck.of(context);
+    final s = S.of(context);
+    final ran = DateTime.now().difference(on.$3);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
+      child: Semantics(
+        button: true,
+        label: '${s.timerRunning}, ${on.$2}',
+        child: Surface(
+          color: d.slab,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Tap(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => Navigator.of(
+              context,
+            ).push(deckRoute(builder: (_) => TaskPage(taskId: on.$1))),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+              child: SizedBox(
+                height: 44,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF34D399),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        on.$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFFFFFFF),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      TaskTimer.clock(ran),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFFFFFFF),
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),

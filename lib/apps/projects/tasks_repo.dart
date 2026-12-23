@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 // A task as the phone shows it, and the few things done to one from a
 // phone: tick a step, change status, comment, log time. Reads and writes
 // go through the desktop's PmData, so both apps keep the same sums.
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
@@ -198,8 +201,9 @@ class TasksRepo {
   }
 }
 
-/// The timer. One task is timed at a time; it runs until stopped, and is
-/// forgotten when the app closes (as on the desktop).
+/// The timer. One task is timed at a time; it runs until stopped. What
+/// is running is kept on the phone, so closing the app or leaving the
+/// page does not lose it: the time is counted from when it started.
 class TaskTimer {
   TaskTimer._();
 
@@ -208,13 +212,65 @@ class TaskTimer {
 
   static bool isOn(String taskId) => running.value?.$1 == taskId;
 
-  static void start(String id, String title) =>
-      running.value = (id, title, DateTime.now());
+  // One timer per person per workspace.
+  static String? get _key {
+    try {
+      final me = Core.instance.current?.$id;
+      return me == null ? null : 'timer.${Core.instance.db}.$me';
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Picks up a timer left running, after sign-in or a restart.
+  static Future<void> restore() async {
+    final key = _key;
+    if (key == null) return;
+    (String, String, DateTime)? found;
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(key);
+      if (raw != null) {
+        final v = jsonDecode(raw) as List;
+        final at = DateTime.tryParse('${v[2]}');
+        if (at != null && !at.isAfter(DateTime.now())) {
+          found = ('${v[0]}', '${v[1]}', at);
+        }
+      }
+    } catch (_) {
+      // An unreadable note is the same as none.
+    }
+    if (key == _key) running.value = found;
+  }
+
+  static Future<void> _keep() async {
+    final key = _key;
+    if (key == null) return;
+    final now = running.value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (now == null) {
+        await prefs.remove(key);
+      } else {
+        await prefs.setString(
+          key,
+          jsonEncode([now.$1, now.$2, now.$3.toIso8601String()]),
+        );
+      }
+    } catch (_) {
+      // The timer still runs for as long as the app stays open.
+    }
+  }
+
+  static void start(String id, String title) {
+    running.value = (id, title, DateTime.now());
+    _keep();
+  }
 
   static Duration? stop() {
     final was = running.value;
     if (was == null) return null;
     running.value = null;
+    _keep();
     return DateTime.now().difference(was.$3);
   }
 
