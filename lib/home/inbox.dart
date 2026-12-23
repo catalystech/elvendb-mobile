@@ -76,7 +76,7 @@ class InboxPage extends StatelessWidget {
               ),
             for (final t in feed.due)
               DeckRow(
-                leading: mark(Iconsax.note_text_outline, Pm.appId),
+                leading: mark(Iconsax.note_2_outline, Pm.appId),
                 title: t.late ? s.isOverdue(t.title) : s.isDueToday(t.title),
                 subtitle: t.project,
                 onTap: () => Navigator.of(context).pushReplacement(

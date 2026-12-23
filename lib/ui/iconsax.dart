@@ -139,8 +139,10 @@ class Iconsax {
     0xedfb,
     fontFamily: 'Iconsax',
   );
-  static const note_text_outline = IconData(0xedf7, fontFamily: 'Iconsax');
-  static const note_text_bold = IconData(0xfd59, fontFamily: 'Iconsax');
+  static const note_2_outline = IconData(0xedf1, fontFamily: 'Iconsax');
+
+  // The same drawing, filled; the plugin files it under note_21.
+  static const note_2_bold = IconData(0xfd54, fontFamily: 'Iconsax');
   static const eye_outline = IconData(0xecea, fontFamily: 'Iconsax');
   static const eye_slash_outline = IconData(0xeceb, fontFamily: 'Iconsax');
 }

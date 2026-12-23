@@ -311,7 +311,7 @@ class _HomePageState extends State<HomePage> {
                           if (work != null)
                             Expanded(
                               child: _Stat(
-                                icon: Iconsax.note_text_outline,
+                                icon: Iconsax.note_2_outline,
                                 hue: Deck.appHue(
                                   Pm.appId,
                                   Deck.brightnessOf(context),
