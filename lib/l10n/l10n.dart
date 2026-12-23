@@ -603,6 +603,36 @@ abstract class S {
   /// In en, this message translates to:
   /// **'App'**
   String get app;
+
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get darkMode;
+
+  /// No description provided for @aboutElven.
+  ///
+  /// In en, this message translates to:
+  /// **'About ElvenDB'**
+  String get aboutElven;
+
+  /// No description provided for @appsInstalledCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No apps installed} =1{1 app installed} other{{count} apps installed}}'**
+  String appsInstalledCount(int count);
+
+  /// No description provided for @member.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get member;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

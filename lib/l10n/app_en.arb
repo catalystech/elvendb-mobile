@@ -232,5 +232,17 @@
   "newThing": "New",
   "chooseLeaveType": "Leave type",
   "account": "Account",
-  "app": "App"
+  "app": "App",
+  "general": "General",
+  "darkMode": "Dark mode",
+  "aboutElven": "About ElvenDB",
+  "appsInstalledCount": "{count, plural, =0{No apps installed} =1{1 app installed} other{{count} apps installed}}",
+  "@appsInstalledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "member": "Member"
 }

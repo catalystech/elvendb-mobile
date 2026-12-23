@@ -321,4 +321,27 @@ class SZh extends S {
 
   @override
   String get app => '应用';
+
+  @override
+  String get general => '通用';
+
+  @override
+  String get darkMode => '深色模式';
+
+  @override
+  String get aboutElven => '关于 ElvenDB';
+
+  @override
+  String appsInstalledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已安装 $count 个应用',
+      zero: '未安装应用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get member => '成员';
 }

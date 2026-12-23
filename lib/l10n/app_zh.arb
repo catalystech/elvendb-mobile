@@ -84,5 +84,10 @@
   "newThing": "新建",
   "chooseLeaveType": "请假类型",
   "account": "账户",
-  "app": "应用"
+  "app": "应用",
+  "general": "通用",
+  "darkMode": "深色模式",
+  "aboutElven": "关于 ElvenDB",
+  "appsInstalledCount": "{count, plural, =0{未安装应用} other{已安装 {count} 个应用}}",
+  "member": "成员"
 }

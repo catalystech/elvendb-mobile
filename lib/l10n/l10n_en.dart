@@ -326,4 +326,28 @@ class SEn extends S {
 
   @override
   String get app => 'App';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get darkMode => 'Dark mode';
+
+  @override
+  String get aboutElven => 'About ElvenDB';
+
+  @override
+  String appsInstalledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps installed',
+      one: '1 app installed',
+      zero: 'No apps installed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get member => 'Member';
 }
