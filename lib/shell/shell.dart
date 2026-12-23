@@ -182,10 +182,7 @@ class _ShellState extends State<Shell> {
         ],
       ),
       bottomBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: d.ground,
-          border: Border(top: BorderSide(color: d.faint)),
-        ),
+        decoration: BoxDecoration(color: d.ground),
         child: SafeArea(
           top: false,
           minimum: const EdgeInsets.only(bottom: 10),
