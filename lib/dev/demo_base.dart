@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:appwrite/appwrite.dart' show AppwriteException;
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/files_repo.dart';
@@ -438,8 +439,11 @@ class DemoBase {
     ];
   }
 
-  static Future<aw.Row> row(String table, String id) async =>
-      _out(table, _find(table, id)!);
+  static Future<aw.Row> row(String table, String id) async {
+    final stored = _find(table, id);
+    if (stored == null) throw AppwriteException('Not found', 404);
+    return _out(table, stored);
+  }
 
   static var _next = 100;
 

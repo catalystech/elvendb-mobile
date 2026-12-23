@@ -12,6 +12,11 @@ class PermissionResolver {
   /// What the signed-in user is allowed and denied.
   var _ledger = AccessLedger();
 
+  /// The ledger being filled by a load under way. What the app checks
+  /// against is only replaced once the whole of it has been read, so a
+  /// load that fails leaves the person with what they had.
+  AccessLedger? _filling;
+
   bool _loaded = false;
   bool get isLoaded => _loaded;
 
@@ -44,7 +49,8 @@ class PermissionResolver {
 
   // -------- LOAD --------
   Future<ApiRes> load(String userId) async {
-    clear();
+    final fresh = AccessLedger();
+    _filling = fresh;
     try {
       // 1. Fetch all user role assignments, expanding role and direct permission
       final userRoles = await _all('schema_userRoles', [
@@ -53,6 +59,7 @@ class PermissionResolver {
       ]);
 
       if (userRoles.isEmpty) {
+        _ledger = fresh;
         _loaded = true;
         return ApiRes();
       }
@@ -117,10 +124,13 @@ class PermissionResolver {
         }
       }
 
+      _ledger = fresh;
       _loaded = true;
       return ApiRes();
     } catch (e) {
       return ApiRes(error: true, message: 'Permission load failed: $e');
+    } finally {
+      if (identical(_filling, fresh)) _filling = null;
     }
   }
 
@@ -161,7 +171,7 @@ class PermissionResolver {
     required Effect effect,
     required List<String> appIds,
     required AppKeyResolver resolver,
-  }) => _ledger.commit(
+  }) => (_filling ?? _ledger).commit(
     permission: permission,
     effect: effect,
     keys: resolveKeys(

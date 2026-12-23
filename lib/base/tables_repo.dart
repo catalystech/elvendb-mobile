@@ -6,7 +6,10 @@ import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/helpers/access.dart';
 import 'package:elvendb/apps/helpers/permission_resolver.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/base/cells.dart';
+import 'package:elvendb/base/files_repo.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_base.dart';
@@ -20,11 +23,13 @@ class TablesRepo {
 
   static AppAccessHelper get _access => AppAccessHelper.instance;
 
-  /// Tables an installed app works on: those are reached through the
-  /// app's own pages, not the general list.
+  /// Tables that Human Resources and Projects work on: those have pages
+  /// of their own here, so they stay off the general list. The tables of
+  /// an app the phone has no pages for are listed like any other.
   static Set<String> appTables() {
     final ids = <String>{};
     for (final install in Core.instance.container.apps) {
+      if (install.app.$id != Hr.appId && install.app.$id != Pm.appId) continue;
       for (final binding in install.tableBindings.values) {
         final id = binding is Map ? binding['tableId'] : null;
         if (id is String) ids.add(id);
@@ -73,6 +78,7 @@ class TablesRepo {
 
   /// Reads the schema and the person's permissions again.
   static Future<void> refresh() async {
+    forget();
     if (kDemo) return;
     await Core.instance.central.loadSchema(notify: true);
     await Core.instance.reloadPermissions();
@@ -138,7 +144,9 @@ class TablesRepo {
   /// The columns the server can search: those with a full-text index.
   static List<String> _indexed(DBTable t) => {
     for (final i in t.indexes)
-      if (i.type == 'fulltext') ...i.columns,
+      if (i.type == 'fulltext')
+        for (final key in i.columns)
+          if (!Cells.hidden(t, key)) key,
   }.toList();
 
   static bool searchable(DBTable t) =>
@@ -193,7 +201,13 @@ class TablesRepo {
       rowId: ID.unique(),
       data: data,
     );
-    return get(t, res.$id);
+    // The record is saved by now: failing to read it back must not look
+    // like failing to save it, or a second try would add it twice.
+    try {
+      return await get(t, res.$id);
+    } catch (_) {
+      return res;
+    }
   }
 
   /// Writes only the columns in [changed], so a record open on two
@@ -204,13 +218,18 @@ class TablesRepo {
     Map<String, dynamic> changed,
   ) async {
     if (kDemo) return DemoBase.update(t.$id, id, changed);
-    await Core.instance.tablesDB.updateRow(
+    final res = await Core.instance.tablesDB.updateRow(
       databaseId: Core.instance.db,
       tableId: t.$id,
       rowId: id,
       data: changed,
     );
-    return get(t, id);
+    _names.remove('${t.$id}/$id');
+    try {
+      return await get(t, id);
+    } catch (_) {
+      return res;
+    }
   }
 
   /// Removes a record, then the details of the files it held, as the
@@ -222,6 +241,7 @@ class TablesRepo {
       tableId: t.$id,
       rowId: row.$id,
     );
+    _names.remove('${t.$id}/${row.$id}');
     for (final c in t.columns) {
       if (!Cells.isFile(c)) continue;
       final v = row.data[c.key];
@@ -258,6 +278,16 @@ class TablesRepo {
   }
 
   static final _names = <String, String>{};
+
+  /// Drops what was remembered, for a refresh or another person.
+  static void forget() {
+    _names.clear();
+    FilesRepo.forget();
+  }
+
+  /// True where the server says there is no such record.
+  static bool gone(Object error) =>
+      error is AppwriteException && error.code == 404;
 
   /// The name of the record [id] in [t], for a column that keeps a
   /// record's id as text.

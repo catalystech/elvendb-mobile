@@ -569,22 +569,46 @@ class SEn extends S {
 
   @override
   String tablesCount(int n) {
-    return '$n tables';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tables',
+      one: '1 table',
+    );
+    return '$_temp0';
   }
 
   @override
   String recordsCount(int n) {
-    return '$n records';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n records',
+      one: '1 record',
+    );
+    return '$_temp0';
   }
 
   @override
   String fieldsCount(int n) {
-    return '$n fields';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n fields',
+      one: '1 field',
+    );
+    return '$_temp0';
   }
 
   @override
   String itemsCount(int n) {
-    return '$n items';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -850,4 +874,18 @@ class SEn extends S {
 
   @override
   String get discard => 'Discard';
+
+  @override
+  String needsDesktop(String name) {
+    return '$name can only be filled in on the desktop, so this record has to be added there.';
+  }
+
+  @override
+  String get tooLarge => 'This file is too large to open on the phone';
+
+  @override
+  String get fetching => 'Getting the file…';
+
+  @override
+  String get tapToRetry => 'Could not load more. Tap to try again.';
 }

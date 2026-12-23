@@ -20,10 +20,20 @@ const kDemoBase = bool.fromEnvironment('ELVEN_BASE');
 /// Whether the workspace has the app [id]; the demo has them all unless
 /// it was built without.
 bool hasApp(String id) =>
-    kDemo ? !kDemoBase : Core.instance.central.appInstalled(id);
+    kDemo ? !Demo.base : Core.instance.central.appInstalled(id);
 
 class Demo {
   Demo._();
+
+  /// The demo workspace has no apps installed. Switched from Me, so one
+  /// build shows the app both ways.
+  static bool base = kDemoBase;
+
+  static void setBase(bool on) {
+    base = on;
+    // Any setting tells the app to draw itself again.
+    Core.instance.changeLanguage(Core.instance.locale.languageCode);
+  }
 
   static void signIn() {
     final now = DateTime(2026, 12, 23);

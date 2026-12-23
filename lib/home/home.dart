@@ -53,7 +53,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _load() async {
     final feed = kDemo
-        ? (kDemoBase ? HomeFeed() : Demo.feed())
+        ? (Demo.base ? HomeFeed() : Demo.feed())
         : await HomeFeed.load();
     People? people;
     if (hasApp(Hr.appId)) {

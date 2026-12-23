@@ -77,7 +77,8 @@ Future<void> openFile(BuildContext context, ElvenFile file) async {
 Future<void> openElsewhere(BuildContext context, ElvenFile file) async {
   final s = S.of(context);
   if (kDemo) return deckToast(context, s.noPreview);
-  deckToast(context, s.open);
+  if (file.size > FilesRepo.openLimit) return deckToast(context, s.tooLarge);
+  deckToast(context, s.fetching);
   try {
     final path = await FilesRepo.fetch(file);
     final res = await OpenFilex.open(path, type: file.mime);
@@ -102,7 +103,9 @@ class FileView extends StatefulWidget {
 }
 
 class _FileViewState extends State<FileView> {
-  late final Future<Uint8List> _bytes = FilesRepo.bytes(widget.file);
+  late final Future<Uint8List> _bytes = widget.file.isImage && !kDemo
+      ? FilesRepo.picture(widget.file)
+      : FilesRepo.bytes(widget.file);
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +169,7 @@ class _FileViewState extends State<FileView> {
                       child: Image.memory(
                         data,
                         fit: BoxFit.contain,
+                        cacheWidth: 2400,
                         errorBuilder: (_, _, _) => DeckEmpty(
                           icon: Iconsax.info_circle_outline,
                           title: s.couldNotOpen,

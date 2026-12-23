@@ -175,28 +175,65 @@ class FilesRepo {
     _thumbs.remove(file.$id);
   }
 
-  static final _thumbs = <String, Uint8List>{};
+  static final _thumbs = <String, Future<Uint8List?>>{};
 
-  /// A small picture of an image file, [px] pixels a side.
-  static Future<Uint8List?> thumb(ElvenFile file, {int px = 240}) async {
-    if (kDemo || !file.isImage) return null;
+  /// Removes the file [id] without waiting, and without complaint if it
+  /// cannot be: used to clear away what no record holds any more.
+  static void remove(String id) {
+    _known.remove(id);
+    _thumbs.remove(id);
+    if (kDemo) {
+      DemoBase.deleteFile(id);
+      return;
+    }
+    Core.instance.tablesDB
+        .deleteRow(
+          databaseId: Core.instance.db,
+          tableId: Environment.files,
+          rowId: id,
+        )
+        .then<void>((_) {}, onError: (_) {});
+  }
+
+  /// Drops what was remembered, for a refresh or another person.
+  static void forget() {
+    _known.clear();
+    _thumbs.clear();
+  }
+
+  /// A small picture of an image file, [px] pixels a side. Asked for once
+  /// per file however often the page rebuilds; one that failed is not
+  /// asked for again until a refresh.
+  static Future<Uint8List?> thumb(ElvenFile file, {int px = 240}) {
+    if (kDemo || !file.isImage) return Future.value();
     final hit = _thumbs.remove(file.$id);
     if (hit != null) return _thumbs[file.$id] = hit;
-    try {
-      final bytes = await Core.instance.storage.getFilePreview(
-        bucketId: Core.instance.bucket,
-        fileId: file.fuid,
-        width: px,
-        height: px,
-      );
-      _thumbs[file.$id] = bytes;
-      while (_thumbs.length > 120) {
-        _thumbs.remove(_thumbs.keys.first);
-      }
-      return bytes;
-    } catch (_) {
-      return null;
+    while (_thumbs.length >= 160) {
+      _thumbs.remove(_thumbs.keys.first);
     }
+    return _thumbs[file.$id] = Core.instance.storage
+        .getFilePreview(
+          bucketId: Core.instance.bucket,
+          fileId: file.fuid,
+          width: px,
+          height: px,
+        )
+        .then<Uint8List?>((b) => b, onError: (_) => null);
+  }
+
+  /// The most a file may weigh to be brought into memory whole.
+  static const openLimit = 150 * 1024 * 1024;
+
+  /// A picture of an image no wider than a phone needs, so a large photo
+  /// is not held at full size.
+  static Future<Uint8List> picture(ElvenFile file) {
+    if (file.size < 6 * 1024 * 1024) return bytes(file);
+    return Core.instance.storage.getFilePreview(
+      bucketId: Core.instance.bucket,
+      fileId: file.fuid,
+      width: 2400,
+      quality: 90,
+    );
   }
 
   /// The whole file, for showing in the app.

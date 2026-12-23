@@ -985,25 +985,25 @@ abstract class S {
   /// No description provided for @tablesCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} tables'**
+  /// **'{n, plural, =1{1 table} other{{n} tables}}'**
   String tablesCount(int n);
 
   /// No description provided for @recordsCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} records'**
+  /// **'{n, plural, =1{1 record} other{{n} records}}'**
   String recordsCount(int n);
 
   /// No description provided for @fieldsCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} fields'**
+  /// **'{n, plural, =1{1 field} other{{n} fields}}'**
   String fieldsCount(int n);
 
   /// No description provided for @itemsCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} items'**
+  /// **'{n, plural, =1{1 item} other{{n} items}}'**
   String itemsCount(int n);
 
   /// No description provided for @searchTables.
@@ -1479,6 +1479,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discard;
+
+  /// No description provided for @needsDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can only be filled in on the desktop, so this record has to be added there.'**
+  String needsDesktop(String name);
+
+  /// No description provided for @tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to open on the phone'**
+  String get tooLarge;
+
+  /// No description provided for @fetching.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the file…'**
+  String get fetching;
+
+  /// No description provided for @tapToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more. Tap to try again.'**
+  String get tapToRetry;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

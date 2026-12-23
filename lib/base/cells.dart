@@ -1,7 +1,9 @@
 // How a value in a table reads on screen, and how a row gets its name.
 // The rules follow the desktop's so the two never disagree.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/helpers/permission_resolver.dart';
 import 'package:elvendb/models/db.dart';
+import 'package:elvendb/models/roles.dart' as roles;
 
 class Cells {
   Cells._();
@@ -55,22 +57,48 @@ class Cells {
     return '${m.group(1)}$whole${m.group(3) ?? ''}';
   }
 
+  /// How many decimals an amount has when [perMajor] minor units make
+  /// one: none for 1, two for 100, three for 1000.
+  static int decimals(int perMajor) {
+    var n = 0;
+    for (var x = perMajor; x >= 10; x ~/= 10) {
+      n++;
+    }
+    return n;
+  }
+
   /// Minor units as the amount a person reads: 150050 with 100 to the
   /// unit is "1500.5".
   static String major(num? minor, int perMajor) {
     if (minor == null) return '';
-    if (minor == 0) return '0';
-    return (minor / perMajor)
-        .toStringAsFixed(perMajor == 1 ? 0 : 2)
-        .replaceAll(RegExp(r'0+$'), '')
-        .replaceAll(RegExp(r'\.$'), '');
+    final per = perMajor < 1 ? 1 : perMajor;
+    final text = (minor / per).toStringAsFixed(decimals(per));
+    if (!text.contains('.')) return text;
+    return text.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+  }
+
+  /// What a person typed as a number, or null. A comma is read as the
+  /// decimal point where the phone's keypad gives one in its place, and
+  /// as a thousands mark where it sits like one.
+  static double? number(String typed) {
+    var t = typed.trim().replaceAll(RegExp(r'[\s\u00A0]'), '');
+    if (t.contains(',')) {
+      if (t.contains('.') || RegExp(r'^-?\d{1,3}(,\d{3})+$').hasMatch(t)) {
+        t = t.replaceAll(',', '');
+      } else if (','.allMatches(t).length == 1) {
+        t = t.replaceAll(',', '.');
+      } else {
+        return null;
+      }
+    }
+    return double.tryParse(t);
   }
 
   /// What a person typed as the minor units to store, or null.
   static int? minor(String text, int perMajor) {
-    final amount = double.tryParse(text.trim().replaceAll(',', ''));
-    if (amount == null) return null;
-    return (amount * perMajor).round();
+    final amount = number(text);
+    if (amount == null || !amount.isFinite) return null;
+    return (amount * (perMajor < 1 ? 1 : perMajor)).round();
   }
 
   static String money(ColumnCurrency c, num? minorUnits) => minorUnits == null
@@ -96,6 +124,10 @@ class Cells {
       timeOnly: c.mode == DateTimeMode.time,
     );
   }
+
+  /// A column the person's role is told not to read.
+  static bool hidden(DBTable t, String key) =>
+      PermissionResolver.instance.columnDenied(t.$id, key, roles.Action.view);
 
   static DBTable? table(String id) {
     for (final t in Core.instance.central.db.tables) {
@@ -174,7 +206,7 @@ class Cells {
     for (final key in t.displayName ?? const <String>[]) {
       final c = column(t, key);
       final value = data[key];
-      if (c == null || value == null) continue;
+      if (c == null || value == null || hidden(t, key)) continue;
       var text = value is List
           ? Cells.text(c, value)
           : one(c, value, depth: depth);
@@ -191,6 +223,7 @@ class Cells {
     for (final c in t.columns) {
       if (c is! ColumnString && c is! ColumnVarchar) continue;
       if (c.array || isFile(c) || c.rowOf != null) continue;
+      if (hidden(t, c.key)) continue;
       final v = data[c.key];
       if (v is String && v.trim().isNotEmpty) return v.trim();
     }
@@ -202,7 +235,10 @@ class Cells {
     final named = [
       for (final key in t.displayName ?? const <String>[])
         if (column(t, key) case final c?)
-          if ((c is ColumnString || c is ColumnVarchar) && !c.array) c,
+          if ((c is ColumnString || c is ColumnVarchar) &&
+              !c.array &&
+              !hidden(t, key))
+            c,
     ];
     if (named.isNotEmpty) return named;
     for (final c in t.columns) {
@@ -210,6 +246,7 @@ class Cells {
           !c.array &&
           !isFile(c) &&
           c.rowOf == null &&
+          !hidden(t, c.key) &&
           choices(c).isEmpty) {
         return [c];
       }

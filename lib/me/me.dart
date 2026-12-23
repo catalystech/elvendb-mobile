@@ -46,7 +46,7 @@ class MePage extends StatelessWidget {
     final dark = Deck.of(context).isDark;
     final lang = core.locale.languageCode == 'zh' ? 'zh' : 'en';
     final red = dark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626);
-    final apps = kDemo ? (kDemoBase ? 0 : 2) : core.container.apps.length;
+    final apps = kDemo ? (Demo.base ? 0 : 2) : core.container.apps.length;
 
     Widget section(String text) => Padding(
       padding: const EdgeInsets.only(top: 22, bottom: 6),
@@ -179,6 +179,12 @@ class MePage extends StatelessWidget {
                   core.changeMode(on ? ThemeMode.dark : ThemeMode.light),
             ),
           ),
+          if (kDemo)
+            _Row(
+              icon: Iconsax.element_3_outline,
+              title: 'Demo: no apps installed',
+              trailing: DeckSwitch(value: Demo.base, onChanged: Demo.setBase),
+            ),
           section(s.about),
           _Row(
             icon: Iconsax.info_circle_outline,

@@ -840,4 +840,18 @@ class SZh extends S {
 
   @override
   String get discard => '放弃';
+
+  @override
+  String needsDesktop(String name) {
+    return '“$name”只能在桌面端填写，请在桌面端新建这条记录。';
+  }
+
+  @override
+  String get tooLarge => '文件过大，无法在手机上打开';
+
+  @override
+  String get fetching => '正在获取文件…';
+
+  @override
+  String get tapToRetry => '无法加载更多，点按重试。';
 }

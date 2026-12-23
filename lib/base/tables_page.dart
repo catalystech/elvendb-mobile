@@ -89,7 +89,7 @@ class _TablesPageState extends State<TablesPage> {
               ),
             ),
           ],
-          if (all.length > 7) ...[
+          if (all.length > 7 || _query.isNotEmpty) ...[
             const SizedBox(height: 18),
             DeckSearch(
               hint: s.searchTables,

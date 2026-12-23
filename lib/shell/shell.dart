@@ -90,7 +90,10 @@ class _ShellState extends State<Shell> {
         s.home,
         Iconsax.home_2_outline,
         Iconsax.home_2_bold,
-        HomePage(onTab: (tab) => setState(() => _tab = tab)),
+        HomePage(
+          key: ValueKey(base),
+          onTab: (tab) => setState(() => _tab = tab),
+        ),
       ),
       if (base) ...[
         (

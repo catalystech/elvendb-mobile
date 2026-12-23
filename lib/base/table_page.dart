@@ -34,7 +34,11 @@ class _TablePageState extends State<TablePage> {
   bool _loading = false;
   bool _searching = false;
   bool _failed = false;
+  bool _pageFailed = false;
   int? _count;
+
+  /// Counts the reloads, so an answer to an older question is dropped.
+  int _gen = 0;
 
   String _orderBy = r'$createdAt';
   bool _ascending = false;
@@ -59,14 +63,16 @@ class _TablePageState extends State<TablePage> {
   }
 
   Future<void> _reload() async {
+    final gen = ++_gen;
     _more = true;
     _loading = false;
+    _pageFailed = false;
     try {
       final results = await Future.wait([
         TablesRepo.rows(_t, orderBy: _orderBy, ascending: _ascending),
         TablesRepo.counts(),
       ]);
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
       final rows = results[0] as List<aw.Row>;
       setState(() {
         _rows = rows;
@@ -75,15 +81,20 @@ class _TablePageState extends State<TablePage> {
         _count = (results[1] as Map<String, int>)[_t.$id];
       });
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && gen == _gen) setState(() => _failed = _rows == null);
     }
-    if (_search.text.trim().isNotEmpty) await _find(_search.text);
+    if (mounted && gen == _gen && _search.text.trim().isNotEmpty) {
+      await _find(_search.text);
+    }
   }
 
-  Future<void> _next() async {
+  Future<void> _next({bool retry = false}) async {
     final rows = _rows;
     if (rows == null || !_more || _loading || _found != null) return;
+    if (_pageFailed && !retry) return;
+    final gen = _gen;
     _loading = true;
+    if (_pageFailed) setState(() => _pageFailed = false);
     try {
       final page = await TablesRepo.rows(
         _t,
@@ -91,16 +102,17 @@ class _TablePageState extends State<TablePage> {
         orderBy: _orderBy,
         ascending: _ascending,
       );
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
       final have = {for (final r in rows) r.$id};
       setState(() {
         rows.addAll(page.where((r) => !have.contains(r.$id)));
         _more = page.length >= TablesRepo.pageSize;
       });
     } catch (_) {
-      _more = false;
+      if (!mounted || gen != _gen) return;
+      setState(() => _pageFailed = true);
     }
-    _loading = false;
+    if (gen == _gen) _loading = false;
   }
 
   void _typed(String text) {
@@ -196,8 +208,29 @@ class _TablePageState extends State<TablePage> {
         builder: (_) => RowPage(table: _t, row: row),
       ),
     );
-    // The record may have been changed or removed while it was open.
-    if (mounted) _reload();
+    if (!mounted) return;
+    // The record may have been changed or removed while it was open:
+    // read just that one again, and keep the place in the list.
+    aw.Row? fresh;
+    var gone = false;
+    try {
+      fresh = await TablesRepo.get(_t, row.$id);
+    } catch (e) {
+      gone = TablesRepo.gone(e);
+    }
+    if (!mounted) return;
+    setState(() {
+      for (final list in [?_rows, ?_found]) {
+        final i = list.indexWhere((r) => r.$id == row.$id);
+        if (i < 0) continue;
+        if (gone) {
+          list.removeAt(i);
+        } else if (fresh != null) {
+          list[i] = fresh;
+        }
+      }
+      if (gone && _count != null && _count! > 0) _count = _count! - 1;
+    });
   }
 
   Future<void> _new() async {
@@ -307,12 +340,24 @@ class _TablePageState extends State<TablePage> {
                           top: 72,
                         );
                       }
-                      return _more && _found == null
-                          ? const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 20),
-                              child: DeckLoading(),
-                            )
-                          : const SizedBox();
+                      if (!_more || _found != null) return const SizedBox();
+                      if (_pageFailed) {
+                        return Tap(
+                          onTap: () => _next(retry: true),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: Text(
+                              s.tapToRetry,
+                              textAlign: TextAlign.center,
+                              style: DeckText.small(d).copyWith(fontSize: 14),
+                            ),
+                          ),
+                        );
+                      }
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20),
+                        child: DeckLoading(),
+                      );
                     }
                     final row = rows![i - 1];
                     return Padding(

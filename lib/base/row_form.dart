@@ -4,6 +4,7 @@
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/base/cells.dart';
+import 'package:elvendb/base/files_repo.dart';
 import 'package:elvendb/base/pick.dart';
 import 'package:elvendb/base/row_page.dart' show FileChip;
 import 'package:elvendb/base/tables_repo.dart';
@@ -54,10 +55,21 @@ class _RowFormState extends State<RowForm> {
   /// What each held when the form opened.
   final _was = <String, Object?>{};
 
+  /// What each text field read when the form opened: a field left as it
+  /// was is never written back, however its value happens to print.
+  final _typed = <String, String>{};
+
+  /// Files sent up from this form, and those it has to clear away once
+  /// they are no longer on the record.
+  final _sent = <String>{};
+
   /// The linked records behind the ids, for showing their names.
   final _linked = <String, Map<String, dynamic>>{};
 
   bool _saving = false;
+
+  /// The form has been saved or given up, and may close.
+  bool _done = false;
 
   DBTable get _t => widget.table;
   bool get _adding => widget.row == null;
@@ -79,11 +91,16 @@ class _RowFormState extends State<RowForm> {
         _Kind.decimal,
         _Kind.money,
       }.contains(kind)) {
-        _text[c.key] = TextEditingController(
-          text: kind == _Kind.money && value is num
-              ? Cells.major(value, (c as ColumnCurrency).minorUnitsPerMajor)
-              : (value == null ? '' : '$value'),
-        );
+        final text = kind == _Kind.money && value is num
+            ? Cells.major(value, (c as ColumnCurrency).minorUnitsPerMajor)
+            : (value == null ? '' : '$value');
+        _typed[c.key] = text;
+        _text[c.key] = TextEditingController(text: text);
+      }
+      // A tick that must be given starts as No, which is what the switch
+      // shows; left unset it could only be reached by switching twice.
+      if (kind == _Kind.tick && c.required && value == null && !_locked(c)) {
+        _now[c.key] = false;
       }
     }
   }
@@ -151,7 +168,9 @@ class _RowFormState extends State<RowForm> {
         c is ColumnEmail ||
         c is ColumnPhone ||
         c is ColumnCountry) {
-      return _Kind.text;
+      // Places and shapes come through as text columns holding lists.
+      final held = widget.row?.data[c.key];
+      return held == null || held is String ? _Kind.text : _Kind.desktop;
     }
     return _Kind.desktop;
   }
@@ -176,6 +195,11 @@ class _RowFormState extends State<RowForm> {
     for (final c in _columns) {
       final field = _text[c.key];
       if (field == null) continue;
+      if (field.text == _typed[c.key]) {
+        final was = _was[c.key];
+        _now[c.key] = was is List ? [...was] : was;
+        continue;
+      }
       final typed = field.text.trim();
       final kind = _kind(c);
       if (typed.isEmpty) {
@@ -186,8 +210,11 @@ class _RowFormState extends State<RowForm> {
         continue;
       }
       _now[c.key] = switch (kind) {
-        _Kind.whole => int.tryParse(typed.replaceAll(',', '')) ?? typed,
-        _Kind.decimal => double.tryParse(typed.replaceAll(',', '')) ?? typed,
+        _Kind.whole => switch (Cells.number(typed)) {
+          final n? when n == n.truncateToDouble() && n.isFinite => n.toInt(),
+          _ => typed,
+        },
+        _Kind.decimal => Cells.number(typed) ?? typed,
         _Kind.money =>
           Cells.minor(typed, (c as ColumnCurrency).minorUnitsPerMajor) ?? typed,
         _ => field.text,
@@ -197,6 +224,17 @@ class _RowFormState extends State<RowForm> {
 
   /// The first thing wrong with the form, in words, or null.
   String? _problem(S s) {
+    if (_adding) {
+      // A column that must be given but cannot be given here would only
+      // come back as a refusal from the server.
+      for (final c in _t.columns) {
+        if (!c.required || c.defaultValue != null) continue;
+        if (c.status != ColumnStatus.available) continue;
+        if (!_columns.contains(c) || _locked(c)) {
+          return s.needsDesktop(c.label ?? c.key);
+        }
+      }
+    }
     for (final c in _columns) {
       if (_locked(c)) continue;
       final name = c.label ?? c.key;
@@ -240,15 +278,21 @@ class _RowFormState extends State<RowForm> {
         data[c.key] = _wire(v);
       }
     }
-    if (!_adding && data.isEmpty) return Navigator.of(context).pop();
+    if (!_adding && data.isEmpty) {
+      _sweep(_fileIds(_was));
+      _done = true;
+      return Navigator.of(context).pop();
+    }
 
     setState(() => _saving = true);
     try {
       final row = _adding
           ? await TablesRepo.create(_t, data)
           : await TablesRepo.update(_t, widget.row!.$id, data);
+      _sweep(_fileIds(_now), saved: true);
       if (!mounted) return;
       deckToast(context, s.saved);
+      _done = true;
       Navigator.of(context).pop(row);
     } catch (e) {
       debugPrint('[RowForm] $e');
@@ -331,11 +375,37 @@ class _RowFormState extends State<RowForm> {
 
   Future<void> _addFile(DBColumn c) async {
     final file = await pickAndUpload(context, folder: c.bucket);
-    if (file == null || !mounted) return;
+    if (file == null) return;
+    _sent.add(file.$id);
+    if (!mounted) return _sweep(const {});
     if (c.array) {
       _set(c, [...(_now[c.key] as List? ?? const []), file.$id]);
     } else {
       _set(c, file.$id);
+    }
+  }
+
+  /// The ids of the files the form holds, as it stands or as it opened.
+  Set<String> _fileIds(Map<String, Object?> values) => {
+    for (final c in _columns)
+      if (Cells.isFile(c))
+        if (values[c.key] case final List list)
+          ...list.map((e) => '$e')
+        else if (values[c.key] case final String id)
+          id,
+  };
+
+  /// Clears away files that ended up on no record: those sent from here
+  /// and not kept, and, after a save, those taken off the record. [kept]
+  /// is what the record holds now.
+  void _sweep(Set<String> kept, {bool saved = false}) {
+    final drop = {
+      ..._sent.difference(kept),
+      if (saved) ..._fileIds(_was).difference(kept),
+    };
+    _sent.clear();
+    for (final id in drop) {
+      FilesRepo.remove(id);
     }
   }
 
@@ -535,7 +605,11 @@ class _RowFormState extends State<RowForm> {
   }
 
   Future<void> _leave() async {
-    if (!_dirty) return Navigator.of(context).pop();
+    if (!_dirty) {
+      _sweep(_fileIds(_was));
+      setState(() => _done = true);
+      return Navigator.of(context).pop();
+    }
     final s = S.of(context);
     final go = await deckConfirm(
       context,
@@ -543,7 +617,10 @@ class _RowFormState extends State<RowForm> {
       message: s.discardAsk,
       action: s.discard,
     );
-    if (go && mounted) Navigator.of(context).pop();
+    if (!go || !mounted) return;
+    _sweep(_fileIds(_was));
+    setState(() => _done = true);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -551,7 +628,7 @@ class _RowFormState extends State<RowForm> {
     final d = Deck.of(context);
     final s = S.of(context);
     return PopScope(
-      canPop: false,
+      canPop: _done,
       onPopInvokedWithResult: (popped, _) {
         if (!popped && !_saving) _leave();
       },

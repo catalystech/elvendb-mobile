@@ -230,5 +230,9 @@
   "selected": "已选 {n} 项",
   "discardTitle": "放弃更改？",
   "discardAsk": "你在此处的更改尚未保存。",
-  "discard": "放弃"
+  "discard": "放弃",
+  "needsDesktop": "“{name}”只能在桌面端填写，请在桌面端新建这条记录。",
+  "tooLarge": "文件过大，无法在手机上打开",
+  "fetching": "正在获取文件…",
+  "tapToRetry": "无法加载更多，点按重试。"
 }

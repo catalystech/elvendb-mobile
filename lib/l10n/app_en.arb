@@ -456,7 +456,7 @@
   "leaveLeftLabel": "Days of leave left",
   "tables": "Tables",
   "files": "Files",
-  "tablesCount": "{n} tables",
+  "tablesCount": "{n, plural, =1{1 table} other{{n} tables}}",
   "@tablesCount": {
     "placeholders": {
       "n": {
@@ -464,7 +464,7 @@
       }
     }
   },
-  "recordsCount": "{n} records",
+  "recordsCount": "{n, plural, =1{1 record} other{{n} records}}",
   "@recordsCount": {
     "placeholders": {
       "n": {
@@ -472,7 +472,7 @@
       }
     }
   },
-  "fieldsCount": "{n} fields",
+  "fieldsCount": "{n, plural, =1{1 field} other{{n} fields}}",
   "@fieldsCount": {
     "placeholders": {
       "n": {
@@ -480,7 +480,7 @@
       }
     }
   },
-  "itemsCount": "{n} items",
+  "itemsCount": "{n, plural, =1{1 item} other{{n} items}}",
   "@itemsCount": {
     "placeholders": {
       "n": {
@@ -659,5 +659,16 @@
   },
   "discardTitle": "Discard changes?",
   "discardAsk": "What you changed here has not been saved.",
-  "discard": "Discard"
+  "discard": "Discard",
+  "needsDesktop": "{name} can only be filled in on the desktop, so this record has to be added there.",
+  "@needsDesktop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tooLarge": "This file is too large to open on the phone",
+  "fetching": "Getting the file…",
+  "tapToRetry": "Could not load more. Tap to try again."
 }

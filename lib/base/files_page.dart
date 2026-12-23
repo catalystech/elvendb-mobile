@@ -30,6 +30,7 @@ class _FilesPageState extends State<FilesPage> {
   Listing? _listing;
   bool _failed = false;
   String _query = '';
+  final _search = TextEditingController();
 
   bool get _inside => widget.folder != null || widget.pushed;
 
@@ -37,6 +38,12 @@ class _FilesPageState extends State<FilesPage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -223,7 +230,10 @@ class _FilesPageState extends State<FilesPage> {
 
     final list = DeckRefresh(
       color: d.accent,
-      onRefresh: _load,
+      onRefresh: () {
+        FilesRepo.forget();
+        return _load();
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(20, _inside ? 18 : 14, 20, 40),
@@ -255,9 +265,10 @@ class _FilesPageState extends State<FilesPage> {
               if (!_inside) upload,
             ],
           ),
-          if (total > 7) ...[
+          if (total > 7 || _query.isNotEmpty) ...[
             const SizedBox(height: 18),
             DeckSearch(
+              controller: _search,
               hint: s.searchFolder,
               onChanged: (v) => setState(() => _query = v),
             ),
@@ -288,18 +299,20 @@ class _FilesPageState extends State<FilesPage> {
             )
           else ...[
             if (folders.isNotEmpty)
-              GridView.count(
-                crossAxisCount: 2,
+              GridView.builder(
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 1.42,
-                children: [
-                  for (var i = 0; i < folders.length; i++)
-                    _FolderTile(folder: folders[i], index: i),
-                ],
+                // Tall enough for the two lines of text at any text size.
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  mainAxisExtent:
+                      80 + MediaQuery.textScalerOf(context).scale(38),
+                ),
+                itemCount: folders.length,
+                itemBuilder: (_, i) => _FolderTile(folder: folders[i]),
               ),
             if (folders.isNotEmpty && files.isNotEmpty)
               const SizedBox(height: 18),
@@ -344,10 +357,9 @@ class _FilesPageState extends State<FilesPage> {
 }
 
 class _FolderTile extends StatelessWidget {
-  const _FolderTile({required this.folder, required this.index});
+  const _FolderTile({required this.folder});
 
   final Bucket folder;
-  final int index;
 
   @override
   Widget build(BuildContext context) {
