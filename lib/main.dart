@@ -89,8 +89,12 @@ class _FrontState extends State<_Front> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Splash.hold, () {
-      if (mounted) setState(() => _held = false);
+    // Counted from when the splash is first on the screen, not from
+    // when the app began to start.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(Splash.hold, () {
+        if (mounted) setState(() => _held = false);
+      });
     });
   }
 
