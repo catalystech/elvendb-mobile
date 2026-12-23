@@ -45,7 +45,7 @@ class Splash extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        Environment.release,
+                        Environment.mobile,
                         style: TextStyle(
                           fontSize: 10.5,
                           letterSpacing: .4,

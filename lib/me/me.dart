@@ -195,7 +195,7 @@ class MePage extends StatelessWidget {
           _Row(
             icon: Iconsax.info_circle_outline,
             title: s.aboutElven,
-            value: Environment.release,
+            value: Environment.mobile,
           ),
           _Row(
             icon: Iconsax.logout_outline,

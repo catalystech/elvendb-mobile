@@ -58,6 +58,14 @@ class Environment {
   static const brand = 'Atoms for Peace';
   static const version = '5.0.0';
 
+  /// The phone app's own version, counted apart from the desktop
+  /// release above (which stays, as the engine the installed apps are
+  /// checked against). Keep in step with pubspec.yaml.
+  static const mobileVersion = '1.0.0';
+
+  /// The phone app's version as shown: without a zero patch number.
+  static String get mobile => releaseLabel('', mobileVersion).trim();
+
   /// The release as shown under the logo: its name, then its version
   /// without a zero patch number, e.g. "Andromeda 4.1".
   static String get release => releaseLabel(brand, version);

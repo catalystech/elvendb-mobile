@@ -62,6 +62,7 @@ void main() {
     expect(Environment.releaseLabel('Andromeda', '4.1.0'), 'Andromeda 4.1');
     expect(Environment.releaseLabel('Andromeda', '4.0.2'), 'Andromeda 4.0.2');
     expect(Environment.release, 'Atoms for Peace 5.0');
+    expect(Environment.mobile, '1.0');
   });
 
   test('the change goes sphere, sea, sphere and repeats without a jump', () {

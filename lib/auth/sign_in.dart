@@ -85,7 +85,7 @@ class _SignInPageState extends State<SignInPage> {
                           d,
                         ).copyWith(fontSize: 14, letterSpacing: .3),
                       ),
-                      Text(Environment.release, style: DeckText.small(d)),
+                      Text(Environment.mobile, style: DeckText.small(d)),
                     ],
                   ),
                   const SizedBox(height: 36),
