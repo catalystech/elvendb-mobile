@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>ElvenDB uses the camera to take photos you add to your workspace.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ElvenDB lets you choose photos to add to your workspace.</string>
 </dict>
 </plist>
