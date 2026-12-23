@@ -1,11 +1,12 @@
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/auth/sign_in.dart';
-import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/shell/shell.dart';
 import 'package:elvendb/ui/theme.dart';
+import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/splash.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -56,31 +57,43 @@ class ElvenApp extends StatelessWidget {
               child: child!,
             ),
           ),
-          home: !core.ready
-              ? const _Starting()
-              : core.authed
-              ? const Shell()
-              : const SignInPage(),
+          home: _Front(ready: core.ready, authed: core.authed),
         ),
       ),
     );
   }
 }
 
-/// The moment before the app knows whether someone is signed in.
-class _Starting extends StatelessWidget {
-  const _Starting();
+/// What stands at the root: the splash until the app knows whether
+/// someone is signed in (and for a moment at least), then the app,
+/// faded in over it.
+class _Front extends StatefulWidget {
+  const _Front({required this.ready, required this.authed});
+  final bool ready, authed;
 
   @override
-  Widget build(BuildContext context) {
-    final d = Deck.of(context);
-    return DeckPage(
-      body: Center(
-        child: Text(
-          Environment.projectName,
-          style: DeckText.strong(d).copyWith(fontSize: 16, letterSpacing: .3),
-        ),
-      ),
-    );
+  State<_Front> createState() => _FrontState();
+}
+
+class _FrontState extends State<_Front> {
+  bool _held = true;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Splash.hold, () {
+      if (mounted) setState(() => _held = false);
+    });
   }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 420),
+    switchInCurve: Curves.easeOut,
+    child: _held || !widget.ready
+        ? const Splash(key: ValueKey('splash'))
+        : widget.authed
+        ? const Shell(key: ValueKey('shell'))
+        : const SignInPage(key: ValueKey('signin')),
+  );
 }
