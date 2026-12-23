@@ -6,31 +6,79 @@
   "signIn": "Sign in",
   "wrongCredentials": "That email or password isn't right.",
   "signInFailed": "Couldn't sign in. {reason}",
-  "@signInFailed": {"placeholders": {"reason": {"type": "String"}}},
+  "@signInFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "enterEmailAndPassword": "Enter your email and password.",
   "home": "Home",
   "apps": "Apps",
   "me": "Me",
   "thingsNeedYou": "{count, plural, =1{1 thing\nneeds you} other{{count} things\nneed you}}",
-  "@thingsNeedYou": {"placeholders": {"count": {"type": "int"}}},
+  "@thingsNeedYou": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "allClear": "All clear",
   "allClearSub": "Nothing is waiting on you.",
   "dueToday": "Due today",
   "overdue": "Overdue",
   "leaveRequest": "Leave request",
   "asksForDaysOff": "{days, plural, =1{{name} asks for\n1 day off} other{{name} asks for\n{days} days off}}",
-  "@asksForDaysOff": {"placeholders": {"name": {"type": "String"}, "days": {"type": "num"}}},
+  "@asksForDaysOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "num"
+      }
+    }
+  },
   "asksForTimeOff": "{name} asks for\n{days} days off",
-  "@asksForTimeOff": {"placeholders": {"name": {"type": "String"}, "days": {"type": "String"}}},
+  "@asksForTimeOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "decline": "Decline",
   "approve": "Approve",
   "positionOf": "{index} of {count}",
-  "@positionOf": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "@positionOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "leaveApproved": "Approved",
   "leaveDeclined": "Declined",
   "ownLeaveMsg": "You can't decide your own request.",
   "leaveOverBalance": "This asks for {asked} days and only {left} are left this year. Approve anyway?",
-  "@leaveOverBalance": {"placeholders": {"asked": {"type": "String"}, "left": {"type": "String"}}},
+  "@leaveOverBalance": {
+    "placeholders": {
+      "asked": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "cancel": "Cancel",
   "errorMsg": "Something went wrong. Try again.",
   "couldNotLoad": "Couldn't load this. Pull down to try again.",
@@ -46,5 +94,143 @@
   "workspace": "Workspace",
   "admin": "Admin",
   "version": "Version {v}",
-  "@version": {"placeholders": {"v": {"type": "String"}}}
+  "@version": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "statusTodo": "To do",
+  "statusInProgress": "In progress",
+  "statusReview": "Review",
+  "statusDone": "Done",
+  "dueOn": "due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsDone": "{count, plural, =1{1 step done} other{{count} steps done}}",
+  "@stepsDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "next": "Next",
+  "startTimer": "Start timer",
+  "stop": "Stop",
+  "timerRunning": "Timer running",
+  "loggedSoFar": "{hours} logged",
+  "@loggedSoFar": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "noTimeLogged": "No time logged yet",
+  "timeLogged": "Logged {time}",
+  "@timeLogged": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timerElsewhere": "The timer is running on another task",
+  "addComment": "Add a comment",
+  "send": "Send",
+  "back": "Back",
+  "close": "Close",
+  "changeStatus": "Change status",
+  "readOnlyTask": "Your role can view this task but not change it.",
+  "timeOff": "Time off",
+  "requestLeave": "Request leave",
+  "leaveSentence1": "I'd like",
+  "leaveSentence2": "of",
+  "leaveSentence3": "starting",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "halfDay": "half a day",
+  "daysText": "{days} days",
+  "@daysText": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "other": "Other",
+  "lastDay": "Last day",
+  "backOn": "Back on {date}.",
+  "@backOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leftAfter": "{left} of {total} days left after this",
+  "@leftAfter": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overAllowance": "This is more than the {left} days you have left.",
+  "@overAllowance": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "used": "Used {n}",
+  "@used": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "thisRequest": "This request {n}",
+  "@thisRequest": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "leftN": "Left {n}",
+  "@leftN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "noteOptional": "Add a note",
+  "sendRequest": "Send request",
+  "requestSent": "Request sent",
+  "notLinkedMsg": "Your account isn't linked to an employee yet. Ask your workspace admin to link it in ElvenDB on the desktop.",
+  "noLeaveTypes": "No leave types are set up yet.",
+  "newThing": "New",
+  "chooseLeaveType": "Leave type",
+  "account": "Account",
+  "app": "App"
 }

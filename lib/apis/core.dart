@@ -154,7 +154,9 @@ class Core with ChangeNotifier {
       step = 'permissions';
       final permRes = await PermissionResolver.instance.load(user!.$id);
       if (permRes.error) {
-        debugPrint('[Core.loadUser] Permission load failed: ${permRes.message}');
+        debugPrint(
+          '[Core.loadUser] Permission load failed: ${permRes.message}',
+        );
       }
       notifyListeners();
       return ApiRes();

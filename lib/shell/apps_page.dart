@@ -17,9 +17,12 @@ class AppsPage extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 128),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
         children: [
-          Semantics(header: true, child: Text(s.apps, style: DeckText.headline(d))),
+          Semantics(
+            header: true,
+            child: Text(s.apps, style: DeckText.headline(d)),
+          ),
           const SizedBox(height: 8),
           Text(
             apps.isEmpty ? s.noAppsInstalled : s.installedApps,
@@ -31,14 +34,20 @@ class AppsPage extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: DeckCard(
                 radius: 22,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 16,
+                ),
                 child: Row(
                   children: [
                     Container(
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: Deck.appHue(install.app.$id, Theme.of(context).brightness),
+                        color: Deck.appHue(
+                          install.app.$id,
+                          Theme.of(context).brightness,
+                        ),
                         shape: BoxShape.circle,
                       ),
                     ),

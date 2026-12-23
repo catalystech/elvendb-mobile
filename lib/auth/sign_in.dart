@@ -47,9 +47,7 @@ class _SignInPageState extends State<SignInPage> {
       if (res.error) {
         _error = res.message == '503'
             ? s.wrongCredentials
-            : s.signInFailed(
-                [res.message, ...res.details].join(' · '),
-              );
+            : s.signInFailed([res.message, ...res.details].join(' · '));
       }
     });
   }
@@ -59,7 +57,6 @@ class _SignInPageState extends State<SignInPage> {
     final d = Deck.of(context);
     final s = S.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final lang = Core.instance.locale.languageCode;
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -83,7 +80,8 @@ class _SignInPageState extends State<SignInPage> {
                     children: [
                       Text(
                         Environment.projectName,
-                        style: DeckText.strong(d).copyWith(fontSize: 14, letterSpacing: .3),
+                        style: DeckText.strong(d)
+                            .copyWith(fontSize: 14, letterSpacing: .3),
                       ),
                       Text(Environment.release, style: DeckText.small(d)),
                     ],
@@ -91,14 +89,18 @@ class _SignInPageState extends State<SignInPage> {
                   const SizedBox(height: 36),
                   Text(
                     s.signInTitle,
-                    style: DeckText.headline(d).copyWith(fontSize: 40, letterSpacing: -1.2),
+                    style: DeckText.headline(d)
+                        .copyWith(fontSize: 40, letterSpacing: -1.2),
                   ),
                   const SizedBox(height: 28),
                   _Field(
                     label: s.email,
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
-                    autofill: const [AutofillHints.username, AutofillHints.email],
+                    autofill: const [
+                      AutofillHints.username,
+                      AutofillHints.email,
+                    ],
                     action: TextInputAction.next,
                   ),
                   const SizedBox(height: 12),
@@ -117,7 +119,9 @@ class _SignInPageState extends State<SignInPage> {
                       child: Text(
                         _error!,
                         style: DeckText.small(d).copyWith(
-                          color: dark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C),
+                          color: dark
+                              ? const Color(0xFFFCA5A5)
+                              : const Color(0xFFB91C1C),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -130,18 +134,6 @@ class _SignInPageState extends State<SignInPage> {
                     busy: _busy,
                     height: 56,
                     onPressed: _submit,
-                  ),
-                  const SizedBox(height: 14),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: SizedBox(
-                      width: 180,
-                      child: DeckSegments<String>(
-                        options: const [('en', 'English'), ('zh', '中文')],
-                        value: lang == 'zh' ? 'zh' : 'en',
-                        onChanged: Core.instance.changeLanguage,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -177,7 +169,10 @@ class _Field extends StatelessWidget {
     final d = Deck.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
-      decoration: BoxDecoration(color: d.card, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(
+        color: d.card,
+        borderRadius: BorderRadius.circular(18),
+      ),
       child: TextField(
         controller: controller,
         obscureText: obscure,

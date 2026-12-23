@@ -14,7 +14,10 @@ class Iconsax {
   static const element_3_bold = IconData(0xfc36, fontFamily: 'Iconsax');
   static const user_outline = IconData(0xeef5, fontFamily: 'Iconsax');
   static const user_bold = IconData(0xfe56, fontFamily: 'Iconsax');
-  static const search_normal_1_outline = IconData(0xee6f, fontFamily: 'Iconsax');
+  static const search_normal_1_outline = IconData(
+    0xee6f,
+    fontFamily: 'Iconsax',
+  );
   static const search_normal_1_bold = IconData(0xfdd0, fontFamily: 'Iconsax');
   static const notification_outline = IconData(0xedf8, fontFamily: 'Iconsax');
   static const notification_bold = IconData(0xfd5a, fontFamily: 'Iconsax');
@@ -54,4 +57,17 @@ class Iconsax {
   static const timer_1_bold = IconData(0xfe3e, fontFamily: 'Iconsax');
   static const message_outline = IconData(0xeda5, fontFamily: 'Iconsax');
   static const message_bold = IconData(0xfd05, fontFamily: 'Iconsax');
+  static const add_square_outline = IconData(0xebae, fontFamily: 'Iconsax');
+  static const add_square_bold = IconData(0xfb10, fontFamily: 'Iconsax');
+  static const translate_outline = IconData(0xeee6, fontFamily: 'Iconsax');
+  static const translate_bold = IconData(0xfe47, fontFamily: 'Iconsax');
+  static const sun_1_outline = IconData(0xeec0, fontFamily: 'Iconsax');
+  static const sun_1_bold = IconData(0xfe21, fontFamily: 'Iconsax');
+  static const buildings_outline = IconData(0xec2b, fontFamily: 'Iconsax');
+  static const buildings_bold = IconData(0xfb8d, fontFamily: 'Iconsax');
+  static const info_circle_outline = IconData(0xed62, fontFamily: 'Iconsax');
+  static const info_circle_bold = IconData(0xfcc2, fontFamily: 'Iconsax');
+  static const profile_circle_outline = IconData(0xee20, fontFamily: 'Iconsax');
+  static const profile_circle_bold = IconData(0xfd81, fontFamily: 'Iconsax');
+  static const moon_outline = IconData(0xedd9, fontFamily: 'Iconsax');
 }

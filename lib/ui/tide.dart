@@ -56,8 +56,18 @@ class _TideState extends State<Tide> with SingleTickerProviderStateMixin {
 /// A colour along cool → violet → warm, for [v] from 0 to 1.
 Color _spectrum(double v, bool dark) {
   final stops = dark
-      ? const [Color(0xFF22D3EE), Color(0xFF818CF8), Color(0xFFF472B6), Color(0xFFFDE68A)]
-      : const [Color(0xFF0891B2), Color(0xFF4F46E5), Color(0xFFDB2777), Color(0xFFD97706)];
+      ? const [
+          Color(0xFF22D3EE),
+          Color(0xFF818CF8),
+          Color(0xFFF472B6),
+          Color(0xFFFDE68A),
+        ]
+      : const [
+          Color(0xFF0891B2),
+          Color(0xFF4F46E5),
+          Color(0xFFDB2777),
+          Color(0xFFD97706),
+        ];
   final x = v.clamp(0.0, 1.0) * (stops.length - 1);
   final i = x.floor().clamp(0, stops.length - 2);
   return Color.lerp(stops[i], stops[i + 1], x - i)!;
@@ -90,7 +100,8 @@ class TidePainter extends CustomPainter {
     final horizon = size.height * .16;
     final focal = size.height * .62;
     final cx = size.width * .5;
-    final paint = Paint()..blendMode = dark ? BlendMode.plus : BlendMode.srcOver;
+    final paint = Paint()
+      ..blendMode = dark ? BlendMode.plus : BlendMode.srcOver;
 
     // The rows slide towards the viewer and wrap, so the flight never ends.
     final gap = (_far - _near) / _rows;

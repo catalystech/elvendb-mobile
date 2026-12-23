@@ -29,8 +29,15 @@ class DeckCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? d.card,
         borderRadius: BorderRadius.circular(radius),
+        border: color == null ? Border.all(color: d.faint) : null,
         boxShadow: raised
-            ? [BoxShadow(color: d.shadow, blurRadius: 30, offset: const Offset(0, 10))]
+            ? [
+                BoxShadow(
+                  color: d.shadow,
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ]
             : null,
       ),
       child: child,
@@ -89,13 +96,20 @@ class DeckButton extends StatelessWidget {
                   ? SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.4, color: fg),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        color: fg,
+                      ),
                     )
                   : Text(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                      ),
                     ),
             ),
           ),
@@ -130,7 +144,7 @@ class RoundButton extends StatelessWidget {
       label: label,
       child: Material(
         color: d.card,
-        shape: const CircleBorder(),
+        shape: CircleBorder(side: BorderSide(color: d.faint)),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
@@ -191,7 +205,10 @@ class DeckSegments<T> extends StatelessWidget {
     final d = Deck.of(context);
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: d.sunk, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: d.sunk,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         children: [
           for (final (v, label) in options)
@@ -217,7 +234,9 @@ class DeckSegments<T> extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: v == value ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: v == value
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: v == value ? d.ink : d.muted,
                       ),
                     ),
@@ -238,7 +257,10 @@ void deckToast(BuildContext context, String msg) {
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
-        content: Text(msg, style: TextStyle(color: d.ground, fontWeight: FontWeight.w600)),
+        content: Text(
+          msg,
+          style: TextStyle(color: d.ground, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: d.ink,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

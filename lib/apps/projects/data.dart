@@ -11,6 +11,7 @@ import 'package:elvendb_mobile/apps/projects/keys.dart';
 import 'package:elvendb_mobile/apps/projects/settings.dart';
 import 'package:elvendb_mobile/apps/shared/employees.dart';
 import 'package:elvendb_mobile/models/db.dart';
+
 import 'dart:ui' show Color;
 
 /// How many of a set of tasks stand in each state.

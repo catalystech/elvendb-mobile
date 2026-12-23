@@ -71,9 +71,8 @@ class Hr {
     try {
       final col = table.getColumnByKey(column);
       if (col is ColumnCurrency) {
-        final text = NumberFormat(
-          '#,##0.00',
-        ).format(amount / col.minorUnitsPerMajor);
+        final text = NumberFormat('#,##0.00')
+            .format(amount / col.minorUnitsPerMajor);
         return '${HrSettings.current.lead(col.currencyCode)}$text';
       }
     } catch (_) {}

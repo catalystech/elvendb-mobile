@@ -479,23 +479,23 @@ class App {
       licenseFee: (data['licenseFee'] as num?)?.toInt() ?? 0,
       licenseCurrency: data['licenseCurrency'] as String?,
       hasLicenseColumns: data.containsKey('licenseFee'),
-      buckets: _jsonItems(
-        data['buckets'] ?? [],
-      ).map((x) => AppBucket.fromJson(jsonDecode(x))).toList(),
-      tables: _jsonItems(
-        data['tables'],
-      ).map((x) => AppTable.fromJson(jsonDecode(x))).toList(),
+      buckets: _jsonItems(data['buckets'] ?? [])
+          .map((x) => AppBucket.fromJson(jsonDecode(x)))
+          .toList(),
+      tables: _jsonItems(data['tables'])
+          .map((x) => AppTable.fromJson(jsonDecode(x)))
+          .toList(),
       capabilities: jsonDecode(data['capabilities']),
-      description: _jsonItems(
-        data['description'],
-      ).map((x) => I18nOption.fromString(x)).toList(),
+      description: _jsonItems(data['description'])
+          .map((x) => I18nOption.fromString(x))
+          .toList(),
       engineCompatibility: jsonDecode(data['engineCompatibility']),
-      functions: _jsonItems(
-        data['functions'],
-      ).map((x) => AppFunction.fromJson(jsonDecode(x))).toList(),
-      name: _jsonItems(
-        data['name'],
-      ).map((x) => I18nOption.fromString(x)).toList(),
+      functions: _jsonItems(data['functions'])
+          .map((x) => AppFunction.fromJson(jsonDecode(x)))
+          .toList(),
+      name: _jsonItems(data['name'])
+          .map((x) => I18nOption.fromString(x))
+          .toList(),
       tags: List<String>.from(data['tags']),
       ui: jsonDecode(data['ui']),
       version: data['version'],

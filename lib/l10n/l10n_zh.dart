@@ -39,7 +39,7 @@ class SZh extends S {
   String get apps => '应用';
 
   @override
-  String get me => '我';
+  String get me => '我的';
 
   @override
   String thingsNeedYou(int count) {
@@ -152,4 +152,173 @@ class SZh extends S {
   String version(String v) {
     return '版本 $v';
   }
+
+  @override
+  String get statusTodo => '待办';
+
+  @override
+  String get statusInProgress => '进行中';
+
+  @override
+  String get statusReview => '待审核';
+
+  @override
+  String get statusDone => '已完成';
+
+  @override
+  String dueOn(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String stepsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已完成 $count 步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get next => '下一步';
+
+  @override
+  String get startTimer => '开始计时';
+
+  @override
+  String get stop => '停止';
+
+  @override
+  String get timerRunning => '正在计时';
+
+  @override
+  String loggedSoFar(String hours) {
+    return '已记录 $hours';
+  }
+
+  @override
+  String get noTimeLogged => '尚未记录工时';
+
+  @override
+  String timeLogged(String time) {
+    return '已记录 $time';
+  }
+
+  @override
+  String get timerElsewhere => '正在为另一项任务计时';
+
+  @override
+  String get addComment => '添加评论';
+
+  @override
+  String get send => '发送';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get changeStatus => '更改状态';
+
+  @override
+  String get readOnlyTask => '您的角色只能查看此任务，不能修改。';
+
+  @override
+  String get timeOff => '请假';
+
+  @override
+  String get requestLeave => '申请请假';
+
+  @override
+  String get leaveSentence1 => '我想请';
+
+  @override
+  String get leaveSentence2 => '的';
+
+  @override
+  String get leaveSentence3 => '，开始于';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get halfDay => '半天';
+
+  @override
+  String daysText(String days) {
+    return '$days 天';
+  }
+
+  @override
+  String get other => '其他';
+
+  @override
+  String get lastDay => '最后一天';
+
+  @override
+  String backOn(String date) {
+    return '$date返回工作。';
+  }
+
+  @override
+  String leftAfter(String left, String total) {
+    return '此后剩余 $left / $total 天';
+  }
+
+  @override
+  String overAllowance(String left) {
+    return '已超过您剩余的 $left 天。';
+  }
+
+  @override
+  String used(String n) {
+    return '已用 $n';
+  }
+
+  @override
+  String thisRequest(String n) {
+    return '本次 $n';
+  }
+
+  @override
+  String leftN(String n) {
+    return '剩余 $n';
+  }
+
+  @override
+  String get noteOptional => '添加备注';
+
+  @override
+  String get sendRequest => '提交申请';
+
+  @override
+  String get requestSent => '申请已提交';
+
+  @override
+  String get notLinkedMsg => '您的账号尚未关联员工。请联系工作区管理员在桌面版 ElvenDB 中关联。';
+
+  @override
+  String get noLeaveTypes => '尚未设置请假类型。';
+
+  @override
+  String get newThing => '新建';
+
+  @override
+  String get chooseLeaveType => '请假类型';
+
+  @override
+  String get account => '账户';
+
+  @override
+  String get app => '应用';
 }

@@ -333,6 +333,276 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Version {v}'**
   String version(String v);
+
+  /// No description provided for @statusTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get statusTodo;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get statusInProgress;
+
+  /// No description provided for @statusReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get statusReview;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get statusDone;
+
+  /// No description provided for @dueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String dueOn(String date);
+
+  /// No description provided for @stepsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step done} other{{count} steps done}}'**
+  String stepsDone(int count);
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @startTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get startTimer;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @timerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer running'**
+  String get timerRunning;
+
+  /// No description provided for @loggedSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} logged'**
+  String loggedSoFar(String hours);
+
+  /// No description provided for @noTimeLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'No time logged yet'**
+  String get noTimeLogged;
+
+  /// No description provided for @timeLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged {time}'**
+  String timeLogged(String time);
+
+  /// No description provided for @timerElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'The timer is running on another task'**
+  String get timerElsewhere;
+
+  /// No description provided for @addComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment'**
+  String get addComment;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @changeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get changeStatus;
+
+  /// No description provided for @readOnlyTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role can view this task but not change it.'**
+  String get readOnlyTask;
+
+  /// No description provided for @timeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Time off'**
+  String get timeOff;
+
+  /// No description provided for @requestLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Request leave'**
+  String get requestLeave;
+
+  /// No description provided for @leaveSentence1.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'d like'**
+  String get leaveSentence1;
+
+  /// No description provided for @leaveSentence2.
+  ///
+  /// In en, this message translates to:
+  /// **'of'**
+  String get leaveSentence2;
+
+  /// No description provided for @leaveSentence3.
+  ///
+  /// In en, this message translates to:
+  /// **'starting'**
+  String get leaveSentence3;
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCount(int count);
+
+  /// No description provided for @halfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'half a day'**
+  String get halfDay;
+
+  /// No description provided for @daysText.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String daysText(String days);
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @lastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get lastDay;
+
+  /// No description provided for @backOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on {date}.'**
+  String backOn(String date);
+
+  /// No description provided for @leftAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total} days left after this'**
+  String leftAfter(String left, String total);
+
+  /// No description provided for @overAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than the {left} days you have left.'**
+  String overAllowance(String left);
+
+  /// No description provided for @used.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {n}'**
+  String used(String n);
+
+  /// No description provided for @thisRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'This request {n}'**
+  String thisRequest(String n);
+
+  /// No description provided for @leftN.
+  ///
+  /// In en, this message translates to:
+  /// **'Left {n}'**
+  String leftN(String n);
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get noteOptional;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get requestSent;
+
+  /// No description provided for @notLinkedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account isn\'t linked to an employee yet. Ask your workspace admin to link it in ElvenDB on the desktop.'**
+  String get notLinkedMsg;
+
+  /// No description provided for @noLeaveTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'No leave types are set up yet.'**
+  String get noLeaveTypes;
+
+  /// No description provided for @newThing.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newThing;
+
+  /// No description provided for @chooseLeaveType.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave type'**
+  String get chooseLeaveType;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @app.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get app;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

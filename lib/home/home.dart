@@ -5,6 +5,7 @@ import 'package:elvendb_mobile/apps/hr/keys.dart';
 import 'package:elvendb_mobile/apps/hr/leave_actions.dart';
 import 'package:elvendb_mobile/apps/hr/pages/data.dart';
 import 'package:elvendb_mobile/apps/projects/keys.dart';
+import 'package:elvendb_mobile/apps/projects/task_page.dart';
 import 'package:elvendb_mobile/dev/demo.dart';
 import 'package:elvendb_mobile/home/feed.dart';
 import 'package:elvendb_mobile/l10n/l10n.dart';
@@ -42,7 +43,10 @@ class _HomePageState extends State<HomePage> {
 
   void _drop(LeaveAsk ask) {
     final feed = _feed!;
-    final left = [for (final a in feed.asks) if (a.id != ask.id) a];
+    final left = [
+      for (final a in feed.asks)
+        if (a.id != ask.id) a,
+    ];
     setState(() {
       _feed = HomeFeed(asks: left, due: feed.due, failed: feed.failed);
       _at = _at.clamp(0, left.isEmpty ? 0 : left.length - 1);
@@ -135,7 +139,10 @@ class _HomePageState extends State<HomePage> {
     final me = Core.instance.current;
     final feed = _feed;
     final lang = Localizations.localeOf(context).languageCode;
-    final today = DateFormat(lang == 'zh' ? 'M月d日 EEE' : 'EEE d MMM', lang).format(DateTime.now());
+    final today = DateFormat(
+      lang == 'zh' ? 'M月d日 EEE' : 'EEE d MMM',
+      lang,
+    ).format(DateTime.now());
 
     return SafeArea(
       bottom: false,
@@ -145,7 +152,7 @@ class _HomePageState extends State<HomePage> {
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 128),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
             Row(
               children: [
@@ -180,7 +187,10 @@ class _HomePageState extends State<HomePage> {
                   child: SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2.4, color: d.muted),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: d.muted,
+                    ),
                   ),
                 ),
               )
@@ -188,19 +198,27 @@ class _HomePageState extends State<HomePage> {
               Semantics(
                 header: true,
                 child: Text(
-                  feed.asks.isEmpty ? s.allClear : s.thingsNeedYou(feed.asks.length),
+                  feed.asks.isEmpty
+                      ? s.allClear
+                      : s.thingsNeedYou(feed.asks.length),
                   style: DeckText.headline(d),
                 ),
               ),
               if (feed.asks.isEmpty) ...[
                 const SizedBox(height: 8),
-                Text(s.allClearSub, style: DeckText.body(d).copyWith(color: d.muted)),
+                Text(
+                  s.allClearSub,
+                  style: DeckText.body(d).copyWith(color: d.muted),
+                ),
               ] else ...[
                 const SizedBox(height: 14),
                 _Stack(
                   behind: feed.asks.length - 1 - _at,
                   onSwipe: (forward) => setState(() {
-                    _at = (_at + (forward ? 1 : -1)).clamp(0, feed.asks.length - 1);
+                    _at = (_at + (forward ? 1 : -1)).clamp(
+                      0,
+                      feed.asks.length - 1,
+                    );
                   }),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),
@@ -254,7 +272,11 @@ class _HomePageState extends State<HomePage> {
 /// The card on top with the edges of the ones waiting behind it. A swipe
 /// left or right moves through them.
 class _Stack extends StatelessWidget {
-  const _Stack({required this.child, required this.behind, required this.onSwipe});
+  const _Stack({
+    required this.child,
+    required this.behind,
+    required this.onSwipe,
+  });
 
   final Widget child;
   final int behind;
@@ -337,7 +359,10 @@ class _AskCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(s.leaveRequest, style: DeckText.label(d).copyWith(fontSize: 12)),
+                child: Text(
+                  s.leaveRequest,
+                  style: DeckText.label(d).copyWith(fontSize: 12),
+                ),
               ),
               if (count > 1)
                 Text(
@@ -365,8 +390,14 @@ class _AskCard extends StatelessWidget {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(color: d.sunk, borderRadius: BorderRadius.circular(14)),
-              child: Text(ask.reason, style: DeckText.body(d).copyWith(fontSize: 14)),
+              decoration: BoxDecoration(
+                color: d.sunk,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                ask.reason,
+                style: DeckText.body(d).copyWith(fontSize: 14),
+              ),
             ),
           ],
           const SizedBox(height: 14),
@@ -378,7 +409,9 @@ class _AskCard extends StatelessWidget {
                   label: s.decline,
                   kind: DeckButtonKind.quiet,
                   busy: deciding == 'decline',
-                  onPressed: deciding == 'approve' ? null : () => onDecide(false),
+                  onPressed: deciding == 'approve'
+                      ? null
+                      : () => onDecide(false),
                 ),
               ),
               const SizedBox(width: 10),
@@ -387,7 +420,9 @@ class _AskCard extends StatelessWidget {
                 child: DeckButton(
                   label: s.approve,
                   busy: deciding == 'approve',
-                  onPressed: deciding == 'decline' ? null : () => onDecide(true),
+                  onPressed: deciding == 'decline'
+                      ? null
+                      : () => onDecide(true),
                 ),
               ),
             ],
@@ -411,57 +446,73 @@ class _DueTile extends StatelessWidget {
     final late = Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFFFCA5A5)
         : const Color(0xFFB91C1C);
-    return DeckCard(
-      radius: 22,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            task.title,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: DeckText.strong(d).copyWith(height: 1.25),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            task.late ? [s.overdue, task.project].where((x) => x.isNotEmpty).join(' · ') : task.project,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: DeckText.small(d).copyWith(
-              fontSize: 12,
-              color: task.late ? late : d.muted,
-              fontWeight: task.late ? FontWeight.w600 : FontWeight.w400,
-            ),
-          ),
-          if (task.steps > 0) ...[
-            const Spacer(),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: task.stepsDone / task.steps,
-                      minHeight: 5,
-                      backgroundColor: d.sunk,
-                      color: hue,
-                    ),
-                  ),
+    return Material(
+      color: d.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: d.faint),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => TaskPage(taskId: task.id))),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                task.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: DeckText.strong(d).copyWith(height: 1.25),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                task.late
+                    ? [
+                        s.overdue,
+                        task.project,
+                      ].where((x) => x.isNotEmpty).join(' · ')
+                    : task.project,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DeckText.small(d).copyWith(
+                  fontSize: 12,
+                  color: task.late ? late : d.muted,
+                  fontWeight: task.late ? FontWeight.w600 : FontWeight.w400,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '${task.stepsDone}/${task.steps}',
-                  style: DeckText.small(d).copyWith(
-                    fontSize: 12,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+              ),
+              if (task.steps > 0) ...[
+                const Spacer(),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: task.stepsDone / task.steps,
+                          minHeight: 5,
+                          backgroundColor: d.sunk,
+                          color: hue,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${task.stepsDone}/${task.steps}',
+                      style: DeckText.small(d).copyWith(
+                        fontSize: 12,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
