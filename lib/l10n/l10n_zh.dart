@@ -36,9 +36,6 @@ class SZh extends S {
   String get home => '首页';
 
   @override
-  String get apps => '应用';
-
-  @override
   String get me => '我的';
 
   @override
@@ -114,12 +111,6 @@ class SZh extends S {
 
   @override
   String get couldNotLoad => '加载失败，下拉重试。';
-
-  @override
-  String get noAppsInstalled => '此工作区尚未安装应用。';
-
-  @override
-  String get installedApps => '此工作区已安装';
 
   @override
   String get language => '语言';
@@ -344,4 +335,135 @@ class SZh extends S {
 
   @override
   String get member => '成员';
+
+  @override
+  String get work => '工作';
+
+  @override
+  String get people => '同事';
+
+  @override
+  String openCount(int n) {
+    return '$n 项进行中';
+  }
+
+  @override
+  String overdueCount(int n) {
+    return '$n 项逾期';
+  }
+
+  @override
+  String get projects => '项目';
+
+  @override
+  String get myTasks => '我的任务';
+
+  @override
+  String get today => '今天';
+
+  @override
+  String get thisWeek => '本周';
+
+  @override
+  String get later => '之后';
+
+  @override
+  String get nothingAssigned => '没有分配给你的任务。';
+
+  @override
+  String get pmNotLinked => '需要管理员先将你关联到员工，任务才会显示在这里。';
+
+  @override
+  String get moveTo => '移至';
+
+  @override
+  String get nothingHere => '这里没有内容';
+
+  @override
+  String pctDone(int n) {
+    return '已完成 $n%';
+  }
+
+  @override
+  String get myDay => '我的一天';
+
+  @override
+  String get notClockedIn => '尚未打卡';
+
+  @override
+  String inSince(String time) {
+    return '$time 已上班';
+  }
+
+  @override
+  String get clockIn => '上班打卡';
+
+  @override
+  String get clockOut => '下班打卡';
+
+  @override
+  String get doneForToday => '今天已下班';
+
+  @override
+  String get awayToday => '今天休假';
+
+  @override
+  String untilDay(String day) {
+    return '至 $day';
+  }
+
+  @override
+  String get everyoneIn => '今天全员在岗。';
+
+  @override
+  String get directory => '通讯录';
+
+  @override
+  String get searchPeople => '搜索同事';
+
+  @override
+  String get copied => '已复制';
+
+  @override
+  String get notifications => '通知';
+
+  @override
+  String get nothingNew => '没有新通知。';
+
+  @override
+  String isOverdue(String task) {
+    return '$task 已逾期';
+  }
+
+  @override
+  String isDueToday(String task) {
+    return '$task 今天到期';
+  }
+
+  @override
+  String clockedIn(String time) {
+    return '$time 已上班打卡';
+  }
+
+  @override
+  String clockedOut(String time) {
+    return '$time 已下班打卡';
+  }
+
+  @override
+  String get away => '休假';
+
+  @override
+  String get comments => '评论';
+
+  @override
+  String get leave => '休假';
+
+  @override
+  String asksForLeave(String name, String days) {
+    return '$name 申请休假 $days 天';
+  }
+
+  @override
+  String get daysLeftLabel => '剩余天数';
 }

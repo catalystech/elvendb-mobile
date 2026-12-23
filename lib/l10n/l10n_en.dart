@@ -36,9 +36,6 @@ class SEn extends S {
   String get home => 'Home';
 
   @override
-  String get apps => 'Apps';
-
-  @override
   String get me => 'Me';
 
   @override
@@ -116,12 +113,6 @@ class SEn extends S {
 
   @override
   String get couldNotLoad => 'Couldn\'t load this. Pull down to try again.';
-
-  @override
-  String get noAppsInstalled => 'No apps are installed in this workspace yet.';
-
-  @override
-  String get installedApps => 'Installed in this workspace';
 
   @override
   String get language => 'Language';
@@ -350,4 +341,136 @@ class SEn extends S {
 
   @override
   String get member => 'Member';
+
+  @override
+  String get work => 'Work';
+
+  @override
+  String get people => 'People';
+
+  @override
+  String openCount(int n) {
+    return '$n open';
+  }
+
+  @override
+  String overdueCount(int n) {
+    return '$n overdue';
+  }
+
+  @override
+  String get projects => 'Projects';
+
+  @override
+  String get myTasks => 'My tasks';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get nothingAssigned => 'Nothing is assigned to you.';
+
+  @override
+  String get pmNotLinked =>
+      'An admin needs to link you to an employee before your tasks show here.';
+
+  @override
+  String get moveTo => 'Move to';
+
+  @override
+  String get nothingHere => 'Nothing here';
+
+  @override
+  String pctDone(int n) {
+    return '$n% done';
+  }
+
+  @override
+  String get myDay => 'My day';
+
+  @override
+  String get notClockedIn => 'Not clocked in';
+
+  @override
+  String inSince(String time) {
+    return 'In since $time';
+  }
+
+  @override
+  String get clockIn => 'Clock in';
+
+  @override
+  String get clockOut => 'Clock out';
+
+  @override
+  String get doneForToday => 'Done for today';
+
+  @override
+  String get awayToday => 'Away today';
+
+  @override
+  String untilDay(String day) {
+    return 'until $day';
+  }
+
+  @override
+  String get everyoneIn => 'Everyone is in today.';
+
+  @override
+  String get directory => 'Directory';
+
+  @override
+  String get searchPeople => 'Search people';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get nothingNew => 'Nothing new.';
+
+  @override
+  String isOverdue(String task) {
+    return '$task is overdue';
+  }
+
+  @override
+  String isDueToday(String task) {
+    return '$task is due today';
+  }
+
+  @override
+  String clockedIn(String time) {
+    return 'Clocked in at $time';
+  }
+
+  @override
+  String clockedOut(String time) {
+    return 'Clocked out at $time';
+  }
+
+  @override
+  String get away => 'Away';
+
+  @override
+  String get comments => 'Comments';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String asksForLeave(String name, String days) {
+    return '$name asks for $days days off';
+  }
+
+  @override
+  String get daysLeftLabel => 'Days left';
 }

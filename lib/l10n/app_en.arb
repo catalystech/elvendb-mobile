@@ -15,7 +15,6 @@
   },
   "enterEmailAndPassword": "Enter your email and password.",
   "home": "Home",
-  "apps": "Apps",
   "me": "Me",
   "thingsNeedYou": "{count, plural, =1{1 thing\nneeds you} other{{count} things\nneed you}}",
   "@thingsNeedYou": {
@@ -82,8 +81,6 @@
   "cancel": "Cancel",
   "errorMsg": "Something went wrong. Try again.",
   "couldNotLoad": "Couldn't load this. Pull down to try again.",
-  "noAppsInstalled": "No apps are installed in this workspace yet.",
-  "installedApps": "Installed in this workspace",
   "language": "Language",
   "appearance": "Appearance",
   "light": "Light",
@@ -244,5 +241,115 @@
       }
     }
   },
-  "member": "Member"
+  "member": "Member",
+  "work": "Work",
+  "people": "People",
+  "openCount": "{n} open",
+  "@openCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overdueCount": "{n} overdue",
+  "@overdueCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "projects": "Projects",
+  "myTasks": "My tasks",
+  "today": "Today",
+  "thisWeek": "This week",
+  "later": "Later",
+  "nothingAssigned": "Nothing is assigned to you.",
+  "pmNotLinked": "An admin needs to link you to an employee before your tasks show here.",
+  "moveTo": "Move to",
+  "nothingHere": "Nothing here",
+  "pctDone": "{n}% done",
+  "@pctDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "myDay": "My day",
+  "notClockedIn": "Not clocked in",
+  "inSince": "In since {time}",
+  "@inSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clockIn": "Clock in",
+  "clockOut": "Clock out",
+  "doneForToday": "Done for today",
+  "awayToday": "Away today",
+  "untilDay": "until {day}",
+  "@untilDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "everyoneIn": "Everyone is in today.",
+  "directory": "Directory",
+  "searchPeople": "Search people",
+  "copied": "Copied",
+  "notifications": "Notifications",
+  "nothingNew": "Nothing new.",
+  "isOverdue": "{task} is overdue",
+  "@isOverdue": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "isDueToday": "{task} is due today",
+  "@isDueToday": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "clockedIn": "Clocked in at {time}",
+  "@clockedIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clockedOut": "Clocked out at {time}",
+  "@clockedOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "away": "Away",
+  "comments": "Comments",
+  "leave": "Leave",
+  "asksForLeave": "{name} asks for {days} days off",
+  "@asksForLeave": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLeftLabel": "Days left"
 }

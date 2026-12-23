@@ -142,12 +142,6 @@ abstract class S {
   /// **'Home'**
   String get home;
 
-  /// No description provided for @apps.
-  ///
-  /// In en, this message translates to:
-  /// **'Apps'**
-  String get apps;
-
   /// No description provided for @me.
   ///
   /// In en, this message translates to:
@@ -261,18 +255,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Couldn\'t load this. Pull down to try again.'**
   String get couldNotLoad;
-
-  /// No description provided for @noAppsInstalled.
-  ///
-  /// In en, this message translates to:
-  /// **'No apps are installed in this workspace yet.'**
-  String get noAppsInstalled;
-
-  /// No description provided for @installedApps.
-  ///
-  /// In en, this message translates to:
-  /// **'Installed in this workspace'**
-  String get installedApps;
 
   /// No description provided for @language.
   ///
@@ -633,6 +615,228 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Member'**
   String get member;
+
+  /// No description provided for @work.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get work;
+
+  /// No description provided for @people.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get people;
+
+  /// No description provided for @openCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} open'**
+  String openCount(int n);
+
+  /// No description provided for @overdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} overdue'**
+  String overdueCount(int n);
+
+  /// No description provided for @projects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projects;
+
+  /// No description provided for @myTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My tasks'**
+  String get myTasks;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @nothingAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is assigned to you.'**
+  String get nothingAssigned;
+
+  /// No description provided for @pmNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin needs to link you to an employee before your tasks show here.'**
+  String get pmNotLinked;
+
+  /// No description provided for @moveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get moveTo;
+
+  /// No description provided for @nothingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get nothingHere;
+
+  /// No description provided for @pctDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}% done'**
+  String pctDone(int n);
+
+  /// No description provided for @myDay.
+  ///
+  /// In en, this message translates to:
+  /// **'My day'**
+  String get myDay;
+
+  /// No description provided for @notClockedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not clocked in'**
+  String get notClockedIn;
+
+  /// No description provided for @inSince.
+  ///
+  /// In en, this message translates to:
+  /// **'In since {time}'**
+  String inSince(String time);
+
+  /// No description provided for @clockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock in'**
+  String get clockIn;
+
+  /// No description provided for @clockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock out'**
+  String get clockOut;
+
+  /// No description provided for @doneForToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done for today'**
+  String get doneForToday;
+
+  /// No description provided for @awayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Away today'**
+  String get awayToday;
+
+  /// No description provided for @untilDay.
+  ///
+  /// In en, this message translates to:
+  /// **'until {day}'**
+  String untilDay(String day);
+
+  /// No description provided for @everyoneIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is in today.'**
+  String get everyoneIn;
+
+  /// No description provided for @directory.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory'**
+  String get directory;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get searchPeople;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @nothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new.'**
+  String get nothingNew;
+
+  /// No description provided for @isOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{task} is overdue'**
+  String isOverdue(String task);
+
+  /// No description provided for @isDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{task} is due today'**
+  String isDueToday(String task);
+
+  /// No description provided for @clockedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocked in at {time}'**
+  String clockedIn(String time);
+
+  /// No description provided for @clockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocked out at {time}'**
+  String clockedOut(String time);
+
+  /// No description provided for @away.
+  ///
+  /// In en, this message translates to:
+  /// **'Away'**
+  String get away;
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get comments;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @asksForLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks for {days} days off'**
+  String asksForLeave(String name, String days);
+
+  /// No description provided for @daysLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left'**
+  String get daysLeftLabel;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

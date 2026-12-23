@@ -4,6 +4,11 @@ import 'package:elvendb_mobile/apis/core.dart';
 import 'package:elvendb_mobile/apps/hr/keys.dart';
 import 'package:elvendb_mobile/apps/hr/leave_actions.dart';
 import 'package:elvendb_mobile/apps/hr/pages/data.dart';
+import 'package:elvendb_mobile/apps/hr/people_page.dart';
+import 'package:elvendb_mobile/apps/hr/people_repo.dart';
+import 'package:elvendb_mobile/home/inbox.dart';
+import 'package:elvendb_mobile/ui/iconsax.dart';
+import 'package:elvendb_mobile/ui/tide.dart';
 import 'package:elvendb_mobile/apps/projects/keys.dart';
 import 'package:elvendb_mobile/apps/projects/task_page.dart';
 import 'package:elvendb_mobile/dev/demo.dart';
@@ -23,6 +28,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   HomeFeed? _feed;
+  People? _people;
   int _at = 0;
   String? _deciding;
 
@@ -34,9 +40,16 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _load() async {
     final feed = kDemo ? Demo.feed() : await HomeFeed.load();
+    People? people;
+    if (kDemo || Core.instance.central.appInstalled(Hr.appId)) {
+      try {
+        people = await PeopleRepo.load();
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() {
       _feed = feed;
+      _people = people;
       _at = _at.clamp(0, feed.asks.isEmpty ? 0 : feed.asks.length - 1);
     });
   }
@@ -144,127 +157,221 @@ class _HomePageState extends State<HomePage> {
       lang,
     ).format(DateTime.now());
 
-    return SafeArea(
-      bottom: false,
-      child: RefreshIndicator(
-        color: d.accent,
-        backgroundColor: d.card,
-        onRefresh: _load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          children: [
-            Row(
-              children: [
-                PersonDisc(name: me?.displayName ?? ''),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        me?.displayName ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DeckText.strong(d),
-                      ),
-                      Text(
-                        '${Core.instance.container.name} · $today',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DeckText.small(d).copyWith(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            if (feed == null)
-              Padding(
-                padding: const EdgeInsets.only(top: 120),
-                child: Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.4,
-                      color: d.muted,
-                    ),
-                  ),
-                ),
-              )
-            else ...[
-              Semantics(
-                header: true,
-                child: Text(
-                  feed.asks.isEmpty
-                      ? s.allClear
-                      : s.thingsNeedYou(feed.asks.length),
-                  style: DeckText.headline(d),
-                ),
+    final people = _people;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      children: [
+        // The desktop's sea of light, low on the page.
+        if (_feed != null && _feed!.asks.isEmpty)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 260,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: dark ? .5 : .55,
+                child: Tide(dark: dark),
               ),
-              if (feed.asks.isEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  s.allClearSub,
-                  style: DeckText.body(d).copyWith(color: d.muted),
-                ),
-              ] else ...[
-                const SizedBox(height: 14),
-                _Stack(
-                  behind: feed.asks.length - 1 - _at,
-                  onSwipe: (forward) => setState(() {
-                    _at = (_at + (forward ? 1 : -1)).clamp(
-                      0,
-                      feed.asks.length - 1,
-                    );
-                  }),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    switchInCurve: Curves.easeOutCubic,
-                    child: _AskCard(
-                      key: ValueKey(feed.asks[_at].id),
-                      ask: feed.asks[_at],
-                      index: _at + 1,
-                      count: feed.asks.length,
-                      deciding: _deciding,
-                      onDecide: (ok) => _decide(feed.asks[_at], ok),
-                    ),
-                  ),
-                ),
-              ],
-              if (feed.due.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text(s.dueToday, style: DeckText.label(d)),
-                const SizedBox(height: 10),
-                for (var i = 0; i < feed.due.length; i += 2)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+            ),
+          ),
+        SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            color: d.accent,
+            backgroundColor: d.card,
+            onRefresh: _load,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+              children: [
+                Row(
+                  children: [
+                    PersonDisc(name: me?.displayName ?? ''),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: _DueTile(task: feed.due[i])),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: i + 1 < feed.due.length
-                                ? _DueTile(task: feed.due[i + 1])
-                                : const SizedBox(),
+                          Text(
+                            me?.displayName ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DeckText.strong(d),
+                          ),
+                          Text(
+                            '${Core.instance.container.name} · $today',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DeckText.small(d).copyWith(fontSize: 12),
                           ),
                         ],
                       ),
                     ),
+                    if (feed != null)
+                      Stack(
+                        children: [
+                          RoundButton(
+                            icon: Iconsax.notification_outline,
+                            label: s.notifications,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => InboxPage(feed: feed),
+                              ),
+                            ),
+                          ),
+                          if (feed.asks.isNotEmpty || feed.due.isNotEmpty)
+                            Positioned(
+                              top: 10,
+                              right: 11,
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: d.accent,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: d.card, width: 1.5),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                if (feed == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 120),
+                    child: Center(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: d.muted,
+                        ),
+                      ),
+                    ),
+                  )
+                else ...[
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      feed.asks.isEmpty
+                          ? s.allClear
+                          : s.thingsNeedYou(feed.asks.length),
+                      style: DeckText.headline(d),
+                    ),
                   ),
+                  if (feed.asks.isEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      s.allClearSub,
+                      style: DeckText.body(d).copyWith(color: d.muted),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 14),
+                    _Stack(
+                      behind: feed.asks.length - 1 - _at,
+                      onSwipe: (forward) => setState(() {
+                        _at = (_at + (forward ? 1 : -1)).clamp(
+                          0,
+                          feed.asks.length - 1,
+                        );
+                      }),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 320),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, a) => FadeTransition(
+                          opacity: a,
+                          child: SlideTransition(
+                            position: Tween(
+                              begin: const Offset(0, .06),
+                              end: Offset.zero,
+                            ).animate(a),
+                            child: child,
+                          ),
+                        ),
+                        child: _AskCard(
+                          key: ValueKey(feed.asks[_at].id),
+                          ask: feed.asks[_at],
+                          index: _at + 1,
+                          count: feed.asks.length,
+                          deciding: _deciding,
+                          onDecide: (ok) => _decide(feed.asks[_at], ok),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (feed.due.isNotEmpty) ...[
+                    const SizedBox(height: 22),
+                    Text(s.dueToday, style: DeckText.label(d)),
+                    const SizedBox(height: 10),
+                    for (var i = 0; i < feed.due.length; i += 2)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: _DueTile(task: feed.due[i])),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: i + 1 < feed.due.length
+                                    ? _DueTile(task: feed.due[i + 1])
+                                    : const SizedBox(),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                  if (people?.clock != null) ...[
+                    const SizedBox(height: 12),
+                    ClockCard(
+                      day: people!.clock!,
+                      onPressed: () async {
+                        await clockNow(context, people.clock!);
+                        _load();
+                      },
+                    ),
+                  ],
+                  if (people != null && people.away.isNotEmpty) ...[
+                    const SizedBox(height: 22),
+                    Text(s.awayToday, style: DeckText.label(d)),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        for (final a in people.away.take(4))
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: PersonDisc(name: a.name, size: 36),
+                          ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            people.away
+                                .map((a) => a.name)
+                                .join(lang == 'zh' ? '、' : ', '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DeckText.body(d).copyWith(color: d.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (feed.failed) ...[
+                    const SizedBox(height: 16),
+                    Text(s.couldNotLoad, style: DeckText.small(d)),
+                  ],
+                ],
               ],
-              if (feed.failed) ...[
-                const SizedBox(height: 16),
-                Text(s.couldNotLoad, style: DeckText.small(d)),
-              ],
-            ],
-          ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

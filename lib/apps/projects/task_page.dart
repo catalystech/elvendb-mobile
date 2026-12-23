@@ -417,7 +417,10 @@ class _TaskPageState extends State<TaskPage> {
             const SizedBox(height: 12),
             Text(s.readOnlyTask, style: DeckText.small(d)),
           ],
-          const SizedBox(height: 10),
+          if (t.comments.isNotEmpty)
+            DeckSection(s.comments, trailing: '${t.comments.length}')
+          else
+            const SizedBox(height: 10),
           for (final c in t.comments)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -487,8 +490,8 @@ class _TaskPageState extends State<TaskPage> {
                       button: true,
                       label: s.changeStatus,
                       child: Material(
-                        color: d.accent,
-                        borderRadius: BorderRadius.circular(22),
+                        color: d.card,
+                        shape: StadiumBorder(side: BorderSide(color: d.faint)),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(22),
                           onTap: t.canEdit ? _pickStatus : null,
@@ -498,12 +501,25 @@ class _TaskPageState extends State<TaskPage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: t.status == 'done'
+                                        ? const Color(0xFF16A34A)
+                                        : t.status == 'todo'
+                                        ? d.muted
+                                        : hue,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
                                 Text(
                                   _statusLabel(s, t.status),
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: d.onAccent,
+                                    color: d.ink,
                                   ),
                                 ),
                                 if (t.canEdit) ...[
@@ -511,7 +527,7 @@ class _TaskPageState extends State<TaskPage> {
                                   Icon(
                                     Iconsax.arrow_down_1_outline,
                                     size: 16,
-                                    color: d.onAccent,
+                                    color: d.ink,
                                   ),
                                 ],
                               ],

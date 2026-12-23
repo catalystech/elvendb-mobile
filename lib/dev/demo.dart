@@ -3,6 +3,8 @@
 // Nothing here is reachable in a normal build.
 import 'package:elvendb_mobile/apis/core.dart';
 import 'package:elvendb_mobile/apps/hr/leave_repo.dart';
+import 'package:elvendb_mobile/apps/hr/people_repo.dart';
+import 'package:elvendb_mobile/apps/projects/work_repo.dart';
 import 'package:elvendb_mobile/apps/projects/tasks_repo.dart';
 import 'package:elvendb_mobile/home/feed.dart';
 import 'package:elvendb_mobile/models/clients.dart';
@@ -104,6 +106,19 @@ class Demo {
             ],
             comments: [],
           )
+        : id != '1'
+        ? () {
+            final t = _board.firstWhere((t) => t.id == id);
+            return TaskDetail(
+              id: id,
+              title: t.title,
+              project: t.project,
+              status: t.status,
+              due: t.due,
+              steps: [],
+              comments: [],
+            );
+          }()
         : TaskDetail(
             id: '1',
             title: 'Site survey report',
@@ -149,4 +164,184 @@ class Demo {
     LeaveKind(id: 'sick', name: 'Sick leave', allowance: 10, used: 0),
     LeaveKind(id: 'personal', name: 'Personal leave', allowance: 2, used: 0),
   ];
+
+  static final _board = <WorkTask>[
+    WorkTask(
+      id: '1',
+      title: 'Site survey report',
+      project: 'Pudong Warehouse Fit-out',
+      status: 'inProgress',
+      due: DateTime(2026, 12, 23),
+      assignee: '王丽',
+      stepsDone: 3,
+      steps: 5,
+    ),
+    WorkTask(
+      id: '2',
+      title: 'Compare supplier quotes',
+      project: 'Office Move',
+      status: 'todo',
+      due: DateTime(2026, 12, 22),
+      assignee: '王丽',
+      steps: 3,
+    ),
+    WorkTask(
+      id: '3',
+      title: 'Book the electrician',
+      project: 'Pudong Warehouse Fit-out',
+      status: 'todo',
+      due: DateTime(2026, 12, 25),
+      assignee: '王丽',
+    ),
+    WorkTask(
+      id: '4',
+      title: 'Racking layout sign-off',
+      project: 'Pudong Warehouse Fit-out',
+      status: 'review',
+      due: DateTime(2026, 12, 28),
+      assignee: '陈伟',
+    ),
+    WorkTask(
+      id: '5',
+      title: 'Order safety signage',
+      project: 'Pudong Warehouse Fit-out',
+      status: 'todo',
+      due: DateTime(2026, 12, 30),
+      assignee: '李娜',
+    ),
+    WorkTask(
+      id: '6',
+      title: 'Lease handover checklist',
+      project: 'Pudong Warehouse Fit-out',
+      status: 'done',
+      due: DateTime(2026, 12, 18),
+      assignee: '王丽',
+    ),
+    WorkTask(
+      id: '7',
+      title: 'Floor loading survey',
+      project: 'Pudong Warehouse Fit-out',
+      status: 'done',
+      due: DateTime(2026, 12, 15),
+      assignee: '赵敏',
+    ),
+    WorkTask(
+      id: '8',
+      title: 'Draft the seating plan',
+      project: 'Office Move',
+      status: 'inProgress',
+      due: DateTime(2027, 1, 6),
+      assignee: '王丽',
+    ),
+    WorkTask(
+      id: '9',
+      title: 'Pack the server room',
+      project: 'Office Move',
+      status: 'todo',
+      due: DateTime(2027, 1, 12),
+      assignee: '赵敏',
+    ),
+  ];
+
+  static final _projects = [
+    WorkProject(
+      id: 'p1',
+      name: 'Pudong Warehouse Fit-out',
+      progress: 33,
+      due: DateTime(2027, 1, 20),
+      open: 4,
+    ),
+    WorkProject(
+      id: 'p2',
+      name: 'Office Move',
+      progress: 25,
+      due: DateTime(2027, 2, 14),
+      open: 3,
+    ),
+    WorkProject(
+      id: 'p3',
+      name: 'Spring Catalogue',
+      progress: 88,
+      due: DateTime(2026, 12, 31),
+      open: 1,
+    ),
+  ];
+
+  static Work work() => Work(
+    projects: _projects,
+    tasks: [
+      for (final t in _board)
+        if (t.assignee == '王丽' && t.open) t,
+    ],
+  );
+
+  static List<WorkTask> board(String projectId) {
+    final name = _projects.firstWhere((p) => p.id == projectId).name;
+    return [
+      for (final t in _board)
+        if (t.project == name) t,
+    ];
+  }
+
+  static ClockDay clockDay = ClockDay();
+
+  static People people() => People(
+    kinds: leaveKinds(),
+    clock: clockDay,
+    everyone: [
+      Person(
+        id: 'e1',
+        name: '陈伟',
+        role: 'Operations Manager',
+        department: 'Operations',
+        email: 'chen.wei@lanting.cn',
+        mobile: '138 0013 8000',
+      ),
+      Person(
+        id: 'e2',
+        name: '李娜',
+        role: 'Buyer',
+        department: 'Purchasing',
+        email: 'li.na@lanting.cn',
+        awayUntil: DateTime(2026, 12, 23),
+      ),
+      Person(
+        id: 'e3',
+        name: '刘洋',
+        role: 'Accountant',
+        department: 'Finance',
+        email: 'liu.yang@lanting.cn',
+        awayUntil: DateTime(2026, 12, 26),
+      ),
+      Person(
+        id: 'e4',
+        name: '王丽',
+        role: 'Project Lead',
+        department: 'Operations',
+        email: 'wang.li@lanting.cn',
+      ),
+      Person(
+        id: 'e5',
+        name: '赵敏',
+        role: 'Warehouse Supervisor',
+        department: 'Operations',
+        email: 'zhao.min@lanting.cn',
+        mobile: '139 0013 9000',
+      ),
+      Person(
+        id: 'e6',
+        name: 'Marco Bianchi',
+        role: 'Sales, Europe',
+        department: 'Sales',
+        email: 'marco@lanting.cn',
+      ),
+      Person(
+        id: 'e7',
+        name: '孙悦',
+        role: 'HR Officer',
+        department: 'People',
+        email: 'sun.yue@lanting.cn',
+      ),
+    ],
+  );
 }

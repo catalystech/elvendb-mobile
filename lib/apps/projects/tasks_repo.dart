@@ -158,6 +158,8 @@ class TasksRepo {
     if (projectId != null) Pm.refreshProgress(projectId).catchError((_) {});
   }
 
+  static Future<void> setRowStatus(aw.Row? row, String to) => _status(row, to);
+
   static Future<void> setStatus(TaskDetail task, String to) =>
       _status(task.row, to);
 

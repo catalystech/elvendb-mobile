@@ -70,4 +70,12 @@ class Iconsax {
   static const profile_circle_outline = IconData(0xee20, fontFamily: 'Iconsax');
   static const profile_circle_bold = IconData(0xfd81, fontFamily: 'Iconsax');
   static const moon_outline = IconData(0xedd9, fontFamily: 'Iconsax');
+  static const login_outline = IconData(0xed8a, fontFamily: 'Iconsax');
+  static const call_outline = IconData(0xec3b, fontFamily: 'Iconsax');
+  static const sms_outline = IconData(0xeea8, fontFamily: 'Iconsax');
+  static const more_outline = IconData(0xedda, fontFamily: 'Iconsax');
+  static const arrow_swap_horizontal_outline = IconData(
+    0xebe0,
+    fontFamily: 'Iconsax',
+  );
 }
