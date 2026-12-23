@@ -560,4 +560,294 @@ class SEn extends S {
 
   @override
   String get leaveLeftLabel => 'Days of leave left';
+
+  @override
+  String get tables => 'Tables';
+
+  @override
+  String get files => 'Files';
+
+  @override
+  String tablesCount(int n) {
+    return '$n tables';
+  }
+
+  @override
+  String recordsCount(int n) {
+    return '$n records';
+  }
+
+  @override
+  String fieldsCount(int n) {
+    return '$n fields';
+  }
+
+  @override
+  String itemsCount(int n) {
+    return '$n items';
+  }
+
+  @override
+  String get searchTables => 'Search tables';
+
+  @override
+  String searchIn(String name) {
+    return 'Search $name';
+  }
+
+  @override
+  String get noTables => 'No tables yet';
+
+  @override
+  String get noTablesSub => 'Tables are created in the desktop app.';
+
+  @override
+  String get noAccess => 'Nothing to show yet';
+
+  @override
+  String get noAccessSub =>
+      'Ask your workspace admin to give your role access to tables.';
+
+  @override
+  String get permsFailed =>
+      'Your permissions could not be loaded. Pull down to try again.';
+
+  @override
+  String get noRecords => 'No records yet';
+
+  @override
+  String get noMatches => 'Nothing matches';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get newestFirst => 'Newest first';
+
+  @override
+  String get oldestFirst => 'Oldest first';
+
+  @override
+  String get recentlyUpdated => 'Recently updated';
+
+  @override
+  String ascendingBy(String name) {
+    return '$name, low to high';
+  }
+
+  @override
+  String descendingBy(String name) {
+    return '$name, high to low';
+  }
+
+  @override
+  String get newRecord => 'New record';
+
+  @override
+  String newIn(String name) {
+    return 'New in $name';
+  }
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteRecord => 'Delete record';
+
+  @override
+  String get deleteRecordAsk => 'Delete this record? This cannot be undone.';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get deleted => 'Deleted';
+
+  @override
+  String get couldNotSave =>
+      'Could not save. Check your connection and your permissions.';
+
+  @override
+  String get couldNotDelete => 'Could not delete';
+
+  @override
+  String fieldNeeded(String name) {
+    return '$name is needed';
+  }
+
+  @override
+  String fieldNotNumber(String name) {
+    return '$name must be a number';
+  }
+
+  @override
+  String fieldRange(String name, String min, String max) {
+    return '$name must be between $min and $max';
+  }
+
+  @override
+  String get createdOn => 'Created';
+
+  @override
+  String get updatedOn => 'Updated';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String get editOnDesktop => 'Edit on desktop';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get chooseRecord => 'Choose a record';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get addFile => 'Add file';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get photoLibrary => 'Photo library';
+
+  @override
+  String get chooseFile => 'Choose a file';
+
+  @override
+  String get upload => 'Upload';
+
+  @override
+  String uploading(String name) {
+    return 'Uploading $name';
+  }
+
+  @override
+  String get uploadFailed => 'Upload failed';
+
+  @override
+  String get uploaded => 'Uploaded';
+
+  @override
+  String get folders => 'Folders';
+
+  @override
+  String get emptyFolder => 'This folder is empty';
+
+  @override
+  String get searchFolder => 'Search this folder';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get openElsewhere => 'Open in another app';
+
+  @override
+  String get deleteFile => 'Delete file';
+
+  @override
+  String deleteFileAsk(String name) {
+    return 'Delete “$name”? This cannot be undone.';
+  }
+
+  @override
+  String get couldNotRename => 'Could not rename';
+
+  @override
+  String get couldNotOpen => 'Could not open this file';
+
+  @override
+  String get fileGone => 'File not found';
+
+  @override
+  String usedOf(String used, String total) {
+    return '$used of $total used';
+  }
+
+  @override
+  String usedOnly(String used) {
+    return '$used used';
+  }
+
+  @override
+  String get allTables => 'All tables';
+
+  @override
+  String get recentFiles => 'Recent files';
+
+  @override
+  String get lockedField => 'You can\'t change this field';
+
+  @override
+  String get accessDenied => 'You don\'t have access to this';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get noPreview => 'No preview for this kind of file';
+
+  @override
+  String get topLevel => 'All files';
+
+  @override
+  String get recordsLabel => 'Records';
+
+  @override
+  String get filesLabel => 'Files';
+
+  @override
+  String get storageLabel => 'Storage';
+
+  @override
+  String get yourData => 'Your workspace';
+
+  @override
+  String get searchRecords => 'Search records';
+
+  @override
+  String selected(int n) {
+    return '$n selected';
+  }
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardAsk => 'What you changed here has not been saved.';
+
+  @override
+  String get discard => 'Discard';
 }

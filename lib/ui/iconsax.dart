@@ -82,4 +82,55 @@ class Iconsax {
   static const task_outline = IconData(0xeec7, fontFamily: 'Iconsax');
   static const profile_2user_outline = IconData(0xee1e, fontFamily: 'Iconsax');
   static const profile_2user_bold = IconData(0xfd7f, fontFamily: 'Iconsax');
+  static const grid_1_outline = IconData(0xed31, fontFamily: 'Iconsax');
+  static const grid_1_bold = IconData(0xfc91, fontFamily: 'Iconsax');
+  static const folder_2_outline = IconData(0xed00, fontFamily: 'Iconsax');
+  static const folder_2_bold = IconData(0xfc60, fontFamily: 'Iconsax');
+  static const folder_open_outline = IconData(0xed07, fontFamily: 'Iconsax');
+  static const folder_open_bold = IconData(0xfc67, fontFamily: 'Iconsax');
+  static const document_text_outline = IconData(0xecc9, fontFamily: 'Iconsax');
+  static const document_text_bold = IconData(0xfc28, fontFamily: 'Iconsax');
+  static const document_outline = IconData(0xecbb, fontFamily: 'Iconsax');
+  static const document_bold = IconData(0xfc1a, fontFamily: 'Iconsax');
+  static const gallery_outline = IconData(0xed17, fontFamily: 'Iconsax');
+  static const gallery_bold = IconData(0xfc77, fontFamily: 'Iconsax');
+  static const video_play_outline = IconData(0xef06, fontFamily: 'Iconsax');
+  static const video_play_bold = IconData(0xfe67, fontFamily: 'Iconsax');
+  static const music_outline = IconData(0xede2, fontFamily: 'Iconsax');
+  static const music_bold = IconData(0xfd44, fontFamily: 'Iconsax');
+  static const archive_1_outline = IconData(0xebbc, fontFamily: 'Iconsax');
+  static const archive_1_bold = IconData(0xfb1e, fontFamily: 'Iconsax');
+  static const edit_2_outline = IconData(0xecd3, fontFamily: 'Iconsax');
+  static const edit_2_bold = IconData(0xfc33, fontFamily: 'Iconsax');
+  static const trash_outline = IconData(0xeee7, fontFamily: 'Iconsax');
+  static const trash_bold = IconData(0xfe48, fontFamily: 'Iconsax');
+  static const sort_outline = IconData(0xeeae, fontFamily: 'Iconsax');
+  static const sort_bold = IconData(0xfe0f, fontFamily: 'Iconsax');
+  static const document_upload_outline = IconData(
+    0xeccb,
+    fontFamily: 'Iconsax',
+  );
+  static const document_upload_bold = IconData(0xfc2a, fontFamily: 'Iconsax');
+  static const copy_outline = IconData(0xec8d, fontFamily: 'Iconsax');
+  static const copy_bold = IconData(0xfbef, fontFamily: 'Iconsax');
+  static const lock_1_outline = IconData(0xed87, fontFamily: 'Iconsax');
+  static const lock_1_bold = IconData(0xfce7, fontFamily: 'Iconsax');
+  static const shield_cross_outline = IconData(0xee8a, fontFamily: 'Iconsax');
+  static const shield_cross_bold = IconData(0xfdea, fontFamily: 'Iconsax');
+  static const export_1_outline = IconData(0xece6, fontFamily: 'Iconsax');
+  static const export_1_bold = IconData(0xfc46, fontFamily: 'Iconsax');
+  static const link_2_outline = IconData(0xed7c, fontFamily: 'Iconsax');
+  static const link_2_bold = IconData(0xfcdc, fontFamily: 'Iconsax');
+  static const chart_square_outline = IconData(0xec5f, fontFamily: 'Iconsax');
+  static const chart_square_bold = IconData(0xfbc1, fontFamily: 'Iconsax');
+  static const global_outline = IconData(0xed29, fontFamily: 'Iconsax');
+  static const global_bold = IconData(0xfc89, fontFamily: 'Iconsax');
+  static const calendar_2_outline = IconData(0xec34, fontFamily: 'Iconsax');
+  static const calendar_2_bold = IconData(0xfb96, fontFamily: 'Iconsax');
+  static const hashtag_outline = IconData(0xed3e, fontFamily: 'Iconsax');
+  static const hashtag_bold = IconData(0xfc9e, fontFamily: 'Iconsax');
+  static const text_outline = IconData(0xeeca, fontFamily: 'Iconsax');
+  static const text_bold = IconData(0xfe2b, fontFamily: 'Iconsax');
+  static const dollar_circle_outline = IconData(0xeccc, fontFamily: 'Iconsax');
+  static const dollar_circle_bold = IconData(0xfc2b, fontFamily: 'Iconsax');
 }

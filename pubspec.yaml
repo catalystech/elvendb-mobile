@@ -17,6 +17,10 @@ dependencies:
   http: ^1.2.0
   fluent_ui: ^4.18.2+1
   shadcn_ui: ^0.61.2
+  file_picker: ^13.6.3
+  image_picker: ^1.2.4
+  open_filex: ^5.0.0
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:

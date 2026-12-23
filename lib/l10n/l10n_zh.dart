@@ -553,4 +553,291 @@ class SZh extends S {
 
   @override
   String get leaveLeftLabel => '剩余假期天数';
+
+  @override
+  String get tables => '数据表';
+
+  @override
+  String get files => '文件';
+
+  @override
+  String tablesCount(int n) {
+    return '$n 张表';
+  }
+
+  @override
+  String recordsCount(int n) {
+    return '$n 条记录';
+  }
+
+  @override
+  String fieldsCount(int n) {
+    return '$n 个字段';
+  }
+
+  @override
+  String itemsCount(int n) {
+    return '$n 项';
+  }
+
+  @override
+  String get searchTables => '搜索数据表';
+
+  @override
+  String searchIn(String name) {
+    return '搜索$name';
+  }
+
+  @override
+  String get noTables => '还没有数据表';
+
+  @override
+  String get noTablesSub => '数据表需在桌面端创建。';
+
+  @override
+  String get noAccess => '暂无可查看的内容';
+
+  @override
+  String get noAccessSub => '请联系工作区管理员为你的角色开通数据表权限。';
+
+  @override
+  String get permsFailed => '无法加载你的权限，请下拉重试。';
+
+  @override
+  String get noRecords => '还没有记录';
+
+  @override
+  String get noMatches => '没有匹配的结果';
+
+  @override
+  String get sortBy => '排序方式';
+
+  @override
+  String get newestFirst => '最新在前';
+
+  @override
+  String get oldestFirst => '最早在前';
+
+  @override
+  String get recentlyUpdated => '最近更新';
+
+  @override
+  String ascendingBy(String name) {
+    return '$name，从低到高';
+  }
+
+  @override
+  String descendingBy(String name) {
+    return '$name，从高到低';
+  }
+
+  @override
+  String get newRecord => '新建记录';
+
+  @override
+  String newIn(String name) {
+    return '在$name中新建';
+  }
+
+  @override
+  String get edit => '编辑';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String get deleteRecord => '删除记录';
+
+  @override
+  String get deleteRecordAsk => '确定删除这条记录吗？此操作无法撤销。';
+
+  @override
+  String get saved => '已保存';
+
+  @override
+  String get deleted => '已删除';
+
+  @override
+  String get couldNotSave => '无法保存，请检查网络和权限。';
+
+  @override
+  String get couldNotDelete => '无法删除';
+
+  @override
+  String fieldNeeded(String name) {
+    return '请填写$name';
+  }
+
+  @override
+  String fieldNotNumber(String name) {
+    return '$name必须是数字';
+  }
+
+  @override
+  String fieldRange(String name, String min, String max) {
+    return '$name需在 $min 到 $max 之间';
+  }
+
+  @override
+  String get createdOn => '创建于';
+
+  @override
+  String get updatedOn => '更新于';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get notSet => '未设置';
+
+  @override
+  String get editOnDesktop => '请在桌面端编辑';
+
+  @override
+  String get choose => '请选择';
+
+  @override
+  String get chooseRecord => '选择记录';
+
+  @override
+  String get clear => '清除';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String get date => '日期';
+
+  @override
+  String get time => '时间';
+
+  @override
+  String get addFile => '添加文件';
+
+  @override
+  String get takePhoto => '拍照';
+
+  @override
+  String get photoLibrary => '相册';
+
+  @override
+  String get chooseFile => '选择文件';
+
+  @override
+  String get upload => '上传';
+
+  @override
+  String uploading(String name) {
+    return '正在上传 $name';
+  }
+
+  @override
+  String get uploadFailed => '上传失败';
+
+  @override
+  String get uploaded => '已上传';
+
+  @override
+  String get folders => '文件夹';
+
+  @override
+  String get emptyFolder => '此文件夹为空';
+
+  @override
+  String get searchFolder => '搜索此文件夹';
+
+  @override
+  String get rename => '重命名';
+
+  @override
+  String get open => '打开';
+
+  @override
+  String get openElsewhere => '用其他应用打开';
+
+  @override
+  String get deleteFile => '删除文件';
+
+  @override
+  String deleteFileAsk(String name) {
+    return '确定删除“$name”吗？此操作无法撤销。';
+  }
+
+  @override
+  String get couldNotRename => '无法重命名';
+
+  @override
+  String get couldNotOpen => '无法打开此文件';
+
+  @override
+  String get fileGone => '文件不存在';
+
+  @override
+  String usedOf(String used, String total) {
+    return '已用 $used，共 $total';
+  }
+
+  @override
+  String usedOnly(String used) {
+    return '已用 $used';
+  }
+
+  @override
+  String get allTables => '全部数据表';
+
+  @override
+  String get recentFiles => '最近文件';
+
+  @override
+  String get lockedField => '你无法修改此字段';
+
+  @override
+  String get accessDenied => '你没有访问权限';
+
+  @override
+  String get name => '名称';
+
+  @override
+  String get details => '详情';
+
+  @override
+  String get noPreview => '此类文件无法预览';
+
+  @override
+  String get topLevel => '全部文件';
+
+  @override
+  String get recordsLabel => '条记录';
+
+  @override
+  String get filesLabel => '个文件';
+
+  @override
+  String get storageLabel => '存储';
+
+  @override
+  String get yourData => '你的工作区';
+
+  @override
+  String get searchRecords => '搜索记录';
+
+  @override
+  String selected(int n) {
+    return '已选 $n 项';
+  }
+
+  @override
+  String get discardTitle => '放弃更改？';
+
+  @override
+  String get discardAsk => '你在此处的更改尚未保存。';
+
+  @override
+  String get discard => '放弃';
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:intl/intl.dart' show NumberFormat;
 
 /// Column Type
@@ -49,16 +50,33 @@ class ClientDB {
     List customizations = (map['customizations'] as List?) ?? [];
     return ClientDB(
       total: map['total'] ?? 0,
-      tables: ts.map((t) {
-        final i = customizations.indexWhere((x) => x['table'] == t['\$id']);
-        Map<String, dynamic> customization = i > -1 ? customizations[i] : {};
-        return DBTable.fromJson(t, customization: customization);
-      }).toList(),
+      tables: [
+        for (final t in ts)
+          // A table that cannot be read is left out, not allowed to take
+          // the whole workspace down with it.
+          ?_table(t, customizations),
+      ],
     );
   }
 }
 
 /// Table
+DBTable? _table(dynamic t, List customizations) {
+  try {
+    final i = customizations.indexWhere((x) => x['table'] == t['\$id']);
+    final Map<String, dynamic> customization = i > -1
+        ? Map<String, dynamic>.from(customizations[i])
+        : {};
+    return DBTable.fromJson(
+      Map<String, dynamic>.from(t),
+      customization: customization,
+    );
+  } catch (e) {
+    debugPrint('[ClientDB] Skipped table ${t is Map ? t['\$id'] : t}: $e');
+    return null;
+  }
+}
+
 class DBTable {
   String $id;
   String name;
@@ -108,7 +126,7 @@ class DBTable {
     List<Map<String, dynamic>> cls = [];
 
     if (customization != null) {
-      List<dynamic> columnStrings = customization['columns'];
+      List<dynamic> columnStrings = customization['columns'] ?? const [];
       cls = columnStrings.map((col) {
         var decoded = jsonDecode(col);
         if (decoded is String) {

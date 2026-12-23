@@ -2,7 +2,8 @@
 // between them. The installed apps are not listed anywhere: Projects
 // becomes Work and Human Resources becomes People, each a page of its
 // own, and what they have to say shows up on Home.
-import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/base/files_page.dart';
+import 'package:elvendb/base/tables_page.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/people_page.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
@@ -77,9 +78,11 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final central = Core.instance.central;
-    final hr = kDemo || central.appInstalled(Hr.appId);
-    final pm = kDemo || central.appInstalled(Pm.appId);
+    final hr = hasApp(Hr.appId);
+    final pm = hasApp(Pm.appId);
+    // With no app to work in, the workspace's own tables and files are
+    // what the phone is for, so they take the bar.
+    final base = !hr && !pm;
 
     final pages = <(String, String, IconData, IconData, Widget)>[
       (
@@ -87,8 +90,24 @@ class _ShellState extends State<Shell> {
         s.home,
         Iconsax.home_2_outline,
         Iconsax.home_2_bold,
-        const HomePage(),
+        HomePage(onTab: (tab) => setState(() => _tab = tab)),
       ),
+      if (base) ...[
+        (
+          'tables',
+          s.tables,
+          Iconsax.grid_1_outline,
+          Iconsax.grid_1_bold,
+          const TablesPage(),
+        ),
+        (
+          'files',
+          s.files,
+          Iconsax.folder_2_outline,
+          Iconsax.folder_2_bold,
+          const FilesPage(),
+        ),
+      ],
       if (pm)
         (
           'work',

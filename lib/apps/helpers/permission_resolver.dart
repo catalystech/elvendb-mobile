@@ -1,4 +1,5 @@
 import 'package:appwrite/appwrite.dart';
+import 'package:appwrite/models.dart' show Row;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/models/api.dart';
 import 'package:elvendb/models/roles.dart';
@@ -19,28 +20,46 @@ class PermissionResolver {
     _loaded = false;
   }
 
+  /// Every row [queries] match in [tableId]. The server hands back 25 at
+  /// a time unless asked, and one role alone can hold more links than that.
+  Future<List<Row>> _all(String tableId, List<String> queries) async {
+    const page = 500;
+    final out = <Row>[];
+    String? after;
+    while (true) {
+      final res = await Core.instance.tablesDB.listRows(
+        databaseId: Core.instance.db,
+        tableId: tableId,
+        queries: [
+          ...queries,
+          Query.limit(page),
+          if (after != null) Query.cursorAfter(after),
+        ],
+      );
+      out.addAll(res.rows);
+      if (res.rows.length < page) return out;
+      after = res.rows.last.$id;
+    }
+  }
+
   // -------- LOAD --------
   Future<ApiRes> load(String userId) async {
     clear();
     try {
       // 1. Fetch all user role assignments, expanding role and direct permission
-      final userRolesRes = await Core.instance.tablesDB.listRows(
-        databaseId: Core.instance.db,
-        tableId: 'schema_userRoles',
-        queries: [
-          Query.equal('user', userId),
-          Query.select(['*', 'role.*', 'permission.*']),
-        ],
-      );
+      final userRoles = await _all('schema_userRoles', [
+        Query.equal('user', userId),
+        Query.select(['*', 'role.*', 'permission.*']),
+      ]);
 
-      if (userRolesRes.rows.isEmpty) {
+      if (userRoles.isEmpty) {
         _loaded = true;
         return ApiRes();
       }
 
       // 2. Parse into typed models and drop expired assignments
       final now = DateTime.now();
-      final List<DBUserRole> activeRoles = userRolesRes.rows
+      final List<DBUserRole> activeRoles = userRoles
           .map((r) => DBUserRole.fromJson(r))
           .where((ur) => ur.expiresAt == null || ur.expiresAt!.isAfter(now))
           .toList();
@@ -59,16 +78,12 @@ class PermissionResolver {
       final Map<String, List<DBRolePermission>> permsByRole = {};
 
       if (roleIds.isNotEmpty) {
-        final rolePermsRes = await Core.instance.tablesDB.listRows(
-          databaseId: Core.instance.db,
-          tableId: 'schema_rolePermissions',
-          queries: [
-            Query.equal('role', roleIds),
-            Query.select(['*', 'permission.*', 'role.*']),
-          ],
-        );
+        final rolePerms = await _all('schema_rolePermissions', [
+          Query.equal('role', roleIds),
+          Query.select(['*', 'permission.*', 'role.*']),
+        ]);
 
-        for (final row in rolePermsRes.rows) {
+        for (final row in rolePerms) {
           final rp = DBRolePermission.fromJson(row);
           if (rp.role == null) continue;
           permsByRole.putIfAbsent(rp.role!.$id, () => []).add(rp);
@@ -110,6 +125,13 @@ class PermissionResolver {
   }
 
   // ---- PUBLIC CHECK API -----
+
+  /// True where a rule names this column and blocks [action] on it. With
+  /// no rule a column follows its table, which is how the desktop's own
+  /// pages behave.
+  bool columnDenied(String tableId, String columnKey, Action action) =>
+      Core.instance.current?.isAdmin != true &&
+      _ledger.denied(ResourceType.column, '$tableId:$columnKey', action);
   bool checkTable(String tableId, Action action, {Scope scope = Scope.global}) {
     return _check(ResourceType.table, tableId, action, scope);
   }

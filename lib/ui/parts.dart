@@ -1,5 +1,7 @@
 // The few building blocks every page shares.
 import 'package:elvendb/apps/shared/person_name.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -644,6 +646,9 @@ class DeckField extends StatelessWidget {
     this.onSubmitted,
     this.minLines,
     this.maxLines = 1,
+    this.maxLength,
+    this.textAlign = TextAlign.start,
+    this.inputFormatters,
   });
 
   final TextEditingController? controller;
@@ -658,6 +663,9 @@ class DeckField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final int? minLines;
   final int? maxLines;
+  final int? maxLength;
+  final TextAlign textAlign;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -684,6 +692,9 @@ class DeckField extends StatelessWidget {
       onSubmitted: onSubmitted,
       minLines: minLines,
       maxLines: obscureText ? 1 : maxLines,
+      maxLength: maxLength,
+      textAlign: textAlign,
+      inputFormatters: inputFormatters,
       cursorColor: d.accent,
       padding: EdgeInsets.zero,
       highlightColor: none,
@@ -1252,4 +1263,291 @@ class DeckPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The top of a page reached from another: the way back, what the page
+/// is, and what can be done on it.
+class DeckHead extends StatelessWidget {
+  const DeckHead({
+    super.key,
+    this.title,
+    this.actions = const [],
+    this.close = false,
+  });
+
+  final String? title;
+  final List<Widget> actions;
+
+  /// A cross instead of an arrow: the page came up from below.
+  final bool close;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      child: Row(
+        children: [
+          if (close)
+            RoundAction(
+              label: s.close,
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: MarkIcon(Mark.cross, color: d.ink, size: 16),
+            )
+          else
+            RoundButton(
+              icon: Iconsax.arrow_left_2_outline,
+              label: s.back,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: title == null
+                  ? const SizedBox()
+                  : Text(
+                      title!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: DeckText.strong(d).copyWith(fontSize: 16),
+                    ),
+            ),
+          ),
+          if (actions.isEmpty)
+            const SizedBox(width: 44)
+          else
+            for (var i = 0; i < actions.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              actions[i],
+            ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The app's search box: a soft field with a glass in it.
+class DeckSearch extends StatelessWidget {
+  const DeckSearch({
+    super.key,
+    required this.hint,
+    required this.onChanged,
+    this.controller,
+    this.onSubmitted,
+    this.busy = false,
+  });
+
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onSubmitted;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.only(left: 16, right: 12),
+      decoration: BoxDecoration(
+        color: d.sunk,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(Iconsax.search_normal_1_outline, size: 19, color: d.muted),
+          const SizedBox(width: 4),
+          Expanded(
+            child: DeckField(
+              controller: controller,
+              hint: hint,
+              autocorrect: false,
+              textInputAction: TextInputAction.search,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+            ),
+          ),
+          if (busy)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: DeckRing(strokeWidth: 2),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a page says when it has nothing to list.
+class DeckEmpty extends StatelessWidget {
+  const DeckEmpty({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.sub,
+    this.top = 96,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? sub;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, top, 24, 24),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(color: d.sunk, shape: BoxShape.circle),
+            child: Icon(icon, size: 28, color: d.muted),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: DeckText.strong(d).copyWith(fontSize: 17),
+          ),
+          if (sub != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              sub!,
+              textAlign: TextAlign.center,
+              style: DeckText.small(d).copyWith(fontSize: 14),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A round-cornered tile holding an icon or a letter, tinted by [hue].
+class HueTile extends StatelessWidget {
+  const HueTile({
+    super.key,
+    required this.hue,
+    this.icon,
+    this.letter,
+    this.size = 44,
+  });
+
+  final Color hue;
+  final IconData? icon;
+  final String? letter;
+  final double size;
+
+  /// A steady colour for a name, from the app's small set.
+  static Color of(String name, bool dark) {
+    const light = [
+      Color(0xFF4F46E5),
+      Color(0xFF0891B2),
+      Color(0xFFD97706),
+      Color(0xFFDB2777),
+      Color(0xFF15803D),
+      Color(0xFF7C3AED),
+    ];
+    const lifted = [
+      Color(0xFFA5B4FC),
+      Color(0xFF22D3EE),
+      Color(0xFFFDE68A),
+      Color(0xFFF472B6),
+      Color(0xFF86EFAC),
+      Color(0xFFC4B5FD),
+    ];
+    var sum = 0;
+    for (final c in name.runes) {
+      sum = (sum * 31 + c) & 0xFFFF;
+    }
+    return (dark ? lifted : light)[sum % light.length];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: hue.withValues(alpha: d.isDark ? .2 : .1),
+        borderRadius: BorderRadius.circular(size * .3),
+      ),
+      child: icon != null
+          ? Icon(icon, size: size * .48, color: hue)
+          : Text(
+              letter ?? '',
+              style: TextStyle(
+                fontSize: size * .4,
+                height: 1,
+                fontWeight: FontWeight.w600,
+                color: hue,
+              ),
+            ),
+    );
+  }
+}
+
+/// Asks before something that cannot be taken back. True means go ahead.
+Future<bool> deckConfirm(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String action,
+}) async {
+  final ok = await deckSheet<bool>(context, (context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+          child: Text(title, style: DeckText.title(d).copyWith(fontSize: 20)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 20),
+          child: Text(
+            message,
+            style: DeckText.body(d).copyWith(color: d.muted),
+          ),
+        ),
+        Tap(
+          onTap: () => Navigator.pop(context, true),
+          child: Container(
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFDC2626),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Text(
+              action,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFFFFFFF),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        DeckButton(
+          label: s.cancel,
+          kind: DeckButtonKind.quiet,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  });
+  return ok == true;
 }

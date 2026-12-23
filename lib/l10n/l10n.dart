@@ -969,6 +969,516 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Days of leave left'**
   String get leaveLeftLabel;
+
+  /// No description provided for @tables.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables'**
+  String get tables;
+
+  /// No description provided for @files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get files;
+
+  /// No description provided for @tablesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} tables'**
+  String tablesCount(int n);
+
+  /// No description provided for @recordsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} records'**
+  String recordsCount(int n);
+
+  /// No description provided for @fieldsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} fields'**
+  String fieldsCount(int n);
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} items'**
+  String itemsCount(int n);
+
+  /// No description provided for @searchTables.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tables'**
+  String get searchTables;
+
+  /// No description provided for @searchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {name}'**
+  String searchIn(String name);
+
+  /// No description provided for @noTables.
+  ///
+  /// In en, this message translates to:
+  /// **'No tables yet'**
+  String get noTables;
+
+  /// No description provided for @noTablesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables are created in the desktop app.'**
+  String get noTablesSub;
+
+  /// No description provided for @noAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show yet'**
+  String get noAccess;
+
+  /// No description provided for @noAccessSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your workspace admin to give your role access to tables.'**
+  String get noAccessSub;
+
+  /// No description provided for @permsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your permissions could not be loaded. Pull down to try again.'**
+  String get permsFailed;
+
+  /// No description provided for @noRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get noRecords;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get noMatches;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @newestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get newestFirst;
+
+  /// No description provided for @oldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get oldestFirst;
+
+  /// No description provided for @recentlyUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get recentlyUpdated;
+
+  /// No description provided for @ascendingBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, low to high'**
+  String ascendingBy(String name);
+
+  /// No description provided for @descendingBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, high to low'**
+  String descendingBy(String name);
+
+  /// No description provided for @newRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'New record'**
+  String get newRecord;
+
+  /// No description provided for @newIn.
+  ///
+  /// In en, this message translates to:
+  /// **'New in {name}'**
+  String newIn(String name);
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleteRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get deleteRecord;
+
+  /// No description provided for @deleteRecordAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this record? This cannot be undone.'**
+  String get deleteRecordAsk;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deleted;
+
+  /// No description provided for @couldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Check your connection and your permissions.'**
+  String get couldNotSave;
+
+  /// No description provided for @couldNotDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete'**
+  String get couldNotDelete;
+
+  /// No description provided for @fieldNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is needed'**
+  String fieldNeeded(String name);
+
+  /// No description provided for @fieldNotNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} must be a number'**
+  String fieldNotNumber(String name);
+
+  /// No description provided for @fieldRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} must be between {min} and {max}'**
+  String fieldRange(String name, String min, String max);
+
+  /// No description provided for @createdOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get createdOn;
+
+  /// No description provided for @updatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get updatedOn;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @editOnDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit on desktop'**
+  String get editOnDesktop;
+
+  /// No description provided for @choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get choose;
+
+  /// No description provided for @chooseRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a record'**
+  String get chooseRecord;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @addFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add file'**
+  String get addFile;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @photoLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library'**
+  String get photoLibrary;
+
+  /// No description provided for @chooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get chooseFile;
+
+  /// No description provided for @upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get upload;
+
+  /// No description provided for @uploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name}'**
+  String uploading(String name);
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed'**
+  String get uploadFailed;
+
+  /// No description provided for @uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get uploaded;
+
+  /// No description provided for @folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get folders;
+
+  /// No description provided for @emptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get emptyFolder;
+
+  /// No description provided for @searchFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this folder'**
+  String get searchFolder;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
+
+  /// No description provided for @openElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in another app'**
+  String get openElsewhere;
+
+  /// No description provided for @deleteFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete file'**
+  String get deleteFile;
+
+  /// No description provided for @deleteFileAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”? This cannot be undone.'**
+  String deleteFileAsk(String name);
+
+  /// No description provided for @couldNotRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not rename'**
+  String get couldNotRename;
+
+  /// No description provided for @couldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this file'**
+  String get couldNotOpen;
+
+  /// No description provided for @fileGone.
+  ///
+  /// In en, this message translates to:
+  /// **'File not found'**
+  String get fileGone;
+
+  /// No description provided for @usedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {total} used'**
+  String usedOf(String used, String total);
+
+  /// No description provided for @usedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} used'**
+  String usedOnly(String used);
+
+  /// No description provided for @allTables.
+  ///
+  /// In en, this message translates to:
+  /// **'All tables'**
+  String get allTables;
+
+  /// No description provided for @recentFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent files'**
+  String get recentFiles;
+
+  /// No description provided for @lockedField.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change this field'**
+  String get lockedField;
+
+  /// No description provided for @accessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this'**
+  String get accessDenied;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @noPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'No preview for this kind of file'**
+  String get noPreview;
+
+  /// No description provided for @topLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'All files'**
+  String get topLevel;
+
+  /// No description provided for @recordsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get recordsLabel;
+
+  /// No description provided for @filesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get filesLabel;
+
+  /// No description provided for @storageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storageLabel;
+
+  /// No description provided for @yourData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workspace'**
+  String get yourData;
+
+  /// No description provided for @searchRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Search records'**
+  String get searchRecords;
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} selected'**
+  String selected(int n);
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardTitle;
+
+  /// No description provided for @discardAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed here has not been saved.'**
+  String get discardAsk;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

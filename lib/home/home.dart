@@ -4,6 +4,8 @@ import 'dart:async';
 // action on the card, then what is due today.
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/base/base_board.dart';
+import 'package:elvendb/base/tables_repo.dart';
 import 'package:elvendb/apps/hr/leave_actions.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/people_page.dart';
@@ -24,13 +26,17 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.onTab});
+
+  /// Moves the app to another of its pages, by key.
+  final ValueChanged<String>? onTab;
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
+  final _board = GlobalKey<BaseBoardState>();
   HomeFeed? _feed;
   People? _people;
   Work? _work;
@@ -46,15 +52,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _load() async {
-    final feed = kDemo ? Demo.feed() : await HomeFeed.load();
+    final feed = kDemo
+        ? (kDemoBase ? HomeFeed() : Demo.feed())
+        : await HomeFeed.load();
     People? people;
-    if (kDemo || Core.instance.central.appInstalled(Hr.appId)) {
+    if (hasApp(Hr.appId)) {
       try {
         people = await PeopleRepo.load();
       } catch (_) {}
     }
     Work? work;
-    if (kDemo || Core.instance.central.appInstalled(Pm.appId)) {
+    if (hasApp(Pm.appId)) {
       try {
         work = await WorkRepo.load();
       } catch (_) {}
@@ -172,6 +180,7 @@ class _HomePageState extends State<HomePage> {
     final work = _work;
     final lang = Localizations.localeOf(context).languageCode;
     final now = DateTime.now();
+    final base = !hasApp(Hr.appId) && !hasApp(Pm.appId);
     final today = DateFormat(
       lang == 'zh' ? 'M月d日 EEEE' : 'EEEE, d MMM',
       lang,
@@ -193,7 +202,7 @@ class _HomePageState extends State<HomePage> {
     return Stack(
       children: [
         // The desktop's sea of light, low on the page when little is on it.
-        if (feed != null && feed.asks.isEmpty && feed.due.isEmpty)
+        if (feed != null && feed.asks.isEmpty && feed.due.isEmpty && !base)
           Positioned(
             left: 0,
             right: 0,
@@ -207,7 +216,13 @@ class _HomePageState extends State<HomePage> {
           bottom: false,
           child: DeckRefresh(
             color: d.accent,
-            onRefresh: _load,
+            onRefresh: () async {
+              if (base) {
+                await TablesRepo.refresh();
+                await _board.currentState?.load();
+              }
+              await _load();
+            },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
@@ -380,7 +395,13 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                  ] else if (feed.due.isEmpty &&
+                  ] else if (base)
+                    BaseBoard(
+                      key: _board,
+                      onTables: () => widget.onTab?.call('tables'),
+                      onFiles: () => widget.onTab?.call('files'),
+                    )
+                  else if (feed.due.isEmpty &&
                       people == null &&
                       work == null) ...[
                     Text(s.allClear, style: DeckText.headline(d)),

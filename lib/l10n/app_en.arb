@@ -453,5 +453,211 @@
   "mUnit": "m",
   "workedToday": "Worked today",
   "openTasksLabel": "Open tasks",
-  "leaveLeftLabel": "Days of leave left"
+  "leaveLeftLabel": "Days of leave left",
+  "tables": "Tables",
+  "files": "Files",
+  "tablesCount": "{n} tables",
+  "@tablesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsCount": "{n} records",
+  "@recordsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldsCount": "{n} fields",
+  "@fieldsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsCount": "{n} items",
+  "@itemsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchTables": "Search tables",
+  "searchIn": "Search {name}",
+  "@searchIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noTables": "No tables yet",
+  "noTablesSub": "Tables are created in the desktop app.",
+  "noAccess": "Nothing to show yet",
+  "noAccessSub": "Ask your workspace admin to give your role access to tables.",
+  "permsFailed": "Your permissions could not be loaded. Pull down to try again.",
+  "noRecords": "No records yet",
+  "noMatches": "Nothing matches",
+  "sortBy": "Sort by",
+  "newestFirst": "Newest first",
+  "oldestFirst": "Oldest first",
+  "recentlyUpdated": "Recently updated",
+  "ascendingBy": "{name}, low to high",
+  "@ascendingBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "descendingBy": "{name}, high to low",
+  "@descendingBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newRecord": "New record",
+  "newIn": "New in {name}",
+  "@newIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "edit": "Edit",
+  "save": "Save",
+  "delete": "Delete",
+  "deleteRecord": "Delete record",
+  "deleteRecordAsk": "Delete this record? This cannot be undone.",
+  "saved": "Saved",
+  "deleted": "Deleted",
+  "couldNotSave": "Could not save. Check your connection and your permissions.",
+  "couldNotDelete": "Could not delete",
+  "fieldNeeded": "{name} is needed",
+  "@fieldNeeded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldNotNumber": "{name} must be a number",
+  "@fieldNotNumber": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldRange": "{name} must be between {min} and {max}",
+  "@fieldRange": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "createdOn": "Created",
+  "updatedOn": "Updated",
+  "yes": "Yes",
+  "no": "No",
+  "notSet": "Not set",
+  "editOnDesktop": "Edit on desktop",
+  "choose": "Choose",
+  "chooseRecord": "Choose a record",
+  "clear": "Clear",
+  "done": "Done",
+  "date": "Date",
+  "time": "Time",
+  "addFile": "Add file",
+  "takePhoto": "Take photo",
+  "photoLibrary": "Photo library",
+  "chooseFile": "Choose a file",
+  "upload": "Upload",
+  "uploading": "Uploading {name}",
+  "@uploading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadFailed": "Upload failed",
+  "uploaded": "Uploaded",
+  "folders": "Folders",
+  "emptyFolder": "This folder is empty",
+  "searchFolder": "Search this folder",
+  "rename": "Rename",
+  "open": "Open",
+  "openElsewhere": "Open in another app",
+  "deleteFile": "Delete file",
+  "deleteFileAsk": "Delete “{name}”? This cannot be undone.",
+  "@deleteFileAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotRename": "Could not rename",
+  "couldNotOpen": "Could not open this file",
+  "fileGone": "File not found",
+  "usedOf": "{used} of {total} used",
+  "@usedOf": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "usedOnly": "{used} used",
+  "@usedOnly": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "allTables": "All tables",
+  "recentFiles": "Recent files",
+  "lockedField": "You can't change this field",
+  "accessDenied": "You don't have access to this",
+  "name": "Name",
+  "details": "Details",
+  "noPreview": "No preview for this kind of file",
+  "topLevel": "All files",
+  "recordsLabel": "Records",
+  "filesLabel": "Files",
+  "storageLabel": "Storage",
+  "yourData": "Your workspace",
+  "searchRecords": "Search records",
+  "selected": "{n} selected",
+  "@selected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "discardTitle": "Discard changes?",
+  "discardAsk": "What you changed here has not been saved.",
+  "discard": "Discard"
 }

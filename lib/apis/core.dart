@@ -66,6 +66,17 @@ class Core with ChangeNotifier {
 
   User? user;
 
+  /// The person's permissions could not be read, so what they see is
+  /// short of what they are allowed.
+  bool permissionsFailed = false;
+
+  /// Reads the person's permissions again.
+  Future<void> reloadPermissions() async {
+    if (user == null) return;
+    final res = await PermissionResolver.instance.load(user!.$id);
+    permissionsFailed = res.error;
+  }
+
   CloudAccount? current;
 
   /// Why the last sign-in or startup load failed. Null after a good load.
@@ -153,6 +164,7 @@ class Core with ChangeNotifier {
 
       step = 'permissions';
       final permRes = await PermissionResolver.instance.load(user!.$id);
+      permissionsFailed = permRes.error;
       if (permRes.error) {
         debugPrint(
           '[Core.loadUser] Permission load failed: ${permRes.message}',

@@ -1,5 +1,7 @@
 // Me: who is signed in, the workspace they are in, then settings as rows.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/base/files_page.dart';
+import 'package:elvendb/base/tables_page.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -44,7 +46,7 @@ class MePage extends StatelessWidget {
     final dark = Deck.of(context).isDark;
     final lang = core.locale.languageCode == 'zh' ? 'zh' : 'en';
     final red = dark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626);
-    final apps = kDemo ? 2 : core.container.apps.length;
+    final apps = kDemo ? (kDemoBase ? 0 : 2) : core.container.apps.length;
 
     Widget section(String text) => Padding(
       padding: const EdgeInsets.only(top: 22, bottom: 6),
@@ -142,6 +144,25 @@ class MePage extends StatelessWidget {
               ],
             ),
           ),
+          // With apps installed the bar goes to them, so the workspace's
+          // own tables and files are reached from here.
+          if (apps > 0) ...[
+            section(s.workspace),
+            _Row(
+              icon: Iconsax.grid_1_outline,
+              title: s.tables,
+              onTap: () => Navigator.of(
+                context,
+              ).push(deckRoute(builder: (_) => const TablesPage(pushed: true))),
+            ),
+            _Row(
+              icon: Iconsax.folder_2_outline,
+              title: s.files,
+              onTap: () => Navigator.of(
+                context,
+              ).push(deckRoute(builder: (_) => const FilesPage(pushed: true))),
+            ),
+          ],
           section(s.general),
           _Row(
             icon: Iconsax.translate_outline,

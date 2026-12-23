@@ -8,9 +8,19 @@ import 'package:elvendb/apps/projects/work_repo.dart';
 import 'package:elvendb/apps/projects/tasks_repo.dart';
 import 'package:elvendb/home/feed.dart';
 import 'package:elvendb/models/clients.dart';
-import 'package:elvendb/models/db.dart';
+import 'package:elvendb/dev/demo_base.dart';
 
 const kDemo = bool.fromEnvironment('ELVEN_DEMO');
+
+/// With the demo: a workspace that has no apps installed, only its
+/// tables and files.
+///   flutter run --dart-define=ELVEN_DEMO=true --dart-define=ELVEN_BASE=true
+const kDemoBase = bool.fromEnvironment('ELVEN_BASE');
+
+/// Whether the workspace has the app [id]; the demo has them all unless
+/// it was built without.
+bool hasApp(String id) =>
+    kDemo ? !kDemoBase : Core.instance.central.appInstalled(id);
 
 class Demo {
   Demo._();
@@ -44,7 +54,7 @@ class Demo {
         updatedAt: now,
         isNotificationsEnabled: false,
       ),
-      ClientDB(total: 0, tables: []),
+      DemoBase.schema(),
     );
   }
 
