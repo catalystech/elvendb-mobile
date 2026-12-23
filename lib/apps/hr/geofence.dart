@@ -232,7 +232,16 @@ class Geofence {
 
   /// Whether one of [requests] (rows of remote requests) is approved,
   /// is [employeeId]'s and covers [day].
-  static bool isExempt(List<aw.Row> requests, String employeeId, DateTime day) {
+  ///
+  /// A row that does not say whose it is (the server leaves a relation
+  /// out unless it is asked for) counts as theirs when [theirs] is set:
+  /// pass it when the rows were fetched for that one person.
+  static bool isExempt(
+    List<aw.Row> requests,
+    String employeeId,
+    DateTime day, {
+    bool theirs = false,
+  }) {
     String? c(String column) => Hr.col(remoteRequests, column);
     final d = DateTime(day.year, day.month, day.day);
     DateTime? date(Object? v) {
@@ -242,7 +251,8 @@ class Geofence {
 
     for (final r in requests) {
       if (r.data[c('status')] != 'approved') continue;
-      if (Hr.idOf(r.data[c('employee')]) != employeeId) continue;
+      final whose = Hr.idOf(r.data[c('employee')]);
+      if (whose == null ? !theirs : whose != employeeId) continue;
       final from = date(r.data[c('startDate')]);
       final to = date(r.data[c('endDate')]) ?? from;
       if (from == null) continue;

@@ -236,7 +236,11 @@ class CheckIn {
     var exempt = false;
     if (!remote) {
       try {
-        exempt = Geofence.isExempt(await requests(me), me, today);
+        // Asked for by person, so every row is theirs, whether or not
+        // the server says so on the row.
+        exempt =
+            Hr.col(Geofence.remoteRequests, 'employee') != null &&
+            Geofence.isExempt(await requests(me), me, today, theirs: true);
       } catch (_) {}
     }
     var sites = const <WorkSite>[];
