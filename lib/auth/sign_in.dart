@@ -77,17 +77,14 @@ class _SignInPageState extends State<SignInPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/images/elven-logo-variant-${dark ? 'dark' : 'light'}.svg',
-                        height: 16,
-                        fit: BoxFit.contain,
-                        semanticsLabel: Environment.projectName,
-                      ),
-                      Text(Environment.mobile, style: DeckText.small(d)),
-                    ],
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SvgPicture.asset(
+                      'assets/images/elven-logo-variant-${dark ? 'dark' : 'light'}.svg',
+                      height: 16,
+                      fit: BoxFit.contain,
+                      semanticsLabel: Environment.projectName,
+                    ),
                   ),
                   const SizedBox(height: 36),
                   Text(
