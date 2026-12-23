@@ -102,6 +102,8 @@ class Core with ChangeNotifier {
       locale = Locale(device.languageCode == 'zh' ? 'zh' : 'en');
     }
     mode = prefs.getString('mode') ?? 'light';
+    // Told at once, so the splash opens in the theme that was chosen.
+    notifyListeners();
 
     try {
       user = await account.get();

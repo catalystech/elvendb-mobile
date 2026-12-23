@@ -4,7 +4,6 @@
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/ui/lumen.dart';
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class Splash extends StatelessWidget {
@@ -18,8 +17,7 @@ class Splash extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = FluentTheme.of(context).brightness == Brightness.dark;
     final tones = MorphStage.tonesOf(dark);
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+    return ExcludeSemantics(
       child: ColoredBox(
         color: MorphStage.groundOf(dark),
         child: Stack(

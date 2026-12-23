@@ -53,7 +53,10 @@ class Locator {
   /// Reads where the phone is, asking leave to if it has not been given.
   /// Only a fresh reading will do: one kept from earlier could be from
   /// somewhere else.
-  static Future<Reading> read() async {
+  ///
+  /// [onLocating] is told when the wait for a reading begins, once the
+  /// phone is known to be willing to give one.
+  static Future<Reading> read({void Function()? onLocating}) async {
     if (kDemo) {
       return Reading.at(
         Demo.away ? const GeoSpot(29.8721, 121.5440) : Demo.office,
@@ -79,10 +82,13 @@ class Locator {
       if (leave == LocationPermission.deniedForever) {
         return const Reading.none(NoPosition.deniedForever);
       }
-      if (await Geolocator.getLocationAccuracy() ==
-          LocationAccuracyStatus.reduced) {
+      // (A browser has no such setting to ask about.)
+      if (!kIsWeb &&
+          await Geolocator.getLocationAccuracy() ==
+              LocationAccuracyStatus.reduced) {
         return const Reading.none(NoPosition.imprecise);
       }
+      onLocating?.call();
       return await _fix();
     } on TimeoutException {
       return const Reading.none(NoPosition.timeout);
@@ -98,6 +104,9 @@ class Locator {
   /// A reading this sharp is taken at once; a rougher one waits for
   /// better.
   static const _sharp = 30.0;
+
+  /// A reading older than this is not of where the phone is now.
+  static const _fresh = Duration(seconds: 10);
 
   /// How long the phone is given to find itself.
   static const _patience = Duration(seconds: 20);
@@ -119,6 +128,13 @@ class Locator {
             if (at.isMocked) {
               mocked = true;
               if (!done.isCompleted) done.complete();
+              return;
+            }
+            // A reading the phone kept from earlier, or one whose error
+            // it cannot put a figure on, tells nothing about now.
+            if (DateTime.now().difference(at.timestamp).abs() > _fresh ||
+                !at.accuracy.isFinite ||
+                at.accuracy <= 0) {
               return;
             }
             if (best == null || at.accuracy < best!.accuracy) best = at;
@@ -202,8 +218,7 @@ class CheckIn {
     if (kDemo) {
       final first = _rule(spot: null);
       if (first.refusal != CheckRefusal.noPosition) return Checked(first);
-      onLocating?.call();
-      final reading = await Locator.read();
+      final reading = await Locator.read(onLocating: onLocating);
       return Checked(
         _rule(spot: reading.spot, accuracy: reading.accuracy),
         reading: reading,
@@ -245,8 +260,7 @@ class CheckIn {
 
     final first = rule();
     if (first.refusal != CheckRefusal.noPosition) return Checked(first);
-    onLocating?.call();
-    final reading = await Locator.read();
+    final reading = await Locator.read(onLocating: onLocating);
     return Checked(
       rule(spot: reading.spot, accuracy: reading.accuracy),
       reading: reading,

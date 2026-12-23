@@ -8,6 +8,7 @@ import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/splash.dart';
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:shadcn_ui/shadcn_ui.dart' show ShadApp, ShadAppBuilder;
@@ -52,9 +53,16 @@ class ElvenApp extends StatelessWidget {
             FluentLocalizations.delegate,
           ],
           builder: (context, child) => ShadAppBuilder(
-            child: DefaultTextStyle(
-              style: deckBaseText(Deck.of(context)),
-              child: child!,
+            // The clock and battery at the top take the ink the theme
+            // needs, on every page.
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: FluentTheme.of(context).brightness == Brightness.dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: DefaultTextStyle(
+                style: deckBaseText(Deck.of(context)),
+                child: child!,
+              ),
             ),
           ),
           home: _Front(ready: core.ready, authed: core.authed),
@@ -87,13 +95,27 @@ class _FrontState extends State<_Front> {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: const Duration(milliseconds: 420),
-    switchInCurve: Curves.easeOut,
-    child: _held || !widget.ready
-        ? const Splash(key: ValueKey('splash'))
-        : widget.authed
-        ? const Shell(key: ValueKey('shell'))
-        : const SignInPage(key: ValueKey('signin')),
-  );
+  Widget build(BuildContext context) {
+    final up = _held || !widget.ready;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // The app is built as soon as it can be, under the splash, so
+        // its own loading runs while the splash is still showing. It
+        // changes between signed in and out at once, with no fade: a
+        // page of the workspace must not outlive the workspace.
+        if (widget.ready)
+          widget.authed
+              ? const Shell(key: ValueKey('shell'))
+              : const SignInPage(key: ValueKey('signin')),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 420),
+          switchOutCurve: Curves.easeIn,
+          child: up
+              ? const Splash(key: ValueKey('splash'))
+              : const SizedBox.shrink(key: ValueKey('gone')),
+        ),
+      ],
+    );
+  }
 }
