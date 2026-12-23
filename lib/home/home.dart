@@ -15,7 +15,6 @@ import 'package:elvendb/apps/projects/work_page.dart' show workToday;
 import 'package:elvendb/apps/projects/work_repo.dart';
 import 'package:elvendb/home/inbox.dart';
 import 'package:elvendb/ui/iconsax.dart';
-import 'package:elvendb/ui/tide.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/apps/projects/task_page.dart';
 import 'package:elvendb/dev/demo.dart';
@@ -466,6 +465,438 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+/// The day so far on the app's dark slab, over the sea of light: the
+/// clock, the person's own state, and who else is in.
+class _Today extends StatefulWidget {
+  const _Today({
+    required this.people,
+    required this.busy,
+    required this.onClock,
+  });
+
+  final People people;
+  final bool busy;
+  final VoidCallback onClock;
+
+  @override
+  State<_Today> createState() => _TodayState();
+}
+
+class _TodayState extends State<_Today> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    const on = Color(0xFFFFFFFF);
+    final quiet = on.withValues(alpha: .66);
+    final people = widget.people;
+    final clock = people.clock;
+    final now = DateTime.now();
+    final t = DateFormat('HH:mm');
+    final inNow = people.present;
+
+    const big = TextStyle(
+      fontSize: 48,
+      height: 1,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -2.2,
+      color: on,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
+    final unit = TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -.2,
+      color: quiet,
+    );
+    Widget span(Duration worked) => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '${worked.inHours}'),
+          TextSpan(text: ' ${s.hUnit} ', style: unit),
+          TextSpan(text: '${worked.inMinutes % 60}'.padLeft(2, '0')),
+          TextSpan(text: ' ${s.mUnit}', style: unit),
+        ],
+      ),
+      style: big,
+    );
+
+    final String label;
+    final Widget figure;
+    if (clock == null) {
+      label = s.inToday;
+      figure = Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '${inNow.length}'),
+            TextSpan(text: ' / ${people.everyone.length}', style: unit),
+          ],
+        ),
+        style: big,
+      );
+    } else if (clock.cameIn == null) {
+      label = s.notClockedIn;
+      figure = Text(t.format(now), style: big);
+    } else if (clock.left == null) {
+      label = s.inSince(t.format(clock.cameIn!));
+      figure = span(now.difference(clock.cameIn!));
+    } else {
+      label = s.youLeft(t.format(clock.left!));
+      figure = span(clock.left!.difference(clock.cameIn!));
+    }
+
+    final canClock = clock != null && clock.left == null;
+    final coming = clock?.cameIn == null;
+    final shown = inNow.take(4).toList();
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: ColoredBox(
+        color: d.slab,
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 118,
+              child: IgnorePointer(
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00FFFFFF), Color(0xD9FFFFFF)],
+                    stops: [0, .55],
+                  ).createShader(r),
+                  child: const Tide(dark: true),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 20, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(fontSize: 14, color: quiet),
+                            ),
+                            const SizedBox(height: 10),
+                            figure,
+                          ],
+                        ),
+                      ),
+                      if (canClock)
+                        Semantics(
+                          button: true,
+                          child: Tap(
+                            onTap: widget.busy ? null : widget.onClock,
+                            child: Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              decoration: BoxDecoration(
+                                color: coming ? on : on.withValues(alpha: .14),
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (widget.busy)
+                                    SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: DeckRing(
+                                        strokeWidth: 2,
+                                        color: coming ? d.slab : on,
+                                      ),
+                                    )
+                                  else
+                                    Icon(
+                                      coming
+                                          ? Iconsax.login_outline
+                                          : Iconsax.logout_outline,
+                                      size: 18,
+                                      color: coming ? d.slab : on,
+                                    ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    coming ? s.clockIn : s.clockOut,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: coming ? d.slab : on,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 56),
+                  Row(
+                    children: [
+                      if (shown.isNotEmpty) ...[
+                        SizedBox(
+                          width: 32.0 + (shown.length - 1) * 25,
+                          height: 32,
+                          child: Stack(
+                            children: [
+                              for (var i = 0; i < shown.length; i++)
+                                Positioned(
+                                  left: i * 25.0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: d.slab,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: PersonDisc(
+                                      name: shown[i].name,
+                                      size: 28,
+                                      solid: true,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: Text(
+                          [
+                            s.peopleIn(inNow.length, people.everyone.length),
+                            if (people.away.isNotEmpty)
+                              s.awayCount(people.away.length),
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: on,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One number that matters, with what it counts.
+class _Stat extends StatelessWidget {
+  const _Stat({
+    required this.icon,
+    required this.hue,
+    required this.figure,
+    required this.label,
+    this.note,
+    this.of,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color hue;
+  final String figure;
+  final String label;
+
+  /// Words that need a look, on the warm note.
+  final String? note;
+
+  /// The whole the figure is part of.
+  final String? of;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Tap(
+      onTap: onTap,
+      child: Tray(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: hue.withValues(alpha: d.isDark ? .2 : .1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 19, color: hue),
+                ),
+                const Spacer(),
+                if (note != null)
+                  DeckPill(note!, color: d.warmSoft, onColor: d.onWarmSoft)
+                else if (onTap != null)
+                  Icon(Iconsax.arrow_right_3_outline, size: 18, color: d.muted),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: figure),
+                  if (of != null)
+                    TextSpan(
+                      text: ' / $of',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -.2,
+                        color: d.muted,
+                      ),
+                    ),
+                ],
+              ),
+              style: TextStyle(
+                fontSize: 34,
+                height: 1,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -1.4,
+                color: d.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(label, style: DeckText.small(d)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A request waiting on this person: who, what, and the two answers.
+class _AskRow extends StatelessWidget {
+  const _AskRow({
+    super.key,
+    required this.ask,
+    required this.deciding,
+    required this.locked,
+    required this.onDecide,
+  });
+
+  final LeaveAsk ask;
+  final String? deciding;
+  final bool locked;
+  final ValueChanged<bool> onDecide;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final fmt = DateFormat(lang == 'zh' ? 'M月d日' : 'd MMM', lang);
+    final from = ask.from, to = ask.to;
+    final dates = from == null
+        ? ''
+        : to == null || sameDay(from, to)
+        ? fmt.format(from)
+        : '${fmt.format(from)} – ${fmt.format(to)}';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          PersonDisc(name: ask.person, size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ask.person,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DeckText.strong(
+                    d,
+                  ).copyWith(fontSize: 16, height: 1.25),
+                ),
+                if (dates.isNotEmpty)
+                  Text(
+                    dates,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DeckText.small(d).copyWith(color: d.ink),
+                  ),
+                Text(
+                  [
+                    ask.remote ? S.of(context).remoteWork : ask.type,
+                    ask.reason,
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DeckText.small(d),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          RoundAction(
+            label: s.decline,
+            busy: deciding == 'decline',
+            size: 40,
+            onPressed: locked ? null : () => onDecide(false),
+            child: MarkIcon(Mark.cross, color: d.ink, size: 16),
+          ),
+          const SizedBox(width: 8),
+          RoundAction(
+            label: s.approve,
+            filled: true,
+            busy: deciding == 'approve',
+            size: 40,
+            color: d.slab,
+            onPressed: locked ? null : () => onDecide(true),
+            child: MarkIcon(
+              Mark.check,
+              color: const Color(0xFFFFFFFF),
+              size: 18,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The next few open tasks that are not due yet, so Home says what is
 /// coming and not only what is late.
 class _UpNext extends StatelessWidget {
@@ -477,7 +908,9 @@ class _UpNext extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final d = Deck.of(context);
     final s = S.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
     final next =
         [
           for (final t in tasks)
@@ -524,10 +957,10 @@ class _UpNext extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(12, 0, 4, 2),
                 child: Text(
                   s.seeAll,
-                  style: DeckText.small(Deck.of(context)).copyWith(
+                  style: DeckText.small(d).copyWith(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w500,
-                    color: Deck.of(context).accent,
+                    color: d.accent,
                   ),
                 ),
               ),
@@ -594,6 +1027,90 @@ class _AwayRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _DueTile extends StatelessWidget {
+  const _DueTile({required this.task});
+
+  final DueTask task;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    final hue = Deck.appHue(Pm.appId, Deck.brightnessOf(context));
+    final late = Deck.of(context).isDark
+        ? const Color(0xFFFCA5A5)
+        : const Color(0xFFB91C1C);
+    return Surface(
+      color: d.card,
+      shadows: d.lift,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: Tap(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.of(
+          context,
+        ).push(deckRoute(builder: (_) => TaskPage(taskId: task.id))),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                task.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: DeckText.strong(d).copyWith(height: 1.25),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                task.late
+                    ? [
+                        s.overdue,
+                        task.project,
+                      ].where((x) => x.isNotEmpty).join(' · ')
+                    : task.project,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DeckText.small(d).copyWith(
+                  fontSize: 12,
+                  color: task.late ? late : d.muted,
+                  fontWeight: task.late ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+              if (task.steps > 0) ...[
+                const Spacer(),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: DeckBar(
+                          value: task.stepsDone / task.steps,
+                          minHeight: 5,
+                          backgroundColor: d.sunk,
+                          color: hue,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${task.stepsDone}/${task.steps}',
+                      style: DeckText.small(d).copyWith(
+                        fontSize: 12,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
