@@ -673,14 +673,14 @@
   "tapToRetry": "Could not load more. Tap to try again.",
   "remoteWork": "Remote work",
   "remoteWorkSub": "Ask to check in away from your work site",
-  "asksForRemote": "{name} asks to work remotely for {days} days",
+  "asksForRemote": "{name} asks to work remotely for {days, plural, =1{1 day} other{{days} days}}",
   "@asksForRemote": {
     "placeholders": {
       "name": {
         "type": "String"
       },
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -729,5 +729,6 @@
   "statusRejected": "Declined",
   "statusCancelled": "Cancelled",
   "cancelRequest": "Cancel request",
-  "locating": "Finding where you are…"
+  "locating": "Finding where you are…",
+  "locImpreciseSub": "ElvenDB is only allowed your approximate location. Turn on precise location for it in settings, then try again."
 }

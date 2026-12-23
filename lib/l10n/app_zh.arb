@@ -266,5 +266,6 @@
   "statusRejected": "已拒绝",
   "statusCancelled": "已取消",
   "cancelRequest": "取消申请",
-  "locating": "正在定位…"
+  "locating": "正在定位…",
+  "locImpreciseSub": "ElvenDB 目前只能获取大致位置。请在设置中为它开启精确位置后重试。"
 }

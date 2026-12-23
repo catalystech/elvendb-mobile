@@ -862,7 +862,7 @@ class SZh extends S {
   String get remoteWorkSub => '申请在工作地点以外打卡';
 
   @override
-  String asksForRemote(String name, String days) {
+  String asksForRemote(String name, int days) {
     return '$name申请远程办公 $days 天';
   }
 
@@ -956,4 +956,7 @@ class SZh extends S {
 
   @override
   String get locating => '正在定位…';
+
+  @override
+  String get locImpreciseSub => 'ElvenDB 目前只能获取大致位置。请在设置中为它开启精确位置后重试。';
 }

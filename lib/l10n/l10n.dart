@@ -1519,8 +1519,8 @@ abstract class S {
   /// No description provided for @asksForRemote.
   ///
   /// In en, this message translates to:
-  /// **'{name} asks to work remotely for {days} days'**
-  String asksForRemote(String name, String days);
+  /// **'{name} asks to work remotely for {days, plural, =1{1 day} other{{days} days}}'**
+  String asksForRemote(String name, int days);
 
   /// No description provided for @fenceOutside.
   ///
@@ -1695,6 +1695,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Finding where you are…'**
   String get locating;
+
+  /// No description provided for @locImpreciseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenDB is only allowed your approximate location. Turn on precise location for it in settings, then try again.'**
+  String get locImpreciseSub;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

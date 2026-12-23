@@ -29,7 +29,20 @@ void openRequestLeave(BuildContext context) => Navigator.of(context).push(
 /// Clocks in or out and says so; gives the day as it now stands. Where
 /// the workspace fences its sites the phone is first asked where it is,
 /// and a refusal is explained with what can be done about it.
+/// One check-in at a time, wherever in the app it was started from.
+bool _clocking = false;
+
 Future<ClockDay?> clockNow(BuildContext context, ClockDay day) async {
+  if (_clocking) return null;
+  _clocking = true;
+  try {
+    return await _clockNow(context, day);
+  } finally {
+    _clocking = false;
+  }
+}
+
+Future<ClockDay?> _clockNow(BuildContext context, ClockDay day) async {
   final s = S.of(context);
   HapticFeedback.mediumImpact();
   try {
@@ -37,7 +50,12 @@ Future<ClockDay?> clockNow(BuildContext context, ClockDay day) async {
     if (me == null) throw StateError('not linked');
     Checked checked;
     while (true) {
-      checked = await CheckIn.decide(me);
+      checked = await CheckIn.decide(
+        me,
+        onLocating: () {
+          if (context.mounted) deckToast(context, s.locating);
+        },
+      );
       if (checked.allowed) break;
       if (!context.mounted) return null;
       final next = await showRefusal(context, checked);

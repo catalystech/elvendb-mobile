@@ -66,7 +66,7 @@ class InboxPage extends StatelessWidget {
               DeckRow(
                 leading: mark(Iconsax.calendar_1_outline, Hr.appId),
                 title: a.remote
-                    ? s.asksForRemote(a.person, HrData.days(a.days))
+                    ? s.asksForRemote(a.person, a.days.round())
                     : s.asksForLeave(a.person, HrData.days(a.days)),
                 subtitle: [
                   a.type,

@@ -21,7 +21,17 @@ Future<String?> showRefusal(BuildContext context, Checked checked) {
   final decision = checked.decision!;
   final problem = checked.reading?.problem;
 
+  // Outside by a reading so rough that the fence lies within its error:
+  // the trouble is the reading, and a distance would only mislead.
+  final reading = checked.reading;
+  final rough =
+      decision.refusal == CheckRefusal.outside &&
+      (reading?.accuracy ?? 0) > Geofence.roughest &&
+      (decision.distance ?? 0) - reading!.accuracy! <=
+          (decision.nearest?.radius ?? WorkSite.defaultRadius);
+
   final (String title, String sub) = switch (decision.refusal!) {
+    CheckRefusal.outside when rough => (s.fenceRough, s.fenceRoughSub),
     CheckRefusal.outside => (
       s.fenceOutside(
         Geofence.distance(decision.distance ?? 0),
@@ -35,6 +45,7 @@ Future<String?> showRefusal(BuildContext context, Checked checked) {
       NoPosition.off => (s.locOff, s.locOffSub),
       NoPosition.denied ||
       NoPosition.deniedForever => (s.locDenied, s.locDeniedSub),
+      NoPosition.imprecise => (s.fenceRough, s.locImpreciseSub),
       NoPosition.mocked => (s.locMocked, s.locMockedSub),
       _ => (s.locTimeout, s.locTimeoutSub),
     },
@@ -42,7 +53,9 @@ Future<String?> showRefusal(BuildContext context, Checked checked) {
   // Where the phone's own settings are what stands in the way.
   final settings =
       decision.refusal == CheckRefusal.noPosition &&
-      (problem == NoPosition.off || problem == NoPosition.deniedForever);
+      (problem == NoPosition.off ||
+          problem == NoPosition.deniedForever ||
+          problem == NoPosition.imprecise);
   final canAsk = CheckIn.canAsk && decision.refusal != CheckRefusal.noSites;
 
   return deckSheet<String>(
@@ -83,13 +96,18 @@ Future<String?> showRefusal(BuildContext context, Checked checked) {
         ),
         const SizedBox(height: 22),
         if (settings) ...[
+          // The sheet stays while they are away in the settings, so
+          // trying again is theirs to press once they are back.
           DeckButton(
             label: s.openSettings,
             kind: DeckButtonKind.ink,
-            onPressed: () async {
-              await Locator.settings(problem!);
-              if (context.mounted) Navigator.pop(context, 'retry');
-            },
+            onPressed: () => Locator.settings(problem!),
+          ),
+          const SizedBox(height: 8),
+          DeckButton(
+            label: s.tryAgain,
+            kind: DeckButtonKind.quiet,
+            onPressed: () => Navigator.pop(context, 'retry'),
           ),
         ] else
           DeckButton(

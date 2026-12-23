@@ -896,8 +896,14 @@ class SEn extends S {
   String get remoteWorkSub => 'Ask to check in away from your work site';
 
   @override
-  String asksForRemote(String name, String days) {
-    return '$name asks to work remotely for $days days';
+  String asksForRemote(String name, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$name asks to work remotely for $_temp0';
   }
 
   @override
@@ -996,4 +1002,8 @@ class SEn extends S {
 
   @override
   String get locating => 'Finding where you are…';
+
+  @override
+  String get locImpreciseSub =>
+      'ElvenDB is only allowed your approximate location. Turn on precise location for it in settings, then try again.';
 }

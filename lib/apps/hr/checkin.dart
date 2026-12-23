@@ -12,7 +12,8 @@ import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/shared/employees.dart';
 import 'package:elvendb/dev/demo.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:geolocator/geolocator.dart';
 
 /// Why the phone gave no position.
@@ -25,6 +26,9 @@ enum NoPosition {
 
   /// They said no for good: only the phone's settings can change it.
   deniedForever,
+
+  /// Only an approximate position is allowed, too coarse for a fence.
+  imprecise,
 
   /// The position comes from an app that makes one up.
   mocked,
@@ -62,7 +66,12 @@ class Locator {
       }
       var leave = await Geolocator.checkPermission();
       if (leave == LocationPermission.denied) {
-        leave = await Geolocator.requestPermission();
+        // The system's question can go unanswered for good (the page
+        // behind it is rebuilt, say), so it is not waited on for ever.
+        leave = await Geolocator.requestPermission().timeout(
+          const Duration(minutes: 2),
+          onTimeout: () => LocationPermission.denied,
+        );
       }
       if (leave == LocationPermission.denied) {
         return const Reading.none(NoPosition.denied);
@@ -70,14 +79,11 @@ class Locator {
       if (leave == LocationPermission.deniedForever) {
         return const Reading.none(NoPosition.deniedForever);
       }
-      final at = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 20),
-        ),
-      );
-      if (at.isMocked) return const Reading.none(NoPosition.mocked);
-      return Reading.at(GeoSpot(at.latitude, at.longitude), at.accuracy);
+      if (await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.reduced) {
+        return const Reading.none(NoPosition.imprecise);
+      }
+      return await _fix();
     } on TimeoutException {
       return const Reading.none(NoPosition.timeout);
     } on LocationServiceDisabledException {
@@ -87,6 +93,65 @@ class Locator {
     } catch (_) {
       return const Reading.none(NoPosition.timeout);
     }
+  }
+
+  /// A reading this sharp is taken at once; a rougher one waits for
+  /// better.
+  static const _sharp = 30.0;
+
+  /// How long the phone is given to find itself.
+  static const _patience = Duration(seconds: 20);
+
+  /// Listens to the phone's readings, which sharpen over the first
+  /// seconds, and takes the first sharp one or the best there was when
+  /// time is up.
+  static Future<Reading> _fix() async {
+    Position? best;
+    var mocked = false;
+    final done = Completer<void>();
+    final sub =
+        Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+          ),
+        ).listen(
+          (at) {
+            if (at.isMocked) {
+              mocked = true;
+              if (!done.isCompleted) done.complete();
+              return;
+            }
+            if (best == null || at.accuracy < best!.accuracy) best = at;
+            if (at.accuracy <= _sharp && !done.isCompleted) done.complete();
+          },
+          onError: (Object e) {
+            if (!done.isCompleted) done.completeError(e);
+          },
+        );
+    try {
+      await done.future.timeout(_patience, onTimeout: () {});
+    } finally {
+      await sub.cancel();
+    }
+    if (mocked) return const Reading.none(NoPosition.mocked);
+    var at = best;
+    if (at == null && defaultTargetPlatform == TargetPlatform.android) {
+      // Indoors, a phone with only its satellite receiver to go by may
+      // find nothing; a reading from the last minute will do instead.
+      try {
+        final last = await Geolocator.getLastKnownPosition(
+          forceAndroidLocationManager: true,
+        );
+        if (last != null &&
+            !last.isMocked &&
+            DateTime.now().difference(last.timestamp).abs() <
+                const Duration(minutes: 1)) {
+          at = last;
+        }
+      } catch (_) {}
+    }
+    if (at == null) return const Reading.none(NoPosition.timeout);
+    return Reading.at(GeoSpot(at.latitude, at.longitude), at.accuracy);
   }
 
   /// Opens the phone's settings where [problem] is put right.
@@ -129,11 +194,15 @@ class CheckIn {
   /// The phone's position is read only when the answer turns on it:
   /// someone working remotely, or with an approved request for today, is
   /// never asked where they are.
-  static Future<Checked> decide(String me) async {
+  static Future<Checked> decide(
+    String me, {
+    void Function()? onLocating,
+  }) async {
     final today = DateTime.now();
     if (kDemo) {
       final first = _rule(spot: null);
       if (first.refusal != CheckRefusal.noPosition) return Checked(first);
+      onLocating?.call();
       final reading = await Locator.read();
       return Checked(
         _rule(spot: reading.spot, accuracy: reading.accuracy),
@@ -176,6 +245,7 @@ class CheckIn {
 
     final first = rule();
     if (first.refusal != CheckRefusal.noPosition) return Checked(first);
+    onLocating?.call();
     final reading = await Locator.read();
     return Checked(
       rule(spot: reading.spot, accuracy: reading.accuracy),
@@ -242,6 +312,16 @@ class RemoteAsk {
   final aw.Row? row;
 
   static String? _c(String column) => Hr.col(Geofence.remoteRequests, column);
+
+  /// The days from [from] to [to], both counted, whatever the clocks
+  /// did in between.
+  static int span(DateTime from, DateTime to) =>
+      DateTime.utc(
+        to.year,
+        to.month,
+        to.day,
+      ).difference(DateTime.utc(from.year, from.month, from.day)).inDays +
+      1;
 
   static DateTime? _day(Object? v) {
     final t = DateTime.tryParse('${v ?? ''}')?.toLocal();

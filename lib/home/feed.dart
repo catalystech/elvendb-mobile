@@ -132,7 +132,8 @@ class HomeFeed {
     }
     final rows = await HrData.list(table, [
       Query.equal(status, 'pending'),
-      Query.select(['*', '${Hr.col(key, 'employee') ?? 'employee'}.*']),
+      if (Hr.col(key, 'employee') case final person?)
+        Query.select(['*', '$person.*']),
       Query.orderDesc(r'$createdAt'),
       Query.limit(100),
     ]);
@@ -147,7 +148,7 @@ class HomeFeed {
             LeaveAsk(
               id: r.$id,
               person: HrData.nameOf(r.data[Hr.col(key, 'employee')]),
-              days: ask.to.difference(ask.from).inDays + 1,
+              days: RemoteAsk.span(ask.from, ask.to).toDouble(),
               type: '',
               from: ask.from,
               to: ask.to,
