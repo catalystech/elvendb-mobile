@@ -3,6 +3,7 @@
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:elvendb/ui/tide.dart';
@@ -109,6 +110,7 @@ class _SignInPageState extends State<SignInPage> {
                     label: s.password,
                     controller: _password,
                     obscure: true,
+                    keyboardType: TextInputType.visiblePassword,
                     autofill: const [AutofillHints.password],
                     action: TextInputAction.done,
                     onSubmitted: (_) => _submit(),
@@ -146,7 +148,7 @@ class _SignInPageState extends State<SignInPage> {
   }
 }
 
-class _Field extends StatelessWidget {
+class _Field extends StatefulWidget {
   const _Field({
     required this.label,
     required this.controller,
@@ -159,6 +161,8 @@ class _Field extends StatelessWidget {
 
   final String label;
   final TextEditingController controller;
+
+  /// A password: hidden until the person asks to see it.
   final bool obscure;
   final TextInputType? keyboardType;
   final List<String>? autofill;
@@ -166,28 +170,75 @@ class _Field extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   @override
+  State<_Field> createState() => _FieldState();
+}
+
+class _FieldState extends State<_Field> {
+  bool _shown = false;
+
+  @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
+    final s = S.of(context);
+    final secret = widget.obscure;
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
       decoration: BoxDecoration(
         color: d.card,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      // The eye sits over the box, so both fields stay the same height.
+      child: Stack(
         children: [
-          Text(label, style: TextStyle(fontSize: 12, color: d.muted)),
-          DeckField(
-            controller: controller,
-            obscureText: obscure,
-            keyboardType: keyboardType,
-            autofillHints: autofill,
-            textInputAction: action,
-            onSubmitted: onSubmitted,
-            autocorrect: false,
-            style: TextStyle(fontSize: 17, color: d.ink),
+          Padding(
+            padding: EdgeInsets.fromLTRB(18, 10, secret ? 52 : 18, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.label,
+                  style: TextStyle(fontSize: 12, color: d.muted),
+                ),
+                DeckField(
+                  controller: widget.controller,
+                  obscureText: secret && !_shown,
+                  suggestions: secret ? false : null,
+                  keyboardType: widget.keyboardType,
+                  autofillHints: widget.autofill,
+                  textInputAction: widget.action,
+                  onSubmitted: widget.onSubmitted,
+                  autocorrect: false,
+                  style: TextStyle(fontSize: 17, color: d.ink),
+                ),
+              ],
+            ),
           ),
+          if (secret)
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 6,
+              child: Center(
+                child: Semantics(
+                  button: true,
+                  label: _shown ? s.hidePassword : s.showPassword,
+                  child: Tap(
+                    customBorder: const CircleBorder(),
+                    onTap: () => setState(() => _shown = !_shown),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        _shown
+                            ? Iconsax.eye_slash_outline
+                            : Iconsax.eye_outline,
+                        size: 21,
+                        color: d.muted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -135,4 +135,12 @@ class Iconsax {
   static const dollar_circle_bold = IconData(0xfc2b, fontFamily: 'Iconsax');
   static const location_outline = IconData(0xed80, fontFamily: 'Iconsax');
   static const location_bold = IconData(0xfce0, fontFamily: 'Iconsax');
+  static const notification_circle_outline = IconData(
+    0xedfb,
+    fontFamily: 'Iconsax',
+  );
+  static const note_text_outline = IconData(0xedf7, fontFamily: 'Iconsax');
+  static const note_text_bold = IconData(0xfd59, fontFamily: 'Iconsax');
+  static const eye_outline = IconData(0xecea, fontFamily: 'Iconsax');
+  static const eye_slash_outline = IconData(0xeceb, fontFamily: 'Iconsax');
 }

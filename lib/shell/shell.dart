@@ -129,8 +129,8 @@ class _ShellState extends State<Shell> {
         (
           'work',
           s.work,
-          Iconsax.task_square_outline,
-          Iconsax.task_square_bold,
+          Iconsax.note_text_outline,
+          Iconsax.note_text_bold,
           const WorkPage(),
         ),
       if (hr)

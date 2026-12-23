@@ -466,8 +466,14 @@ class SEn extends S {
   String get leave => 'Leave';
 
   @override
-  String asksForLeave(String name, String days) {
-    return '$name asks for $days days off';
+  String asksForLeave(String name, String days, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name asks for $days days off',
+      one: '$name asks for $days day off',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1012,4 +1018,10 @@ class SEn extends S {
 
   @override
   String get seeAll => 'See all';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 }

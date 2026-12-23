@@ -67,7 +67,7 @@ class InboxPage extends StatelessWidget {
                 leading: mark(Iconsax.calendar_1_outline, Hr.appId),
                 title: a.remote
                     ? s.asksForRemote(a.person, a.days.round())
-                    : s.asksForLeave(a.person, HrData.days(a.days)),
+                    : s.asksForLeave(a.person, HrData.days(a.days), a.days),
                 subtitle: [
                   a.type,
                   a.reason,
@@ -76,7 +76,7 @@ class InboxPage extends StatelessWidget {
               ),
             for (final t in feed.due)
               DeckRow(
-                leading: mark(Iconsax.task_square_outline, Pm.appId),
+                leading: mark(Iconsax.note_text_outline, Pm.appId),
                 title: t.late ? s.isOverdue(t.title) : s.isDueToday(t.title),
                 subtitle: t.project,
                 onTap: () => Navigator.of(context).pushReplacement(

@@ -340,7 +340,7 @@
   "away": "Away",
   "comments": "Comments",
   "leave": "Leave",
-  "asksForLeave": "{name} asks for {days} days off",
+  "asksForLeave": "{count, plural, =1{{name} asks for {days} day off} other{{name} asks for {days} days off}}",
   "@asksForLeave": {
     "placeholders": {
       "name": {
@@ -348,6 +348,9 @@
       },
       "days": {
         "type": "String"
+      },
+      "count": {
+        "type": "num"
       }
     }
   },
@@ -732,5 +735,7 @@
   "locating": "Finding where you are…",
   "locImpreciseSub": "ElvenDB is only allowed your approximate location. Turn on precise location for it in settings, then try again.",
   "upNext": "Up next",
-  "seeAll": "See all"
+  "seeAll": "See all",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }

@@ -187,7 +187,7 @@ class _HomePageState extends State<HomePage> {
     final now = DateTime.now();
     final base = !hasApp(Hr.appId) && !hasApp(Pm.appId);
     final today = DateFormat(
-      lang == 'zh' ? 'M月d日 EEEE' : 'EEEE, d MMM',
+      lang == 'zh' ? 'M月d日 EEEE' : 'EEEE, d MMMM',
       lang,
     ).format(now);
     // Family name first for CJK, so the whole name; else the first name.
@@ -195,11 +195,15 @@ class _HomePageState extends State<HomePage> {
     final latin = RegExp(r'^[\x00-\u024F]+$').hasMatch(full);
     final first = (me?.firstname ?? '').trim();
     final name = latin && first.isNotEmpty ? first : full;
-    final hello = now.hour < 12
-        ? s.goodMorning(name)
-        : now.hour < 18
-        ? s.goodAfternoon(name)
-        : s.goodEvening(name);
+    // The greeting around the name, so the name can stand out from it.
+    const slot = '\u0001';
+    final hello =
+        (now.hour < 12
+                ? s.goodMorning(slot)
+                : now.hour < 18
+                ? s.goodAfternoon(slot)
+                : s.goodEvening(slot))
+            .split(slot);
     final kinds = people?.kinds.where((k) => k.limited).toList() ?? const [];
     final late =
         work?.tasks.where((t) => t.bucket(workToday()) == 'late').length ?? 0;
@@ -221,62 +225,72 @@ class _HomePageState extends State<HomePage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
               children: [
+                // Where this is, with what is waiting across from it.
                 Row(
                   children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: d.accent.withValues(alpha: d.isDark ? .2 : .1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Iconsax.buildings_bold,
+                        size: 18,
+                        color: d.accent,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${Core.instance.container.name} · $today',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DeckText.small(d).copyWith(fontSize: 14),
-                          ),
-                          const SizedBox(height: 2),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              hello,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: DeckText.title(
-                                d,
-                              ).copyWith(fontSize: 26, letterSpacing: -.8),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        Core.instance.container.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: DeckText.strong(
+                          d,
+                        ).copyWith(fontSize: 14, height: 1.25),
                       ),
                     ),
                     const SizedBox(width: 12),
                     if (feed != null)
-                      Stack(
-                        children: [
-                          RoundButton(
-                            icon: Iconsax.notification_outline,
-                            label: s.notifications,
-                            size: 48,
-                            onPressed: () => Navigator.of(context).push(
-                              deckRoute(builder: (_) => InboxPage(feed: feed)),
-                            ),
-                          ),
-                          if (feed.asks.isNotEmpty || feed.due.isNotEmpty)
-                            Positioned(
-                              top: 12,
-                              right: 13,
-                              child: Container(
-                                width: 9,
-                                height: 9,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: d.card, width: 1.5),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                      _Bell(
+                        label: s.notifications,
+                        unread: feed.asks.isNotEmpty || feed.due.isNotEmpty,
+                        onPressed: () => Navigator.of(context).push(
+                          deckRoute(builder: (_) => InboxPage(feed: feed)),
+                        ),
+                      )
+                    else
+                      const SizedBox(height: _Bell.size),
                   ],
+                ),
+                const SizedBox(height: 22),
+                Text(today, style: DeckText.small(d).copyWith(fontSize: 14)),
+                const SizedBox(height: 3),
+                Semantics(
+                  header: true,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: hello.first,
+                          style: TextStyle(color: d.muted),
+                        ),
+                        TextSpan(text: name),
+                        if (hello.length > 1)
+                          TextSpan(
+                            text: hello.last,
+                            style: TextStyle(color: d.muted),
+                          ),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: DeckText.title(
+                      d,
+                    ).copyWith(fontSize: 28, letterSpacing: -.9),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 if (feed == null)
@@ -297,7 +311,7 @@ class _HomePageState extends State<HomePage> {
                           if (work != null)
                             Expanded(
                               child: _Stat(
-                                icon: Iconsax.task_square_outline,
+                                icon: Iconsax.note_text_outline,
                                 hue: Deck.appHue(
                                   Pm.appId,
                                   Deck.brightnessOf(context),
@@ -462,6 +476,78 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The way to the inbox. The icon carries a small ring at its corner;
+/// it fills red when something is waiting.
+class _Bell extends StatelessWidget {
+  const _Bell({
+    required this.label,
+    required this.unread,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool unread;
+  final VoidCallback onPressed;
+
+  static const size = 44.0;
+  static const _icon = 22.0;
+
+  // The ring's place in the glyph, in the font's 1024 units.
+  static const _left = 651 / 1024;
+  static const _top = 53 / 1024;
+  static const _wide = 320 / 1024;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Surface(
+        color: d.card,
+        shape: CircleBorder(side: BorderSide(color: d.faint)),
+        child: Tap(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Center(
+              child: SizedBox(
+                width: _icon,
+                height: _icon,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Icon(
+                      Iconsax.notification_circle_outline,
+                      size: _icon,
+                      color: d.ink,
+                    ),
+                    if (unread)
+                      Positioned(
+                        left: _icon * _left,
+                        top: _icon * _top,
+                        child: Container(
+                          width: _icon * _wide,
+                          height: _icon * _wide,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFEF4444),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

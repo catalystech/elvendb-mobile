@@ -639,6 +639,7 @@ class DeckField extends StatelessWidget {
     this.style,
     this.obscureText = false,
     this.autocorrect = true,
+    this.suggestions,
     this.keyboardType,
     this.autofillHints,
     this.textInputAction,
@@ -656,6 +657,9 @@ class DeckField extends StatelessWidget {
   final TextStyle? style;
   final bool obscureText;
   final bool autocorrect;
+
+  /// Whether the keyboard may suggest words; off for hidden text unless set.
+  final bool? suggestions;
   final TextInputType? keyboardType;
   final List<String>? autofillHints;
   final TextInputAction? textInputAction;
@@ -684,7 +688,7 @@ class DeckField extends StatelessWidget {
       style: text,
       obscureText: obscureText,
       autocorrect: autocorrect,
-      enableSuggestions: !obscureText,
+      enableSuggestions: suggestions ?? !obscureText,
       keyboardType: keyboardType,
       autofillHints: autofillHints,
       textInputAction: textInputAction,

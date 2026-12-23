@@ -829,8 +829,8 @@ abstract class S {
   /// No description provided for @asksForLeave.
   ///
   /// In en, this message translates to:
-  /// **'{name} asks for {days} days off'**
-  String asksForLeave(String name, String days);
+  /// **'{count, plural, =1{{name} asks for {days} day off} other{{name} asks for {days} days off}}'**
+  String asksForLeave(String name, String days, num count);
 
   /// No description provided for @daysLeftLabel.
   ///
@@ -1713,6 +1713,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'See all'**
   String get seeAll;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

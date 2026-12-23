@@ -459,7 +459,7 @@ class SZh extends S {
   String get leave => '休假';
 
   @override
-  String asksForLeave(String name, String days) {
+  String asksForLeave(String name, String days, num count) {
     return '$name 申请休假 $days 天';
   }
 
@@ -965,4 +965,10 @@ class SZh extends S {
 
   @override
   String get seeAll => '查看全部';
+
+  @override
+  String get showPassword => '显示密码';
+
+  @override
+  String get hidePassword => '隐藏密码';
 }
