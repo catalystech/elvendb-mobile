@@ -888,4 +888,112 @@ class SEn extends S {
 
   @override
   String get tapToRetry => 'Could not load more. Tap to try again.';
+
+  @override
+  String get remoteWork => 'Remote work';
+
+  @override
+  String get remoteWorkSub => 'Ask to check in away from your work site';
+
+  @override
+  String asksForRemote(String name, String days) {
+    return '$name asks to work remotely for $days days';
+  }
+
+  @override
+  String fenceOutside(String distance, String site) {
+    return 'You\'re $distance from $site';
+  }
+
+  @override
+  String fenceOutsideSub(int radius) {
+    return 'Check in once you are within $radius m of it.';
+  }
+
+  @override
+  String get fenceRough => 'Your position isn\'t precise enough';
+
+  @override
+  String get fenceRoughSub =>
+      'Move somewhere with a clearer signal, or turn on precise location, and try again.';
+
+  @override
+  String get fenceNoSites => 'Check-in isn\'t set up yet';
+
+  @override
+  String get fenceNoSitesSub => 'Ask HR to add a work site with a location.';
+
+  @override
+  String get locOff => 'Location is turned off';
+
+  @override
+  String get locOffSub =>
+      'Turn on location so ElvenDB can tell you are at your work site.';
+
+  @override
+  String get locDenied => 'ElvenDB can\'t see where you are';
+
+  @override
+  String get locDeniedSub =>
+      'Allow location for ElvenDB to check in at your work site. It is read only when you check in or out.';
+
+  @override
+  String get locMocked => 'A mock location is in use';
+
+  @override
+  String get locMockedSub =>
+      'Turn off mock locations on this phone, then try again.';
+
+  @override
+  String get locTimeout => 'Couldn\'t find your position';
+
+  @override
+  String get locTimeoutSub =>
+      'Try again somewhere with a clearer view of the sky.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get askRemote => 'Ask to work remotely';
+
+  @override
+  String get remoteIntro =>
+      'Ask to check in away from your work site on these days. Someone who approves leave decides.';
+
+  @override
+  String get fromDay => 'From';
+
+  @override
+  String get toDay => 'To';
+
+  @override
+  String get reasonOptional => 'Reason (optional)';
+
+  @override
+  String get yourRequests => 'Your requests';
+
+  @override
+  String get noRequests => 'No requests yet';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusApproved => 'Approved';
+
+  @override
+  String get statusRejected => 'Declined';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get locating => 'Finding where you are…';
 }

@@ -70,22 +70,28 @@ class LeaveActions {
   }
 
   /// Sets [request] to 'approved' or 'rejected', with who decided and when.
-  static Future<LeaveOutcome> decide(aw.Row request, String status) async {
+  /// [table] is the app's key for the table the request is in: leave by
+  /// default, or the requests to work remotely, decided the same way.
+  static Future<LeaveOutcome> decide(
+    aw.Row request,
+    String status, {
+    String table = key,
+  }) async {
     final me = await Hr.myEmployeeId();
     if (me != null &&
-        me == Hr.idOf(request.data[Hr.col(key, 'employee')]) &&
+        me == Hr.idOf(request.data[Hr.col(table, 'employee')]) &&
         Core.instance.current?.isAdmin != true) {
       return LeaveOutcome.ownRequest;
     }
     try {
       await Core.instance.tablesDB.updateRow(
         databaseId: Core.instance.db,
-        tableId: Hr.table(key).$id,
+        tableId: Hr.table(table).$id,
         rowId: request.$id,
         data: {
-          Hr.col(key, 'status')!: status,
-          ?Hr.col(key, 'approver'): ?me,
-          ?Hr.col(key, 'decidedAt'): DateTime.now().toUtc().toIso8601String(),
+          Hr.col(table, 'status')!: status,
+          ?Hr.col(table, 'approver'): ?me,
+          ?Hr.col(table, 'decidedAt'): DateTime.now().toUtc().toIso8601String(),
         },
       );
       return LeaveOutcome.done;

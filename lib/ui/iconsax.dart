@@ -133,4 +133,6 @@ class Iconsax {
   static const text_bold = IconData(0xfe2b, fontFamily: 'Iconsax');
   static const dollar_circle_outline = IconData(0xeccc, fontFamily: 'Iconsax');
   static const dollar_circle_bold = IconData(0xfc2b, fontFamily: 'Iconsax');
+  static const location_outline = IconData(0xed80, fontFamily: 'Iconsax');
+  static const location_bold = IconData(0xfce0, fontFamily: 'Iconsax');
 }

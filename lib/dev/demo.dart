@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart' show ValueNotifier;
 // A build with made-up data and no server, for looking at the screens:
 //   flutter run --dart-define=ELVEN_DEMO=true
 // Nothing here is reachable in a normal build.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/checkin.dart';
+import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/leave_repo.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
 import 'package:elvendb/apps/projects/work_repo.dart';
@@ -29,10 +32,18 @@ class Demo {
   /// build shows the app both ways.
   static bool base = kDemoBase;
 
+  /// Counts the demo's switches being flipped; the app's frame listens
+  /// and draws itself again.
+  static final flips = ValueNotifier<int>(0);
+
   static void setBase(bool on) {
     base = on;
-    // Any setting tells the app to draw itself again.
-    Core.instance.changeLanguage(Core.instance.locale.languageCode);
+    flips.value++;
+  }
+
+  static void setAway(bool on) {
+    away = on;
+    flips.value++;
   }
 
   static void signIn() {
@@ -86,6 +97,16 @@ class Demo {
         type: 'Sick leave',
         from: DateTime(2026, 12, 23),
         to: DateTime(2026, 12, 23),
+      ),
+      LeaveAsk(
+        id: 'c',
+        person: '赵敏',
+        days: 2,
+        type: '',
+        from: DateTime(2026, 12, 24),
+        to: DateTime(2026, 12, 25),
+        reason: 'Client site in Ningbo',
+        remote: true,
       ),
     ],
     due: [
@@ -305,6 +326,33 @@ class Demo {
   }
 
   static ClockDay clockDay = ClockDay();
+
+  // Fenced check-in: the office, and whether the demo phone is there.
+  static const office = GeoSpot(29.8683, 121.5440);
+  static const sites = [
+    WorkSite(id: 'hq', name: '总部 Head office', spot: office),
+  ];
+
+  /// The demo phone is some way from the office. Switched from Me.
+  static bool away = false;
+
+  static final remoteAsks = <RemoteAsk>[
+    RemoteAsk(
+      id: 'r0',
+      from: DateTime(2026, 12, 9),
+      to: DateTime(2026, 12, 10),
+      status: 'approved',
+      reason: 'Supplier visit in Hangzhou',
+    ),
+  ];
+
+  /// An approved request covers the demo's today.
+  static bool get remoteApproved => remoteAsks.any(
+    (a) =>
+        a.status == 'approved' &&
+        !DateTime.now().isBefore(a.from) &&
+        DateTime.now().isBefore(a.to.add(const Duration(days: 1))),
+  );
 
   static People people() => People(
     kinds: leaveKinds(),

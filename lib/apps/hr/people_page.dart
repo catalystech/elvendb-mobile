@@ -1,5 +1,9 @@
 // People: my own day first (clocking in, leave left), then who is away
 // today and everyone who works here.
+import 'package:elvendb/apps/hr/checkin.dart';
+import 'package:elvendb/apps/hr/geofence.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/remote_page.dart';
 import 'package:elvendb/apps/hr/leave_repo.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
@@ -22,16 +26,39 @@ void openRequestLeave(BuildContext context) => Navigator.of(context).push(
   ),
 );
 
-/// Clocks in or out and says so; gives the day as it now stands.
+/// Clocks in or out and says so; gives the day as it now stands. Where
+/// the workspace fences its sites the phone is first asked where it is,
+/// and a refusal is explained with what can be done about it.
 Future<ClockDay?> clockNow(BuildContext context, ClockDay day) async {
   final s = S.of(context);
   HapticFeedback.mediumImpact();
   try {
-    final now = await PeopleRepo.clock(day);
+    final me = kDemo ? 'demo' : await Hr.myEmployeeId();
+    if (me == null) throw StateError('not linked');
+    Checked checked;
+    while (true) {
+      checked = await CheckIn.decide(me);
+      if (checked.allowed) break;
+      if (!context.mounted) return null;
+      final next = await showRefusal(context, checked);
+      if (!context.mounted) return null;
+      if (next == 'remote') {
+        await openRemote(context);
+        return null;
+      }
+      if (next != 'retry') return null;
+    }
+    final now = await PeopleRepo.clock(day, checked: checked);
     if (kDemo) Demo.clockDay = now;
     if (!context.mounted) return now;
     final at = DateFormat('HH:mm').format(now.left ?? now.cameIn!);
-    deckToast(context, now.left == null ? s.clockedIn(at) : s.clockedOut(at));
+    final said = now.left == null ? s.clockedIn(at) : s.clockedOut(at);
+    final where = switch (checked.decision?.via) {
+      CheckVia.site => now.place,
+      CheckVia.exempt => s.remoteWork,
+      _ => null,
+    };
+    deckToast(context, where == null ? said : '$said · $where');
     return now;
   } catch (_) {
     if (context.mounted) deckToast(context, s.errorMsg);
@@ -167,6 +194,42 @@ class PeoplePageState extends State<PeoplePage> {
                 _LeaveCard(
                   kinds: p.kinds,
                   onRequest: () => openRequestLeave(context),
+                ),
+              ],
+              if (p.linked && CheckIn.canAsk) ...[
+                const SizedBox(height: 12),
+                Tap(
+                  onTap: () => openRemote(context),
+                  child: Tray(
+                    radius: 18,
+                    padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                    child: Row(
+                      children: [
+                        HueTile(hue: d.accent, icon: Iconsax.location_outline),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.remoteWork,
+                                style: DeckText.strong(
+                                  d,
+                                ).copyWith(fontSize: 16),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(s.remoteWorkSub, style: DeckText.small(d)),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Iconsax.arrow_right_3_outline,
+                          size: 18,
+                          color: d.muted,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
               DeckSection(

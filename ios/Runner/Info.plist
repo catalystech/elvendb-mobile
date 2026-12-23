@@ -70,5 +70,7 @@
 	<string>ElvenDB uses the camera to take photos you add to your workspace.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>ElvenDB lets you choose photos to add to your workspace.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ElvenDB reads your location when you check in or out, to confirm you are at your work site.</string>
 </dict>
 </plist>

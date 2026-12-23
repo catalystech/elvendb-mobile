@@ -88,6 +88,7 @@ class HrSettings {
     this.lateAfter,
     this.payDay,
     this.moneySign = true,
+    this.geofence = false,
     this.holidays = const [],
     this.bases = const {},
   });
@@ -110,6 +111,10 @@ class HrSettings {
   /// Amounts with the currency's sign (¥18,000.00) and not its code
   /// (CNY 18,000.00).
   final bool moneySign;
+
+  /// Whether check-ins are held to the work sites' fences. Off until
+  /// the workspace turns it on.
+  final bool geofence;
 
   final List<Holiday> holidays;
 
@@ -138,6 +143,7 @@ class HrSettings {
           ? (json['payDay'] as num).toInt().clamp(1, 31)
           : null,
       moneySign: json['moneySign'] != false,
+      geofence: json['geofence'] == true,
       bases: {
         if (json['bases'] case final Map all)
           for (final e in all.entries) '${e.key}': ?PayBase.fromJson(e.value),
@@ -156,6 +162,7 @@ class HrSettings {
     'lateAfter': lateAfter,
     'payDay': payDay,
     'moneySign': moneySign,
+    'geofence': geofence,
     'holidays': [for (final h in holidays) h.toJson()],
     'bases': {for (final e in bases.entries) e.key: e.value.toJson()},
   };
@@ -167,6 +174,7 @@ class HrSettings {
     int? Function()? lateAfter,
     int? Function()? payDay,
     bool? moneySign,
+    bool? geofence,
     List<Holiday>? holidays,
     Map<String, PayBase>? bases,
   }) => HrSettings(
@@ -176,6 +184,7 @@ class HrSettings {
     lateAfter: lateAfter == null ? this.lateAfter : lateAfter(),
     payDay: payDay == null ? this.payDay : payDay(),
     moneySign: moneySign ?? this.moneySign,
+    geofence: geofence ?? this.geofence,
     holidays: holidays ?? this.holidays,
     bases: bases ?? this.bases,
   );

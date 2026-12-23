@@ -4,6 +4,7 @@ import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/leave_repo.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/checkin.dart';
 import 'package:elvendb/apps/hr/settings.dart';
 import 'package:elvendb/dev/demo.dart';
 
@@ -35,7 +36,10 @@ class Person {
 
 /// The signed-in person's attendance today.
 class ClockDay {
-  ClockDay({this.cameIn, this.left, this.row});
+  ClockDay({this.cameIn, this.left, this.row, this.place});
+
+  /// The site just checked in or out at, where a fence allowed it.
+  final String? place;
 
   final DateTime? cameIn;
   final DateTime? left;
@@ -145,11 +149,12 @@ class PeopleRepo {
 
   /// Clocks the signed-in person in, or out when they are in; saved the
   /// way the desktop's attendance page saves it.
-  static Future<ClockDay> clock(ClockDay day) async {
+  static Future<ClockDay> clock(ClockDay day, {Checked? checked}) async {
     final now = DateTime.now();
     final cameIn = day.cameIn ?? now;
     final left = day.cameIn == null ? null : now;
-    if (kDemo) return ClockDay(cameIn: cameIn, left: left);
+    final place = checked?.decision?.site?.name;
+    if (kDemo) return ClockDay(cameIn: cameIn, left: left, place: place);
     final me = await Hr.myEmployeeId();
     if (me == null) throw StateError('not linked');
     final was = day.row?.data[_c('status')];
@@ -171,7 +176,9 @@ class PeopleRepo {
         _c('checkOut')!: left?.toUtc().toIso8601String(),
       if (_c('hours') != null)
         _c('hours')!: left == null ? null : HrCalc.hoursBetween(cameIn, left),
+      if (checked != null)
+        ...CheckIn.stamp(checked, comingIn: day.cameIn == null),
     }, row: day.row);
-    return ClockDay(cameIn: cameIn, left: left, row: row);
+    return ClockDay(cameIn: cameIn, left: left, row: row, place: place);
   }
 }

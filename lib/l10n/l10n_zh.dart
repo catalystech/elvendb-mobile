@@ -854,4 +854,106 @@ class SZh extends S {
 
   @override
   String get tapToRetry => '无法加载更多，点按重试。';
+
+  @override
+  String get remoteWork => '远程办公';
+
+  @override
+  String get remoteWorkSub => '申请在工作地点以外打卡';
+
+  @override
+  String asksForRemote(String name, String days) {
+    return '$name申请远程办公 $days 天';
+  }
+
+  @override
+  String fenceOutside(String distance, String site) {
+    return '你距离$site还有 $distance';
+  }
+
+  @override
+  String fenceOutsideSub(int radius) {
+    return '进入 $radius 米范围内即可打卡。';
+  }
+
+  @override
+  String get fenceRough => '定位不够精确';
+
+  @override
+  String get fenceRoughSub => '请移到信号更好的位置，或开启精确定位后重试。';
+
+  @override
+  String get fenceNoSites => '打卡地点尚未设置';
+
+  @override
+  String get fenceNoSitesSub => '请联系人事添加带位置的工作地点。';
+
+  @override
+  String get locOff => '定位服务已关闭';
+
+  @override
+  String get locOffSub => '请开启定位，以便 ElvenDB 确认你在工作地点。';
+
+  @override
+  String get locDenied => 'ElvenDB 无法获取你的位置';
+
+  @override
+  String get locDeniedSub => '请允许 ElvenDB 使用定位以便在工作地点打卡。仅在打卡时读取位置。';
+
+  @override
+  String get locMocked => '正在使用模拟位置';
+
+  @override
+  String get locMockedSub => '请关闭本机的模拟位置后重试。';
+
+  @override
+  String get locTimeout => '无法获取你的位置';
+
+  @override
+  String get locTimeoutSub => '请到开阔处重试。';
+
+  @override
+  String get tryAgain => '重试';
+
+  @override
+  String get openSettings => '打开设置';
+
+  @override
+  String get askRemote => '申请远程办公';
+
+  @override
+  String get remoteIntro => '申请在以下日期于工作地点以外打卡，由负责审批请假的人决定。';
+
+  @override
+  String get fromDay => '开始';
+
+  @override
+  String get toDay => '结束';
+
+  @override
+  String get reasonOptional => '原因（选填）';
+
+  @override
+  String get yourRequests => '我的申请';
+
+  @override
+  String get noRequests => '暂无申请';
+
+  @override
+  String get statusPending => '待审批';
+
+  @override
+  String get statusApproved => '已批准';
+
+  @override
+  String get statusRejected => '已拒绝';
+
+  @override
+  String get statusCancelled => '已取消';
+
+  @override
+  String get cancelRequest => '取消申请';
+
+  @override
+  String get locating => '正在定位…';
 }

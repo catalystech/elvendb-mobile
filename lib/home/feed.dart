@@ -5,6 +5,8 @@ import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/helpers/access.dart';
+import 'package:elvendb/apps/hr/checkin.dart';
+import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/projects/data.dart';
@@ -21,6 +23,7 @@ class LeaveAsk {
     this.to,
     this.reason = '',
     this.row,
+    this.remote = false,
   });
 
   final String id;
@@ -33,6 +36,9 @@ class LeaveAsk {
 
   /// The request as read; null in the demo.
   final aw.Row? row;
+
+  /// A request to check in away from the work site, not for leave.
+  final bool remote;
 }
 
 /// A task of this person's that is due today or late.
@@ -74,6 +80,11 @@ class HomeFeed {
       } catch (_) {
         failed = true;
       }
+      try {
+        asks = [...asks, ...await _remoteAsks()];
+      } catch (_) {
+        failed = true;
+      }
     }
     if (central.appInstalled(Pm.appId)) {
       try {
@@ -107,6 +118,43 @@ class HomeFeed {
             reason: reason == null ? '' : '${r.data[reason] ?? ''}'.trim(),
             row: r,
           ),
+    ];
+  }
+
+  /// Requests to check in away from the site that wait for an answer.
+  static Future<List<LeaveAsk>> _remoteAsks() async {
+    const key = Geofence.remoteRequests;
+    final table = Hr.tableOrNull(key);
+    final status = Hr.col(key, 'status');
+    if (table == null || status == null) return const [];
+    if (!AppAccessHelper.instance.canExecuteAction(Hr.approveLeave)) {
+      return const [];
+    }
+    final rows = await HrData.list(table, [
+      Query.equal(status, 'pending'),
+      Query.select(['*', '${Hr.col(key, 'employee') ?? 'employee'}.*']),
+      Query.orderDesc(r'$createdAt'),
+      Query.limit(100),
+    ]);
+    final me = await Hr.myEmployeeId();
+    final admin = Core.instance.current?.isAdmin == true;
+    return [
+      for (final r in rows)
+        if (RemoteAsk.fromRow(r) case final ask?)
+          if (admin ||
+              me == null ||
+              Hr.idOf(r.data[Hr.col(key, 'employee')]) != me)
+            LeaveAsk(
+              id: r.$id,
+              person: HrData.nameOf(r.data[Hr.col(key, 'employee')]),
+              days: ask.to.difference(ask.from).inDays + 1,
+              type: '',
+              from: ask.from,
+              to: ask.to,
+              reason: ask.reason,
+              row: r,
+              remote: true,
+            ),
     ];
   }
 

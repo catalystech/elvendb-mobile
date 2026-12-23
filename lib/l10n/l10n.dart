@@ -1503,6 +1503,198 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Could not load more. Tap to try again.'**
   String get tapToRetry;
+
+  /// No description provided for @remoteWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote work'**
+  String get remoteWork;
+
+  /// No description provided for @remoteWorkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to check in away from your work site'**
+  String get remoteWorkSub;
+
+  /// No description provided for @asksForRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks to work remotely for {days} days'**
+  String asksForRemote(String name, String days);
+
+  /// No description provided for @fenceOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re {distance} from {site}'**
+  String fenceOutside(String distance, String site);
+
+  /// No description provided for @fenceOutsideSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in once you are within {radius} m of it.'**
+  String fenceOutsideSub(int radius);
+
+  /// No description provided for @fenceRough.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position isn\'t precise enough'**
+  String get fenceRough;
+
+  /// No description provided for @fenceRoughSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Move somewhere with a clearer signal, or turn on precise location, and try again.'**
+  String get fenceRoughSub;
+
+  /// No description provided for @fenceNoSites.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in isn\'t set up yet'**
+  String get fenceNoSites;
+
+  /// No description provided for @fenceNoSitesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask HR to add a work site with a location.'**
+  String get fenceNoSitesSub;
+
+  /// No description provided for @locOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off'**
+  String get locOff;
+
+  /// No description provided for @locOffSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location so ElvenDB can tell you are at your work site.'**
+  String get locOffSub;
+
+  /// No description provided for @locDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenDB can\'t see where you are'**
+  String get locDenied;
+
+  /// No description provided for @locDeniedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location for ElvenDB to check in at your work site. It is read only when you check in or out.'**
+  String get locDeniedSub;
+
+  /// No description provided for @locMocked.
+  ///
+  /// In en, this message translates to:
+  /// **'A mock location is in use'**
+  String get locMocked;
+
+  /// No description provided for @locMockedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off mock locations on this phone, then try again.'**
+  String get locMockedSub;
+
+  /// No description provided for @locTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find your position'**
+  String get locTimeout;
+
+  /// No description provided for @locTimeoutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again somewhere with a clearer view of the sky.'**
+  String get locTimeoutSub;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @askRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to work remotely'**
+  String get askRemote;
+
+  /// No description provided for @remoteIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to check in away from your work site on these days. Someone who approves leave decides.'**
+  String get remoteIntro;
+
+  /// No description provided for @fromDay.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fromDay;
+
+  /// No description provided for @toDay.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get toDay;
+
+  /// No description provided for @reasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get reasonOptional;
+
+  /// No description provided for @yourRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get yourRequests;
+
+  /// No description provided for @noRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get noRequests;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statusPending;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get statusApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get statusRejected;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequest;
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding where you are…'**
+  String get locating;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

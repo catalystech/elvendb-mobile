@@ -3,6 +3,7 @@ import 'dart:async';
 // Home: the things that need this person, one card at a time with the
 // action on the card, then what is due today.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/base_board.dart';
 import 'package:elvendb/base/tables_repo.dart';
@@ -94,7 +95,7 @@ class _HomePageState extends State<HomePage> {
     if (_deciding != null) return;
     _busyId = ask.id;
     final row = ask.row;
-    if (row != null && approve) {
+    if (row != null && approve && !ask.remote) {
       setState(() => _deciding = 'approve');
       final over = await LeaveActions.overBalance(row);
       if (!mounted) return;
@@ -109,7 +110,11 @@ class _HomePageState extends State<HomePage> {
     setState(() => _deciding = approve ? 'approve' : 'decline');
     final outcome = row == null
         ? LeaveOutcome.done
-        : await LeaveActions.decide(row, approve ? 'approved' : 'rejected');
+        : await LeaveActions.decide(
+            row,
+            approve ? 'approved' : 'rejected',
+            table: ask.remote ? Geofence.remoteRequests : LeaveActions.key,
+          );
     if (!mounted) return;
     switch (outcome) {
       case LeaveOutcome.done:
@@ -839,7 +844,10 @@ class _AskRow extends StatelessWidget {
                     style: DeckText.small(d).copyWith(color: d.ink),
                   ),
                 Text(
-                  [ask.type, ask.reason].where((x) => x.isNotEmpty).join(' · '),
+                  [
+                    ask.remote ? S.of(context).remoteWork : ask.type,
+                    ask.reason,
+                  ].where((x) => x.isNotEmpty).join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: DeckText.small(d),

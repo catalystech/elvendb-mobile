@@ -670,5 +670,64 @@
   },
   "tooLarge": "This file is too large to open on the phone",
   "fetching": "Getting the file…",
-  "tapToRetry": "Could not load more. Tap to try again."
+  "tapToRetry": "Could not load more. Tap to try again.",
+  "remoteWork": "Remote work",
+  "remoteWorkSub": "Ask to check in away from your work site",
+  "asksForRemote": "{name} asks to work remotely for {days} days",
+  "@asksForRemote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "fenceOutside": "You're {distance} from {site}",
+  "@fenceOutside": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "fenceOutsideSub": "Check in once you are within {radius} m of it.",
+  "@fenceOutsideSub": {
+    "placeholders": {
+      "radius": {
+        "type": "int"
+      }
+    }
+  },
+  "fenceRough": "Your position isn't precise enough",
+  "fenceRoughSub": "Move somewhere with a clearer signal, or turn on precise location, and try again.",
+  "fenceNoSites": "Check-in isn't set up yet",
+  "fenceNoSitesSub": "Ask HR to add a work site with a location.",
+  "locOff": "Location is turned off",
+  "locOffSub": "Turn on location so ElvenDB can tell you are at your work site.",
+  "locDenied": "ElvenDB can't see where you are",
+  "locDeniedSub": "Allow location for ElvenDB to check in at your work site. It is read only when you check in or out.",
+  "locMocked": "A mock location is in use",
+  "locMockedSub": "Turn off mock locations on this phone, then try again.",
+  "locTimeout": "Couldn't find your position",
+  "locTimeoutSub": "Try again somewhere with a clearer view of the sky.",
+  "tryAgain": "Try again",
+  "openSettings": "Open settings",
+  "askRemote": "Ask to work remotely",
+  "remoteIntro": "Ask to check in away from your work site on these days. Someone who approves leave decides.",
+  "fromDay": "From",
+  "toDay": "To",
+  "reasonOptional": "Reason (optional)",
+  "yourRequests": "Your requests",
+  "noRequests": "No requests yet",
+  "statusPending": "Pending",
+  "statusApproved": "Approved",
+  "statusRejected": "Declined",
+  "statusCancelled": "Cancelled",
+  "cancelRequest": "Cancel request",
+  "locating": "Finding where you are…"
 }

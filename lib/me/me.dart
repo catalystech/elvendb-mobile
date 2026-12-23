@@ -185,6 +185,12 @@ class MePage extends StatelessWidget {
               title: 'Demo: no apps installed',
               trailing: DeckSwitch(value: Demo.base, onChanged: Demo.setBase),
             ),
+          if (kDemo && !Demo.base)
+            _Row(
+              icon: Iconsax.location_outline,
+              title: 'Demo: away from the office',
+              trailing: DeckSwitch(value: Demo.away, onChanged: Demo.setAway),
+            ),
           section(s.about),
           _Row(
             icon: Iconsax.info_circle_outline,

@@ -30,6 +30,20 @@ class _ShellState extends State<Shell> {
   String _tab = 'home';
   final _people = GlobalKey<PeoplePageState>();
 
+  void _flipped() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    if (kDemo) Demo.flips.addListener(_flipped);
+  }
+
+  @override
+  void dispose() {
+    if (kDemo) Demo.flips.removeListener(_flipped);
+    super.dispose();
+  }
+
   /// The things to start from anywhere: what the installed apps let a
   /// person capture on the go.
   Future<void> _new() async {
@@ -132,7 +146,8 @@ class _ShellState extends State<Shell> {
         s.me,
         Iconsax.profile_circle_outline,
         Iconsax.profile_circle_bold,
-        const MePage(),
+        // The demo's switches live on Me and redraw the whole frame.
+        MePage(key: ValueKey(Demo.flips.value)),
       ),
     ];
     if (!pages.any((p) => p.$1 == _tab)) _tab = 'home';
