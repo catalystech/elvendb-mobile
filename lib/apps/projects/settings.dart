@@ -114,7 +114,7 @@ class PmSettings {
     colors: {
       for (final e in colors.entries)
         if (e.key != projectId) e.key: e.value,
-      if (color != null) projectId: color,
+      projectId: ?color,
     },
   );
 

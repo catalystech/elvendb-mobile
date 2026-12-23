@@ -140,8 +140,7 @@ class HrSettings {
       moneySign: json['moneySign'] != false,
       bases: {
         if (json['bases'] case final Map all)
-          for (final e in all.entries)
-            if (PayBase.fromJson(e.value) case final base?) '${e.key}': base,
+          for (final e in all.entries) '${e.key}': ?PayBase.fromJson(e.value),
       },
       holidays: [
         if (json['holidays'] case final List list)

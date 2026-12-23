@@ -150,8 +150,7 @@ class TasksRepo {
     final completedAt = PmData.t('completedAt');
     await PmData.update(Pm.tasks, row.$id, {
       status: to,
-      if (completedAt != null)
-        completedAt: to == 'done' ? DateTime.now().toIso8601String() : null,
+      ?completedAt: to == 'done' ? DateTime.now().toIso8601String() : null,
     });
     row.data[status] = to;
     final projectId = PmData.projectId(row);

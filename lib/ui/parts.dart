@@ -827,7 +827,6 @@ class DeckRoute<T> extends PageRoute<T> {
 
   bool get _canSwipe =>
       !isFirst &&
-      !hasScopedWillPopCallback &&
       popDisposition == RoutePopDisposition.pop &&
       animation?.status == AnimationStatus.completed &&
       secondaryAnimation?.status == AnimationStatus.dismissed &&

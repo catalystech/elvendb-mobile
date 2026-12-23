@@ -34,11 +34,12 @@ class _WorkPageState extends State<WorkPage> {
   Future<void> _load() async {
     try {
       final got = await WorkRepo.load();
-      if (mounted)
+      if (mounted) {
         setState(() {
           work = got;
           failed = false;
         });
+      }
     } catch (_) {
       if (mounted) setState(() => failed = true);
     }

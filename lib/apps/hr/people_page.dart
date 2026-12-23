@@ -61,11 +61,12 @@ class PeoplePageState extends State<PeoplePage> {
   Future<void> load() async {
     try {
       final got = await PeopleRepo.load();
-      if (mounted)
+      if (mounted) {
         setState(() {
           people = got;
           failed = false;
         });
+      }
     } catch (_) {
       if (mounted) setState(() => failed = true);
     }

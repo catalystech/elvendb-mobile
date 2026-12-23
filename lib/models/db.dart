@@ -1424,13 +1424,13 @@ class DBIndex {
     required this.updatedAt,
   });
 
-  remove(int i) {
+  void remove(int i) {
     columns.removeAt(i);
     orders.removeAt(i);
     lengths.removeAt(1);
   }
 
-  push(String column, String order, int length) {
+  void push(String column, String order, int length) {
     lengths.add(length);
     columns.add(column);
     orders.add(order);

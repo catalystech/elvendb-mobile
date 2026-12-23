@@ -84,9 +84,8 @@ class LeaveActions {
         rowId: request.$id,
         data: {
           Hr.col(key, 'status')!: status,
-          if (Hr.col(key, 'approver') case final column?) column: ?me,
-          if (Hr.col(key, 'decidedAt') case final column?)
-            column: DateTime.now().toUtc().toIso8601String(),
+          ?Hr.col(key, 'approver'): ?me,
+          ?Hr.col(key, 'decidedAt'): DateTime.now().toUtc().toIso8601String(),
         },
       );
       return LeaveOutcome.done;

@@ -153,8 +153,9 @@ class _TaskPageState extends State<TaskPage> {
     final s = S.of(context);
     HapticFeedback.mediumImpact();
     if (!TaskTimer.isOn(t.id)) {
-      if (TaskTimer.running.value != null)
+      if (TaskTimer.running.value != null) {
         return deckToast(context, s.timerElsewhere);
+      }
       TaskTimer.start(t.id, t.title);
       return;
     }
