@@ -16,6 +16,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
   if (kDemo) {
+    DeckRoute.swipeEverywhere = const bool.fromEnvironment('ELVEN_SWIPE');
     Demo.signIn();
   } else {
     // The first frame shows straight away; the session loads behind it.

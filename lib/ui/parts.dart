@@ -2,6 +2,7 @@
 import 'package:elvendb/apps/shared/person_name.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:shadcn_ui/shadcn_ui.dart'
     show
@@ -741,32 +742,172 @@ bool sameDay(DateTime? a, DateTime? b) =>
 PageRoute<T> deckRoute<T>({
   required WidgetBuilder builder,
   bool fullscreenDialog = false,
-}) => PageRouteBuilder<T>(
-  fullscreenDialog: fullscreenDialog,
-  transitionDuration: const Duration(milliseconds: 320),
-  reverseTransitionDuration: const Duration(milliseconds: 260),
-  pageBuilder: (context, _, _) => builder(context),
-  transitionsBuilder: (context, a, back, child) {
-    final curve = CurvedAnimation(
-      parent: a,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
+}) => DeckRoute<T>(builder: builder, fullscreenDialog: fullscreenDialog);
+
+class DeckRoute<T> extends PageRoute<T> {
+  DeckRoute({required this.builder, super.fullscreenDialog});
+
+  final WidgetBuilder builder;
+
+  /// Set to try the back swipe where it is normally off.
+  static bool swipeEverywhere = false;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 320);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 260);
+
+  /// A page that came up from the bottom leaves the one under it still.
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
+      nextRoute is DeckRoute && !nextRoute.fullscreenDialog;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> a,
+    Animation<double> b,
+  ) => builder(context);
+
+  bool get _swipes =>
+      !fullscreenDialog &&
+      (swipeEverywhere || defaultTargetPlatform == TargetPlatform.iOS);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    // Under a finger the page follows it exactly; let go, it eases.
+    final held = navigator?.userGestureInProgress ?? false;
+    Animation<double> eased(Animation<double> a) => held
+        ? a
+        : CurvedAnimation(
+            parent: a,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
     return SlideTransition(
       position: Tween(
         begin: fullscreenDialog ? const Offset(0, 1) : const Offset(1, 0),
         end: Offset.zero,
-      ).animate(curve),
+      ).animate(eased(animation)),
       child: SlideTransition(
         position: Tween(
           begin: Offset.zero,
-          end: fullscreenDialog ? Offset.zero : const Offset(-.25, 0),
-        ).animate(CurvedAnimation(parent: back, curve: Curves.easeOutCubic)),
-        child: child,
+          end: const Offset(-.25, 0),
+        ).animate(eased(secondaryAnimation)),
+        child: _swipes ? _BackSwipe(route: this, child: child) : child,
       ),
     );
-  },
-);
+  }
+
+  bool get _canSwipe =>
+      !isFirst &&
+      !hasScopedWillPopCallback &&
+      popDisposition == RoutePopDisposition.pop &&
+      animation?.status == AnimationStatus.completed &&
+      secondaryAnimation?.status == AnimationStatus.dismissed &&
+      !(navigator?.userGestureInProgress ?? true);
+
+  void _dragBy(double fraction) => controller!.value -= fraction;
+
+  /// Finishes a swipe: back if it went far or fast enough, else stays.
+  void _release(double velocity) {
+    final nav = navigator!;
+    final c = controller!;
+    final back = velocity.abs() >= 1 ? velocity > 0 : c.value < .5;
+    if (back) {
+      nav.pop();
+      if (c.isAnimating) {
+        c.animateBack(
+          0,
+          duration: Duration(milliseconds: (60 + 240 * c.value).round()),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    } else {
+      c.animateTo(
+        1,
+        duration: Duration(milliseconds: (60 + 240 * (1 - c.value)).round()),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    if (c.isAnimating) {
+      late AnimationStatusListener done;
+      done = (_) {
+        nav.didStopUserGesture();
+        c.removeStatusListener(done);
+      };
+      c.addStatusListener(done);
+    } else {
+      nav.didStopUserGesture();
+    }
+  }
+}
+
+/// The strip down the left edge that drags a page back.
+class _BackSwipe extends StatefulWidget {
+  const _BackSwipe({required this.route, required this.child});
+
+  final DeckRoute<dynamic> route;
+  final Widget child;
+
+  @override
+  State<_BackSwipe> createState() => _BackSwipeState();
+}
+
+class _BackSwipeState extends State<_BackSwipe> {
+  bool dragging = false;
+
+  void _end(double velocity) {
+    if (!dragging) return;
+    dragging = false;
+    widget.route._release(velocity);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        widget.child,
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          width: 24 + MediaQuery.paddingOf(context).left,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragStart: (_) {
+              if (!widget.route._canSwipe) return;
+              dragging = true;
+              widget.route.navigator!.didStartUserGesture();
+            },
+            onHorizontalDragUpdate: (d) {
+              if (dragging) widget.route._dragBy(d.primaryDelta! / width);
+            },
+            onHorizontalDragEnd: (d) => _end(d.primaryVelocity! / width),
+            onHorizontalDragCancel: () => _end(0),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// Pull down to read again. A ring shows at the top while it does.
 class DeckRefresh extends StatefulWidget {
