@@ -429,5 +429,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "peopleIn": "{n} of {total} in",
+  "@peopleIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "awayCount": "{n} away",
+  "@awayCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hUnit": "h",
+  "mUnit": "m",
+  "workedToday": "Worked today",
+  "openTasksLabel": "Open tasks",
+  "leaveLeftLabel": "Days of leave left"
 }

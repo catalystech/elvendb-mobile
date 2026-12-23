@@ -528,4 +528,29 @@ class SZh extends S {
   String ofTotal(String n) {
     return '共 $n';
   }
+
+  @override
+  String peopleIn(int n, int total) {
+    return '$total 人中 $n 人在岗';
+  }
+
+  @override
+  String awayCount(int n) {
+    return '$n 人休假';
+  }
+
+  @override
+  String get hUnit => '小时';
+
+  @override
+  String get mUnit => '分';
+
+  @override
+  String get workedToday => '今日工时';
+
+  @override
+  String get openTasksLabel => '进行中的任务';
+
+  @override
+  String get leaveLeftLabel => '剩余假期天数';
 }

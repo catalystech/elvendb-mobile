@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Home: the things that need this person, one card at a time with the
 // action on the card, then what is due today.
 import 'package:elvendb/apis/core.dart';
@@ -6,7 +8,6 @@ import 'package:elvendb/apps/hr/leave_actions.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/people_page.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
-import 'package:elvendb/apps/hr/presence.dart';
 import 'package:elvendb/apps/projects/work_page.dart' show workToday;
 import 'package:elvendb/apps/projects/work_repo.dart';
 import 'package:elvendb/home/inbox.dart';
@@ -230,7 +231,9 @@ class _HomePageState extends State<HomePage> {
                               hello,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: DeckText.title(d).copyWith(fontSize: 26),
+                              style: DeckText.title(
+                                d,
+                              ).copyWith(fontSize: 26, letterSpacing: -.8),
                             ),
                           ),
                         ],
@@ -274,25 +277,53 @@ class _HomePageState extends State<HomePage> {
                   )
                 else ...[
                   if (people != null && people.everyone.isNotEmpty) ...[
-                    PresenceTray(
-                      people: people,
-                      busy: _clocking,
-                      onClock: _clock,
-                    ),
+                    _Today(people: people, busy: _clocking, onClock: _clock),
                     const SizedBox(height: 12),
                   ],
                   if (work != null || kinds.isNotEmpty) ...[
-                    _Split(
-                      open: work?.tasks.length,
-                      late: late,
-                      leave: kinds.isEmpty ? null : kinds.first.left,
-                      onLeave: () => openRequestLeave(context),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (work != null)
+                            Expanded(
+                              child: _Stat(
+                                icon: Iconsax.task_square_outline,
+                                hue: Deck.appHue(
+                                  Pm.appId,
+                                  Deck.brightnessOf(context),
+                                ),
+                                figure: '${work.tasks.length}',
+                                label: s.openTasksLabel,
+                                note: late > 0 ? s.overdueCount(late) : null,
+                              ),
+                            ),
+                          if (work != null && kinds.isNotEmpty)
+                            const SizedBox(width: 12),
+                          if (kinds.isNotEmpty)
+                            Expanded(
+                              child: _Stat(
+                                icon: Iconsax.airplane_outline,
+                                hue: Deck.appHue(
+                                  Hr.appId,
+                                  Deck.brightnessOf(context),
+                                ),
+                                figure: HrData.days(kinds.first.left),
+                                label: s.leaveLeftLabel,
+                                of: kinds.first.allowance > 0
+                                    ? HrData.days(kinds.first.allowance)
+                                    : null,
+                                onTap: () => openRequestLeave(context),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 12),
                   ],
                   if (feed.asks.isNotEmpty) ...[
                     Tray(
-                      padding: const EdgeInsets.fromLTRB(22, 20, 16, 10),
+                      padding: const EdgeInsets.fromLTRB(20, 18, 16, 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -307,8 +338,8 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                               Container(
-                                width: 30,
-                                height: 30,
+                                width: 26,
+                                height: 26,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: d.ink,
@@ -317,8 +348,8 @@ class _HomePageState extends State<HomePage> {
                                 child: Text(
                                   '${feed.asks.length}',
                                   style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                     color: d.ground,
                                   ),
                                 ),
@@ -394,132 +425,339 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// Two numbers side by side: work on the accent, leave on white set
-/// into it.
-class _Split extends StatelessWidget {
-  const _Split({this.open, this.late = 0, this.leave, required this.onLeave});
+/// The day so far on the app's dark slab, over the sea of light: the
+/// clock, the person's own state, and who else is in.
+class _Today extends StatefulWidget {
+  const _Today({
+    required this.people,
+    required this.busy,
+    required this.onClock,
+  });
 
-  final int? open;
-  final int late;
-  final double? leave;
-  final VoidCallback onLeave;
+  final People people;
+  final bool busy;
+  final VoidCallback onClock;
+
+  @override
+  State<_Today> createState() => _TodayState();
+}
+
+class _TodayState extends State<_Today> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    Widget chip(IconData icon, Color bg, Color fg) => Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
+    const on = Color(0xFFFFFFFF);
+    final quiet = on.withValues(alpha: .66);
+    final people = widget.people;
+    final clock = people.clock;
+    final now = DateTime.now();
+    final t = DateFormat('HH:mm');
+    final inNow = people.present;
+
+    const big = TextStyle(
+      fontSize: 48,
+      height: 1,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -2.2,
+      color: on,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
+    final unit = TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -.2,
+      color: quiet,
+    );
+    Widget span(Duration worked) => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '${worked.inHours}'),
+          TextSpan(text: ' ${s.hUnit} ', style: unit),
+          TextSpan(text: '${worked.inMinutes % 60}'.padLeft(2, '0')),
+          TextSpan(text: ' ${s.mUnit}', style: unit),
+        ],
       ),
-      child: Icon(icon, size: 20, color: fg),
+      style: big,
     );
-    Widget figure(String n, String words, Color fg, Color sub) => Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          n,
-          style: TextStyle(
-            fontSize: 34,
-            height: 1,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1,
-            color: fg,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+
+    final String label;
+    final Widget figure;
+    if (clock == null) {
+      label = s.inToday;
+      figure = Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '${inNow.length}'),
+            TextSpan(text: ' / ${people.everyone.length}', style: unit),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            words,
-            style: TextStyle(fontSize: 12, height: 1.25, color: sub),
-          ),
-        ),
-      ],
-    );
-    final onAccent = d.isDark ? d.ink : const Color(0xFFFFFFFF);
-    final left = open == null
-        ? null
-        : Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    chip(
-                      Iconsax.task_square_outline,
-                      onAccent.withValues(alpha: .16),
-                      onAccent,
-                    ),
-                    const Spacer(),
-                    if (late > 0)
-                      DeckPill(
-                        s.overdueCount(late),
-                        color: onAccent.withValues(alpha: .16),
-                        onColor: onAccent,
-                      ),
-                  ],
+        style: big,
+      );
+    } else if (clock.cameIn == null) {
+      label = s.notClockedIn;
+      figure = Text(t.format(now), style: big);
+    } else if (clock.left == null) {
+      label = s.inSince(t.format(clock.cameIn!));
+      figure = span(now.difference(clock.cameIn!));
+    } else {
+      label = s.youLeft(t.format(clock.left!));
+      figure = span(clock.left!.difference(clock.cameIn!));
+    }
+
+    final canClock = clock != null && clock.left == null;
+    final coming = clock?.cameIn == null;
+    final shown = inNow.take(4).toList();
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: ColoredBox(
+        color: d.slab,
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 118,
+              child: IgnorePointer(
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00FFFFFF), Color(0xD9FFFFFF)],
+                    stops: [0, .55],
+                  ).createShader(r),
+                  child: const Tide(dark: true),
                 ),
-                const SizedBox(height: 22),
-                figure(
-                  '$open',
-                  s.openTasks,
-                  onAccent,
-                  onAccent.withValues(alpha: .8),
-                ),
-              ],
-            ),
-          );
-    final right = leave == null
-        ? null
-        : Tap(
-            onTap: onLeave,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-              decoration: BoxDecoration(
-                color: d.card,
-                borderRadius: BorderRadius.circular(left == null ? 20 : 15),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 20, 18, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      chip(
-                        Iconsax.airplane_outline,
-                        d.accentSoft,
-                        d.onAccentSoft,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(fontSize: 14, color: quiet),
+                            ),
+                            const SizedBox(height: 10),
+                            figure,
+                          ],
+                        ),
                       ),
-                      const Spacer(),
-                      Icon(
-                        Iconsax.arrow_right_3_outline,
-                        size: 18,
-                        color: d.muted,
+                      if (canClock)
+                        Semantics(
+                          button: true,
+                          child: Tap(
+                            onTap: widget.busy ? null : widget.onClock,
+                            child: Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              decoration: BoxDecoration(
+                                color: coming ? on : on.withValues(alpha: .14),
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (widget.busy)
+                                    SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: DeckRing(
+                                        strokeWidth: 2,
+                                        color: coming ? d.slab : on,
+                                      ),
+                                    )
+                                  else
+                                    Icon(
+                                      coming
+                                          ? Iconsax.login_outline
+                                          : Iconsax.logout_outline,
+                                      size: 18,
+                                      color: coming ? d.slab : on,
+                                    ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    coming ? s.clockIn : s.clockOut,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: coming ? d.slab : on,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 56),
+                  Row(
+                    children: [
+                      if (shown.isNotEmpty) ...[
+                        SizedBox(
+                          width: 32.0 + (shown.length - 1) * 25,
+                          height: 32,
+                          child: Stack(
+                            children: [
+                              for (var i = 0; i < shown.length; i++)
+                                Positioned(
+                                  left: i * 25.0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: d.slab,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: PersonDisc(
+                                      name: shown[i].name,
+                                      size: 28,
+                                      solid: true,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: Text(
+                          [
+                            s.peopleIn(inNow.length, people.everyone.length),
+                            if (people.away.isNotEmpty)
+                              s.awayCount(people.away.length),
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: on,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 22),
-                  figure(HrData.days(leave!), s.leaveDaysLeft, d.ink, d.muted),
                 ],
               ),
             ),
-          );
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: d.isDark ? d.accent : const Color(0xFF4F46E5),
-        borderRadius: BorderRadius.circular(20),
+          ],
+        ),
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    );
+  }
+}
+
+/// One number that matters, with what it counts.
+class _Stat extends StatelessWidget {
+  const _Stat({
+    required this.icon,
+    required this.hue,
+    required this.figure,
+    required this.label,
+    this.note,
+    this.of,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color hue;
+  final String figure;
+  final String label;
+
+  /// Words that need a look, on the warm note.
+  final String? note;
+
+  /// The whole the figure is part of.
+  final String? of;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Tap(
+      onTap: onTap,
+      child: Tray(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (left != null) Expanded(child: left),
-            if (right != null) Expanded(child: right),
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: hue.withValues(alpha: d.isDark ? .2 : .1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 19, color: hue),
+                ),
+                const Spacer(),
+                if (note != null)
+                  DeckPill(note!, color: d.warmSoft, onColor: d.onWarmSoft)
+                else if (onTap != null)
+                  Icon(Iconsax.arrow_right_3_outline, size: 18, color: d.muted),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: figure),
+                  if (of != null)
+                    TextSpan(
+                      text: ' / $of',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -.2,
+                        color: d.muted,
+                      ),
+                    ),
+                ],
+              ),
+              style: TextStyle(
+                fontSize: 34,
+                height: 1,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -1.4,
+                color: d.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(label, style: DeckText.small(d)),
           ],
         ),
       ),
@@ -558,7 +796,7 @@ class _AskRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          PersonDisc(name: ask.person, size: 46),
+          PersonDisc(name: ask.person, size: 44),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -568,21 +806,23 @@ class _AskRow extends StatelessWidget {
                   ask.person,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: DeckText.strong(d).copyWith(fontSize: 16),
+                  style: DeckText.strong(
+                    d,
+                  ).copyWith(fontSize: 16, height: 1.25),
                 ),
-                Text(
-                  [ask.type, dates].where((x) => x.isNotEmpty).join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DeckText.small(d),
-                ),
-                if (ask.reason.isNotEmpty)
+                if (dates.isNotEmpty)
                   Text(
-                    ask.reason,
+                    dates,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: DeckText.small(d).copyWith(color: d.ink),
                   ),
+                Text(
+                  [ask.type, ask.reason].where((x) => x.isNotEmpty).join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DeckText.small(d),
+                ),
               ],
             ),
           ),
@@ -590,16 +830,23 @@ class _AskRow extends StatelessWidget {
           RoundAction(
             label: s.decline,
             busy: deciding == 'decline',
+            size: 40,
             onPressed: locked ? null : () => onDecide(false),
-            child: MarkIcon(Mark.cross, color: d.ink),
+            child: MarkIcon(Mark.cross, color: d.ink, size: 16),
           ),
           const SizedBox(width: 8),
           RoundAction(
             label: s.approve,
             filled: true,
             busy: deciding == 'approve',
+            size: 40,
+            color: d.slab,
             onPressed: locked ? null : () => onDecide(true),
-            child: MarkIcon(Mark.check, color: d.onAccent, size: 20),
+            child: MarkIcon(
+              Mark.check,
+              color: const Color(0xFFFFFFFF),
+              size: 18,
+            ),
           ),
         ],
       ),
@@ -622,10 +869,8 @@ class _DueTile extends StatelessWidget {
         : const Color(0xFFB91C1C);
     return Surface(
       color: d.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: d.faint),
-      ),
+      shadows: d.lift,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Tap(
         borderRadius: BorderRadius.circular(18),
         onTap: () => Navigator.of(

@@ -70,6 +70,33 @@ class Deck {
     shadow: Color(0x33000000),
   );
 
+  /// The warm note from the app's mark: someone away, something late.
+  Color get warm => isDark ? const Color(0xFFFF9D8C) : const Color(0xFFF07A63);
+  Color get warmSoft =>
+      isDark ? const Color(0xFF4A2A2A) : const Color(0xFFFFE8E2);
+  Color get onWarmSoft =>
+      isDark ? const Color(0xFFFFC4B8) : const Color(0xFFB23A22);
+
+  /// The dark block a page leads with: the ink in light, a lifted navy
+  /// in dark.
+  Color get slab => isDark ? const Color(0xFF1C2847) : const Color(0xFF0F172A);
+
+  /// What lifts a white card off the page.
+  List<BoxShadow> get lift => isDark
+      ? const []
+      : const [
+          BoxShadow(
+            color: Color(0x0A0F172A),
+            blurRadius: 28,
+            offset: Offset(0, 10),
+          ),
+          BoxShadow(
+            color: Color(0x080F172A),
+            blurRadius: 3,
+            offset: Offset(0, 1),
+          ),
+        ];
+
   /// The colour that says which app something comes from.
   static Color appHue(String appId, Brightness b) {
     final dark = b == Brightness.dark;
@@ -165,23 +192,24 @@ class DeckText {
   DeckText._();
 
   static TextStyle headline(Deck d) => TextStyle(
-    fontSize: 34,
-    height: 1.05,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.0,
+    fontSize: 32,
+    height: 1.1,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -1.1,
     color: d.ink,
   );
   static TextStyle title(Deck d) => TextStyle(
-    fontSize: 25,
+    fontSize: 24,
     height: 1.15,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -.6,
     color: d.ink,
   );
   static TextStyle strong(Deck d) => TextStyle(
     fontSize: 15,
     height: 1.3,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -.1,
     color: d.ink,
   );
   static TextStyle body(Deck d) => TextStyle(
@@ -199,7 +227,7 @@ class DeckText {
   static TextStyle label(Deck d) => TextStyle(
     fontSize: 13,
     height: 1.3,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     color: d.muted,
   );
 }

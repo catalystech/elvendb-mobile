@@ -169,10 +169,18 @@ class RoundButton extends StatelessWidget {
 /// A person's initials on a soft disc; the tint follows the name, so
 /// the same person is the same colour everywhere.
 class PersonDisc extends StatelessWidget {
-  const PersonDisc({super.key, required this.name, this.size = 40});
+  const PersonDisc({
+    super.key,
+    required this.name,
+    this.size = 40,
+    this.solid = false,
+  });
 
   final String name;
   final double size;
+
+  /// Keep the light tint whatever the theme: for a disc on a dark block.
+  final bool solid;
 
   static const _tints = [
     (Color(0xFFE8EAFF), Color(0xFF3730A3)),
@@ -196,15 +204,15 @@ class PersonDisc extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: dark ? deep.withValues(alpha: .55) : soft,
+        color: dark && !solid ? deep.withValues(alpha: .55) : soft,
         shape: BoxShape.circle,
       ),
       child: Text(
         PersonName.initials(name),
         style: TextStyle(
           fontSize: size * .36,
-          fontWeight: FontWeight.w700,
-          color: dark ? soft : deep,
+          fontWeight: FontWeight.w600,
+          color: dark && !solid ? soft : deep,
           height: 1,
         ),
       ),
@@ -458,17 +466,20 @@ class Surface extends StatelessWidget {
     this.color,
     this.borderRadius,
     this.shape,
+    this.shadows,
   });
 
   final Widget child;
   final Color? color;
   final BorderRadius? borderRadius;
   final ShapeBorder? shape;
+  final List<BoxShadow>? shadows;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: ShapeDecoration(
       color: color,
+      shadows: shadows,
       shape:
           shape ??
           RoundedRectangleBorder(
@@ -1013,30 +1024,89 @@ class _Bouncy extends ScrollBehavior {
   Widget buildOverscrollIndicator(context, child, details) => child;
 }
 
-/// A soft panel that holds a group: no edge, a tint a step off the page.
+/// A white panel that holds a group, lifted a little off the page.
 class Tray extends StatelessWidget {
   const Tray({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.color,
-    this.radius = 20,
+    this.radius = 22,
   });
 
   final Widget child;
   final EdgeInsets padding;
+
+  /// A tint instead of white: then it lies flat.
   final Color? color;
   final double radius;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: padding,
-    decoration: BoxDecoration(
-      color: color ?? Deck.of(context).sunk,
-      borderRadius: BorderRadius.circular(radius),
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: color ?? d.card,
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: color == null ? d.lift : null,
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Colour let into the top of a page, fading out before the content
+/// needs the contrast.
+class DeckWash extends StatelessWidget {
+  const DeckWash({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    Widget glow(Color c, double a) => DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          colors: [
+            c.withValues(alpha: a),
+            c.withValues(alpha: 0),
+          ],
+        ),
+      ),
+    );
+    final k = d.isDark ? .5 : 1.0;
+    return IgnorePointer(
+      child: SizedBox(
+        height: 420,
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: -160,
+              top: -220,
+              width: 520,
+              height: 520,
+              child: glow(const Color(0xFF6366F1), .20 * k),
+            ),
+            Positioned(
+              right: -200,
+              top: -160,
+              width: 460,
+              height: 460,
+              child: glow(const Color(0xFFFF8A73), .17 * k),
+            ),
+            Positioned(
+              left: 40,
+              top: 60,
+              width: 380,
+              height: 380,
+              child: glow(const Color(0xFF22B8CF), .07 * k),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 enum Mark { check, cross }
@@ -1176,7 +1246,7 @@ class DeckPill extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           height: 1.2,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: onColor ?? d.ink,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),

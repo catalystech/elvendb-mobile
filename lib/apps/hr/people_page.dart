@@ -280,8 +280,8 @@ class PeoplePageState extends State<PeoplePage> {
   }
 }
 
-/// Leave left, by type, on the accent: each bar is as full as what
-/// remains of the year's allowance.
+/// Leave left, by type: each bar is as full as what remains of the
+/// year's allowance.
 class _LeaveCard extends StatelessWidget {
   const _LeaveCard({required this.kinds, required this.onRequest});
 
@@ -292,17 +292,13 @@ class _LeaveCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final on = d.isDark ? d.ink : const Color(0xFFFFFFFF);
     final shown = [
       for (final k in kinds)
         if (k.limited) k,
     ].take(4).toList();
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 14, 14),
-      decoration: BoxDecoration(
-        color: d.accent,
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return Tray(
+      color: d.accentSoft,
+      padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -311,10 +307,7 @@ class _LeaveCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   s.leaveBalance,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: on.withValues(alpha: .85),
-                  ),
+                  style: DeckText.strong(d).copyWith(color: d.onAccentSoft),
                 ),
               ),
               Tap(
@@ -324,15 +317,15 @@ class _LeaveCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: on,
+                    color: d.slab,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     s.requestLeave,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: d.isDark ? d.accent : d.onAccentSoft,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFFFFFFF),
                     ),
                   ),
                 ),
@@ -342,22 +335,26 @@ class _LeaveCard extends StatelessWidget {
           const SizedBox(height: 14),
           for (final k in shown)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8, right: 6),
+              padding: const EdgeInsets.only(bottom: 8, right: 8),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(14),
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: ColoredBox(color: on.withValues(alpha: .14)),
+                      child: ColoredBox(
+                        color: d.onAccentSoft.withValues(alpha: .07),
+                      ),
                     ),
                     Positioned.fill(
                       child: FractionallySizedBox(
                         alignment: AlignmentDirectional.centerStart,
-                        widthFactor: (k.left / k.allowance).clamp(.0, 1.0),
+                        widthFactor: k.allowance > 0
+                            ? (k.left / k.allowance).clamp(.0, 1.0)
+                            : 0,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: on.withValues(alpha: .2),
-                            borderRadius: BorderRadius.circular(13),
+                            color: d.card,
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
@@ -365,7 +362,7 @@ class _LeaveCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
-                        vertical: 12,
+                        vertical: 13,
                       ),
                       child: Row(
                         children: [
@@ -374,11 +371,7 @@ class _LeaveCard extends StatelessWidget {
                               k.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: on,
-                              ),
+                              style: DeckText.body(d),
                             ),
                           ),
                           Text.rich(
@@ -388,7 +381,8 @@ class _LeaveCard extends StatelessWidget {
                                   text: HrData.days(k.left),
                                   style: const TextStyle(
                                     fontSize: 18,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -.4,
                                   ),
                                 ),
                                 TextSpan(
@@ -396,13 +390,13 @@ class _LeaveCard extends StatelessWidget {
                                       '  ${s.ofTotal(HrData.days(k.allowance))}',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: on.withValues(alpha: .8),
+                                    color: d.muted,
                                   ),
                                 ),
                               ],
                             ),
                             style: TextStyle(
-                              color: on,
+                              color: d.ink,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],

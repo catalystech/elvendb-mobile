@@ -138,5 +138,12 @@
   "leaveDaysLeft": "剩余\n假期天数",
   "needsYou": "待你处理",
   "leaveBalance": "今年剩余假期",
-  "ofTotal": "共 {n}"
+  "ofTotal": "共 {n}",
+  "peopleIn": "{total} 人中 {n} 人在岗",
+  "awayCount": "{n} 人休假",
+  "hUnit": "小时",
+  "mUnit": "分",
+  "workedToday": "今日工时",
+  "openTasksLabel": "进行中的任务",
+  "leaveLeftLabel": "剩余假期天数"
 }

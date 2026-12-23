@@ -535,4 +535,29 @@ class SEn extends S {
   String ofTotal(String n) {
     return 'of $n';
   }
+
+  @override
+  String peopleIn(int n, int total) {
+    return '$n of $total in';
+  }
+
+  @override
+  String awayCount(int n) {
+    return '$n away';
+  }
+
+  @override
+  String get hUnit => 'h';
+
+  @override
+  String get mUnit => 'm';
+
+  @override
+  String get workedToday => 'Worked today';
+
+  @override
+  String get openTasksLabel => 'Open tasks';
+
+  @override
+  String get leaveLeftLabel => 'Days of leave left';
 }

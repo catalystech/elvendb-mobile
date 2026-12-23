@@ -101,8 +101,8 @@ class _ShellState extends State<Shell> {
         (
           'people',
           s.people,
-          Iconsax.people_outline,
-          Iconsax.people_bold,
+          Iconsax.profile_2user_outline,
+          Iconsax.profile_2user_bold,
           PeoplePage(key: _people),
         ),
       (
@@ -164,6 +164,7 @@ class _ShellState extends State<Shell> {
     return DeckPage(
       body: Stack(
         children: [
+          const Positioned(top: 0, left: 0, right: 0, child: DeckWash()),
           for (final p in pages)
             Positioned.fill(
               child: IgnorePointer(

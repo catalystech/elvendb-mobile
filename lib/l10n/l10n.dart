@@ -927,6 +927,48 @@ abstract class S {
   /// In en, this message translates to:
   /// **'of {n}'**
   String ofTotal(String n);
+
+  /// No description provided for @peopleIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} in'**
+  String peopleIn(int n, int total);
+
+  /// No description provided for @awayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} away'**
+  String awayCount(int n);
+
+  /// No description provided for @hUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get hUnit;
+
+  /// No description provided for @mUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get mUnit;
+
+  /// No description provided for @workedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked today'**
+  String get workedToday;
+
+  /// No description provided for @openTasksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tasks'**
+  String get openTasksLabel;
+
+  /// No description provided for @leaveLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of leave left'**
+  String get leaveLeftLabel;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

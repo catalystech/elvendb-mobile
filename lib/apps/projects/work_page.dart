@@ -303,10 +303,8 @@ class TaskRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Surface(
         color: d.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: d.faint),
-        ),
+        shadows: d.lift,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         child: Tap(
           borderRadius: BorderRadius.circular(18),
           onTap: onTap,
