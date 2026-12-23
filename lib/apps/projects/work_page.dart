@@ -8,7 +8,7 @@ import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
 
 /// The day it is; fixed in the demo so its dates read as written.
@@ -45,7 +45,7 @@ class _WorkPageState extends State<WorkPage> {
   }
 
   Future<void> _open(Widget page) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    await Navigator.of(context).push(deckRoute(builder: (_) => page));
     _load();
   }
 
@@ -63,7 +63,7 @@ class _WorkPageState extends State<WorkPage> {
 
     return SafeArea(
       bottom: false,
-      child: RefreshIndicator(
+      child: DeckRefresh(
         color: d.accent,
         backgroundColor: d.card,
         onRefresh: _load,
@@ -169,9 +169,7 @@ class _WorkPageState extends State<WorkPage> {
 }
 
 Color lateColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFFFCA5A5)
-    : const Color(0xFFB91C1C);
+    Deck.of(context).isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
 
 /// A project as a card: the first on the ink, the rest white.
 class _ProjectCard extends StatelessWidget {
@@ -189,7 +187,7 @@ class _ProjectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = Deck.of(context).isDark;
     final onInk = lead && !dark;
     final fg = onInk ? Colors.white : d.ink;
     final sub = onInk ? const Color(0xFFCBD5E1) : d.muted;
@@ -202,13 +200,13 @@ class _ProjectCard extends StatelessWidget {
               lang,
             ).format(project.due!),
           );
-    return Material(
+    return Surface(
       color: onInk ? d.ink : d.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
         side: onInk ? BorderSide.none : BorderSide(color: d.faint),
       ),
-      child: InkWell(
+      child: Tap(
         borderRadius: BorderRadius.circular(24),
         onTap: onTap,
         child: SizedBox(
@@ -263,13 +261,13 @@ class _ProjectCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
+                  child: DeckBar(
                     value: project.progress / 100,
                     minHeight: 5,
                     backgroundColor: onInk ? const Color(0x33FFFFFF) : d.sunk,
                     color: onInk
                         ? Colors.white
-                        : Deck.appHue(Pm.appId, Theme.of(context).brightness),
+                        : Deck.appHue(Pm.appId, Deck.brightnessOf(context)),
                   ),
                 ),
               ],
@@ -309,16 +307,16 @@ class TaskRow extends StatelessWidget {
         : bucket == 'today'
         ? s.today
         : DateFormat(lang == 'zh' ? 'M月d日' : 'd MMM', lang).format(task.due!);
-    final hue = Deck.appHue(Pm.appId, Theme.of(context).brightness);
+    final hue = Deck.appHue(Pm.appId, Deck.brightnessOf(context));
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
+      child: Surface(
         color: d.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: d.faint),
         ),
-        child: InkWell(
+        child: Tap(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
@@ -328,7 +326,7 @@ class TaskRow extends StatelessWidget {
                 SizedBox(
                   width: 26,
                   height: 26,
-                  child: CircularProgressIndicator(
+                  child: DeckRing(
                     value: task.status == 'done'
                         ? 1
                         : task.steps > 0
@@ -339,7 +337,6 @@ class TaskRow extends StatelessWidget {
                             _ => 0,
                           },
                     strokeWidth: 3,
-                    strokeCap: StrokeCap.round,
                     backgroundColor: d.faint,
                     color: hue,
                   ),

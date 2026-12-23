@@ -9,12 +9,12 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 void openRequestLeave(BuildContext context) => Navigator.of(context).push(
-  MaterialPageRoute(
+  deckRoute(
     fullscreenDialog: true,
     builder: (_) =>
         RequestLeavePage(today: kDemo ? DateTime(2026, 12, 23) : null),
@@ -130,7 +130,7 @@ class PeoplePageState extends State<PeoplePage> {
 
     return SafeArea(
       bottom: false,
-      child: RefreshIndicator(
+      child: DeckRefresh(
         color: d.accent,
         backgroundColor: d.card,
         onRefresh: load,
@@ -225,15 +225,10 @@ class PeoplePageState extends State<PeoplePage> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: TextField(
+                      child: DeckField(
                         onChanged: (v) => setState(() => find = v),
                         style: TextStyle(fontSize: 15, color: d.ink),
-                        decoration: InputDecoration(
-                          hintText: s.searchPeople,
-                          hintStyle: TextStyle(color: d.muted),
-                          border: InputBorder.none,
-                          isCollapsed: true,
-                        ),
+                        hint: s.searchPeople,
                       ),
                     ),
                   ],
@@ -302,7 +297,7 @@ class ClockCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = Deck.of(context).isDark;
     final t = DateFormat('HH:mm');
     final done = day.left != null;
     return Container(
@@ -354,10 +349,10 @@ class ClockCard extends StatelessWidget {
               style: const TextStyle(fontSize: 13, color: Color(0xFFCBD5E1)),
             )
           else
-            Material(
+            Surface(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              child: InkWell(
+              child: Tap(
                 borderRadius: BorderRadius.circular(24),
                 onTap: busy ? null : onPressed,
                 child: Container(
@@ -442,10 +437,10 @@ class _LeaveCard extends StatelessWidget {
           Row(
             children: [
               const Spacer(),
-              Material(
+              Surface(
                 color: d.accentSoft,
                 borderRadius: BorderRadius.circular(20),
-                child: InkWell(
+                child: Tap(
                   borderRadius: BorderRadius.circular(20),
                   onTap: onRequest,
                   child: Container(

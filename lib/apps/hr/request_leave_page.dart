@@ -6,7 +6,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -74,13 +74,12 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
   DateTime get backOn =>
       LeaveRepo.nextWorkingDay(DateTime(to.year, to.month, to.day + 1));
 
-  Future<DateTime?> _pickDate(DateTime initial, DateTime first) =>
-      showDatePicker(
-        context: context,
-        initialDate: initial.isBefore(first) ? first : initial,
-        firstDate: first,
-        lastDate: DateTime(_today.year + 2),
-      );
+  Future<DateTime?> _pickDate(DateTime initial, DateTime first) => pickDay(
+    context,
+    initial: initial.isBefore(first) ? first : initial,
+    first: first,
+    last: DateTime(_today.year + 2),
+  );
 
   Future<void> _pickFrom() async {
     final got = await _pickDate(
@@ -105,41 +104,24 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
 
   Future<void> _pickKind() async {
     final d = Deck.of(context);
-    final got = await showModalBottomSheet<LeaveKind>(
-      context: context,
-      backgroundColor: d.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final k in kinds!)
-                ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: Text(
-                    k.name,
-                    style: DeckText.strong(d).copyWith(fontSize: 17),
-                  ),
-                  subtitle: k.limited
-                      ? Text(
-                          S.of(context).leftN(HrData.days(k.left)),
-                          style: DeckText.small(d),
-                        )
-                      : null,
-                  trailing: k.id == kind?.id
-                      ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                      : null,
-                  onTap: () => Navigator.pop(context, k),
-                ),
-            ],
-          ),
-        ),
+    final got = await deckSheet<LeaveKind>(
+      context,
+      (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final k in kinds!)
+            DeckRow(
+              title: k.name,
+              subtitle: k.limited
+                  ? S.of(context).leftN(HrData.days(k.left))
+                  : null,
+              trailing: k.id == kind?.id
+                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
+                  : null,
+              onTap: () => Navigator.pop(context, k),
+            ),
+        ],
       ),
     );
     if (got != null) setState(() => kind = got);
@@ -182,10 +164,7 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
             : SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  color: d.muted,
-                ),
+                child: DeckRing(strokeWidth: 2.4, color: d.muted),
               ),
       );
     } else if (LeaveRepo.employeeId == null || k == null) {
@@ -236,7 +215,7 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
                 const SizedBox(height: 16),
                 Text(
                   [
-                    if (!DateUtils.isSameDay(from, to))
+                    if (!sameDay(from, to))
                       '${fmt.format(from)} – ${fmt.format(to)}.',
                     s.backOn(fmt.format(backOn)),
                   ].join(' '),
@@ -298,7 +277,7 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
                               ),
                         style: DeckText.small(d).copyWith(
                           color: over
-                              ? (Theme.of(context).brightness == Brightness.dark
+                              ? (Deck.of(context).isDark
                                     ? const Color(0xFFFCA5A5)
                                     : const Color(0xFFB91C1C))
                               : d.muted,
@@ -366,16 +345,12 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: d.faint),
             ),
-            child: TextField(
+            child: DeckField(
               controller: _note,
               minLines: 1,
               maxLines: 3,
               style: TextStyle(fontSize: 15, color: d.ink),
-              decoration: InputDecoration(
-                hintText: s.noteOptional,
-                hintStyle: TextStyle(color: d.muted),
-                border: InputBorder.none,
-              ),
+              hint: s.noteOptional,
             ),
           ),
         ],
@@ -383,7 +358,7 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
     }
 
     final ready = kinds != null && k != null && LeaveRepo.employeeId != null;
-    return Scaffold(
+    return DeckPage(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -442,10 +417,10 @@ class _Pill extends StatelessWidget {
     final d = Deck.of(context);
     return Semantics(
       button: onTap != null,
-      child: Material(
+      child: Surface(
         color: d.accentSoft,
         borderRadius: BorderRadius.circular(12),
-        child: InkWell(
+        child: Tap(
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
@@ -480,13 +455,13 @@ class _Chip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: on,
-      child: Material(
+      child: Surface(
         color: on ? d.ink : d.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: on ? BorderSide.none : BorderSide(color: d.faint),
         ),
-        child: InkWell(
+        child: Tap(
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: SizedBox(

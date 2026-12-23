@@ -153,7 +153,8 @@ class Demo {
               TaskComment(
                 who: '陈伟',
                 at: DateTime(2026, 12, 23, 10, 14),
-                body: 'Landlord says bay 3 is blocked until Friday. Use the bay 2 photos for now.',
+                body:
+                    'Landlord says bay 3 is blocked until Friday. Use the bay 2 photos for now.',
               ),
             ],
           ),

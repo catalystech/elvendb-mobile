@@ -16,7 +16,7 @@ import 'package:elvendb/home/feed.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
 
 class HomePage extends StatefulWidget {
@@ -104,41 +104,35 @@ class _HomePageState extends State<HomePage> {
   Future<bool> _confirm(String msg) async {
     final d = Deck.of(context);
     final s = S.of(context);
-    final go = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: d.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(msg, style: DeckText.body(d).copyWith(fontSize: 17)),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: DeckButton(
-                      label: s.cancel,
-                      kind: DeckButtonKind.quiet,
-                      onPressed: () => Navigator.pop(context, false),
-                    ),
+    final go = await deckSheet<bool>(
+      context,
+      (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(msg, style: DeckText.body(d).copyWith(fontSize: 17)),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: DeckButton(
+                    label: s.cancel,
+                    kind: DeckButtonKind.quiet,
+                    onPressed: () => Navigator.pop(context, false),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: DeckButton(
-                      label: s.approve,
-                      onPressed: () => Navigator.pop(context, true),
-                    ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: DeckButton(
+                    label: s.approve,
+                    onPressed: () => Navigator.pop(context, true),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -158,7 +152,7 @@ class _HomePageState extends State<HomePage> {
     ).format(DateTime.now());
 
     final people = _people;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = Deck.of(context).isDark;
     return Stack(
       children: [
         // The desktop's sea of light, low on the page.
@@ -177,7 +171,7 @@ class _HomePageState extends State<HomePage> {
           ),
         SafeArea(
           bottom: false,
-          child: RefreshIndicator(
+          child: DeckRefresh(
             color: d.accent,
             backgroundColor: d.card,
             onRefresh: _load,
@@ -215,9 +209,7 @@ class _HomePageState extends State<HomePage> {
                             icon: Iconsax.notification_outline,
                             label: s.notifications,
                             onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => InboxPage(feed: feed),
-                              ),
+                              deckRoute(builder: (_) => InboxPage(feed: feed)),
                             ),
                           ),
                           if (feed.asks.isNotEmpty || feed.due.isNotEmpty)
@@ -246,10 +238,7 @@ class _HomePageState extends State<HomePage> {
                       child: SizedBox(
                         width: 24,
                         height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.4,
-                          color: d.muted,
-                        ),
+                        child: DeckRing(strokeWidth: 2.4, color: d.muted),
                       ),
                     ),
                   )
@@ -392,7 +381,7 @@ class _Stack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = Deck.of(context).isDark;
     Widget edge(double inset, double top, double alpha) => Positioned(
       top: top,
       left: inset,
@@ -445,7 +434,7 @@ class _AskCard extends StatelessWidget {
     final from = ask.from, to = ask.to;
     final dates = from == null
         ? ''
-        : to == null || DateUtils.isSameDay(from, to)
+        : to == null || sameDay(from, to)
         ? fmt.format(from)
         : '${fmt.format(from)} – ${fmt.format(to)}';
     final whole = ask.days == ask.days.roundToDouble();
@@ -460,7 +449,7 @@ class _AskCard extends StatelessWidget {
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: Deck.appHue(Hr.appId, Theme.of(context).brightness),
+                  color: Deck.appHue(Hr.appId, Deck.brightnessOf(context)),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -549,20 +538,21 @@ class _DueTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final hue = Deck.appHue(Pm.appId, Theme.of(context).brightness);
-    final late = Theme.of(context).brightness == Brightness.dark
+    final hue = Deck.appHue(Pm.appId, Deck.brightnessOf(context));
+    final late = Deck.of(context).isDark
         ? const Color(0xFFFCA5A5)
         : const Color(0xFFB91C1C);
-    return Material(
+    return Surface(
       color: d.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
         side: BorderSide(color: d.faint),
       ),
-      child: InkWell(
+      child: Tap(
         borderRadius: BorderRadius.circular(22),
-        onTap: () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => TaskPage(taskId: task.id))),
+        onTap: () => Navigator.of(
+          context,
+        ).push(deckRoute(builder: (_) => TaskPage(taskId: task.id))),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -598,7 +588,7 @@ class _DueTile extends StatelessWidget {
                     Expanded(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
+                        child: DeckBar(
                           value: task.stepsDone / task.steps,
                           minHeight: 5,
                           backgroundColor: d.sunk,

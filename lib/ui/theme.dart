@@ -2,9 +2,11 @@
 // and a hairline edge,
 // heavy headlines in ink, and one indigo accent. Light is the default;
 // dark keeps the same shapes on the desktop's ink colour.
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart'
+    show ShadSlateColorScheme, ShadTextTheme, ShadThemeData;
 
-class Deck extends ThemeExtension<Deck> {
+class Deck {
   const Deck({
     required this.ground,
     required this.card,
@@ -84,17 +86,17 @@ class Deck extends ThemeExtension<Deck> {
     };
   }
 
-  static Deck of(BuildContext context) => Theme.of(context).extension<Deck>()!;
+  static Brightness brightnessOf(BuildContext context) =>
+      FluentTheme.of(context).brightness;
 
-  @override
-  Deck copyWith() => this;
+  static Deck of(BuildContext context) =>
+      brightnessOf(context) == Brightness.dark ? dark : light;
 
-  @override
-  Deck lerp(Deck? other, double t) => t < .5 || other == null ? this : other;
+  bool get isDark => identical(this, dark);
 }
 
 /// Chinese, Japanese and Korean text falls to the phone's own fonts.
-const _cjk = [
+const deckFallback = [
   'PingFang SC',
   'Hiragino Sans',
   'Noto Sans CJK SC',
@@ -102,31 +104,59 @@ const _cjk = [
   'Apple SD Gothic Neo',
 ];
 
-ThemeData deckTheme(Brightness brightness) {
+/// The text every page starts from.
+TextStyle deckBaseText(Deck d) => TextStyle(
+  fontFamily: 'Inter',
+  fontFamilyFallback: deckFallback,
+  fontSize: 15,
+  height: 1.35,
+  fontWeight: FontWeight.w400,
+  color: d.ink,
+  decoration: TextDecoration.none,
+);
+
+FluentThemeData deckTheme(Brightness brightness) {
   final d = brightness == Brightness.dark ? Deck.dark : Deck.light;
-  final base = ThemeData(
-    useMaterial3: true,
+  return FluentThemeData(
     brightness: brightness,
     fontFamily: 'Inter',
-    fontFamilyFallback: _cjk,
     scaffoldBackgroundColor: d.ground,
-    colorScheme:
-        ColorScheme.fromSeed(
-          seedColor: d.accent,
-          brightness: brightness,
-        ).copyWith(
-          primary: d.accent,
-          onPrimary: d.onAccent,
-          surface: d.ground,
-          onSurface: d.ink,
-        ),
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: Colors.transparent,
-    extensions: [d],
+    accentColor: AccentColor.swatch({
+      'darkest': d.accent,
+      'darker': d.accent,
+      'dark': d.accent,
+      'normal': d.accent,
+      'light': d.accent,
+      'lighter': d.accent,
+      'lightest': d.accent,
+    }),
   );
-  return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: d.ink, displayColor: d.ink),
-    textSelectionTheme: TextSelectionThemeData(cursorColor: d.accent),
+}
+
+ShadThemeData deckShadTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final d = dark ? Deck.dark : Deck.light;
+  final base = dark
+      ? const ShadSlateColorScheme.dark()
+      : const ShadSlateColorScheme.light();
+  return ShadThemeData(
+    brightness: brightness,
+    colorScheme: base.copyWith(
+      background: d.ground,
+      foreground: d.ink,
+      card: d.card,
+      cardForeground: d.ink,
+      popover: d.card,
+      popoverForeground: d.ink,
+      primary: d.accent,
+      primaryForeground: d.onAccent,
+      muted: d.sunk,
+      mutedForeground: d.muted,
+      border: d.faint,
+      ring: d.accent,
+    ),
+    textTheme: ShadTextTheme(family: 'Inter'),
+    radius: BorderRadius.circular(14),
   );
 }
 

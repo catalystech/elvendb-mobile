@@ -6,42 +6,28 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 
 class MePage extends StatelessWidget {
   const MePage({super.key});
 
   Future<void> _pickLanguage(BuildContext context, String current) async {
     final d = Deck.of(context);
-    final got = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: d.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (value, label) in _languages)
-                ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: Text(
-                    label,
-                    style: DeckText.strong(d).copyWith(fontSize: 17),
-                  ),
-                  trailing: value == current
-                      ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                      : null,
-                  onTap: () => Navigator.pop(context, value),
-                ),
-            ],
-          ),
-        ),
+    final got = await deckSheet<String>(
+      context,
+      (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (value, label) in _languages)
+            DeckRow(
+              title: label,
+              trailing: value == current
+                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
+                  : null,
+              onTap: () => Navigator.pop(context, value),
+            ),
+        ],
       ),
     );
     if (got != null) Core.instance.changeLanguage(got);
@@ -55,7 +41,7 @@ class MePage extends StatelessWidget {
     final s = S.of(context);
     final core = Core.instance;
     final me = core.current;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = Deck.of(context).isDark;
     final lang = core.locale.languageCode == 'zh' ? 'zh' : 'en';
     final red = dark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626);
     final apps = kDemo ? 2 : core.container.apps.length;
@@ -166,15 +152,8 @@ class MePage extends StatelessWidget {
           _Row(
             icon: Iconsax.moon_outline,
             title: s.darkMode,
-            trailing: Switch(
+            trailing: DeckSwitch(
               value: dark,
-              activeThumbColor: d.onAccent,
-              activeTrackColor: d.accent,
-              inactiveThumbColor: Colors.white,
-              inactiveTrackColor: d.faint,
-              trackOutlineColor: const WidgetStatePropertyAll(
-                Colors.transparent,
-              ),
               onChanged: (on) =>
                   core.changeMode(on ? ThemeMode.dark : ThemeMode.light),
             ),
@@ -221,7 +200,7 @@ class _Row extends StatelessWidget {
     final d = Deck.of(context);
     return Semantics(
       button: onTap != null,
-      child: InkWell(
+      child: Tap(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: ConstrainedBox(

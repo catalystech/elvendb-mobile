@@ -15,7 +15,7 @@ import 'package:elvendb/me/me.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 
 class Shell extends StatefulWidget {
@@ -121,7 +121,7 @@ class _ShellState extends State<Shell> {
             button: true,
             selected: active,
             label: label,
-            child: InkResponse(
+            child: Tap(
               radius: 30,
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -161,7 +161,7 @@ class _ShellState extends State<Shell> {
       );
     }
 
-    return Scaffold(
+    return DeckPage(
       body: Stack(
         children: [
           for (final p in pages)
@@ -180,7 +180,7 @@ class _ShellState extends State<Shell> {
             ),
         ],
       ),
-      bottomNavigationBar: DecoratedBox(
+      bottomBar: DecoratedBox(
         decoration: BoxDecoration(
           color: d.ground,
           border: Border(top: BorderSide(color: d.faint)),

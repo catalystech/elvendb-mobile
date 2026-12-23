@@ -10,7 +10,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 
 String statusWords(S s, String status) => !kDemo
@@ -110,7 +110,7 @@ class _BoardPageState extends State<BoardPage> {
         : (all.where((t) => t.status == 'done').length * 100 / all.length)
               .round();
 
-    return Scaffold(
+    return DeckPage(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -138,8 +138,9 @@ class _BoardPageState extends State<BoardPage> {
                       widget.project.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: DeckText.headline(d)
-                          .copyWith(fontSize: 26, letterSpacing: -.6),
+                      style: DeckText.headline(
+                        d,
+                      ).copyWith(fontSize: 26, letterSpacing: -.6),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -152,13 +153,13 @@ class _BoardPageState extends State<BoardPage> {
                             tween: Tween(end: done / 100),
                             duration: const Duration(milliseconds: 400),
                             curve: Curves.easeOutCubic,
-                            builder: (context, v, _) => LinearProgressIndicator(
+                            builder: (context, v, _) => DeckBar(
                               value: v,
                               minHeight: 6,
                               backgroundColor: d.faint,
                               color: Deck.appHue(
                                 Pm.appId,
-                                Theme.of(context).brightness,
+                                Deck.brightnessOf(context),
                               ),
                             ),
                           ),
@@ -257,7 +258,7 @@ class _BoardPageState extends State<BoardPage> {
                                 showProject: false,
                                 onTap: () async {
                                   await Navigator.of(context).push(
-                                    MaterialPageRoute(
+                                    deckRoute(
                                       builder: (_) => TaskPage(taskId: t.id),
                                     ),
                                   );
@@ -267,14 +268,20 @@ class _BoardPageState extends State<BoardPage> {
                                     );
                                   }
                                 },
-                                trailing: IconButton(
-                                  tooltip: s.moveTo,
-                                  icon: Icon(
-                                    Iconsax.arrow_swap_horizontal_outline,
-                                    size: 22,
-                                    color: d.muted,
+                                trailing: Semantics(
+                                  button: true,
+                                  label: s.moveTo,
+                                  child: Tap(
+                                    onTap: () => _move(t),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(10),
+                                      child: Icon(
+                                        Iconsax.arrow_swap_horizontal_outline,
+                                        size: 22,
+                                        color: d.muted,
+                                      ),
+                                    ),
                                   ),
-                                  onPressed: () => _move(t),
                                 ),
                               ),
                           ],

@@ -11,7 +11,7 @@ import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/models/api.dart';
 import 'package:elvendb/models/app.dart' show I18nOption;
 import 'package:elvendb/models/clients.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

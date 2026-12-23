@@ -6,7 +6,8 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:elvendb/ui/tide.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/services.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -56,8 +57,8 @@ class _SignInPageState extends State<SignInPage> {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
+    final dark = Deck.of(context).isDark;
+    return DeckPage(
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -80,8 +81,9 @@ class _SignInPageState extends State<SignInPage> {
                     children: [
                       Text(
                         Environment.projectName,
-                        style: DeckText.strong(d)
-                            .copyWith(fontSize: 14, letterSpacing: .3),
+                        style: DeckText.strong(
+                          d,
+                        ).copyWith(fontSize: 14, letterSpacing: .3),
                       ),
                       Text(Environment.release, style: DeckText.small(d)),
                     ],
@@ -89,8 +91,9 @@ class _SignInPageState extends State<SignInPage> {
                   const SizedBox(height: 36),
                   Text(
                     s.signInTitle,
-                    style: DeckText.headline(d)
-                        .copyWith(fontSize: 40, letterSpacing: -1.2),
+                    style: DeckText.headline(
+                      d,
+                    ).copyWith(fontSize: 40, letterSpacing: -1.2),
                   ),
                   const SizedBox(height: 28),
                   _Field(
@@ -173,24 +176,21 @@ class _Field extends StatelessWidget {
         color: d.card,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscure,
-        keyboardType: keyboardType,
-        autofillHints: autofill,
-        textInputAction: action,
-        onSubmitted: onSubmitted,
-        autocorrect: false,
-        enableSuggestions: !obscure,
-        style: TextStyle(fontSize: 17, color: d.ink),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(fontSize: 15, color: d.muted),
-          floatingLabelStyle: TextStyle(fontSize: 15, color: d.muted),
-          border: InputBorder.none,
-          isDense: true,
-          contentPadding: const EdgeInsets.only(top: 4, bottom: 6),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: TextStyle(fontSize: 12, color: d.muted)),
+          DeckField(
+            controller: controller,
+            obscureText: obscure,
+            keyboardType: keyboardType,
+            autofillHints: autofill,
+            textInputAction: action,
+            onSubmitted: onSubmitted,
+            autocorrect: false,
+            style: TextStyle(fontSize: 17, color: d.ink),
+          ),
+        ],
       ),
     );
   }

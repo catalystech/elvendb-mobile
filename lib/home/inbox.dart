@@ -9,7 +9,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 
 class InboxPage extends StatelessWidget {
   const InboxPage({super.key, required this.feed});
@@ -20,7 +20,7 @@ class InboxPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final b = Theme.of(context).brightness;
+    final b = Deck.brightnessOf(context);
     final empty = feed.asks.isEmpty && feed.due.isEmpty;
 
     Widget mark(IconData icon, String appId) => Container(
@@ -33,7 +33,7 @@ class InboxPage extends StatelessWidget {
       child: Icon(icon, size: 22, color: Deck.appHue(appId, b)),
     );
 
-    return Scaffold(
+    return DeckPage(
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -78,7 +78,7 @@ class InboxPage extends StatelessWidget {
                 title: t.late ? s.isOverdue(t.title) : s.isDueToday(t.title),
                 subtitle: t.project,
                 onTap: () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => TaskPage(taskId: t.id)),
+                  deckRoute(builder: (_) => TaskPage(taskId: t.id)),
                 ),
               ),
           ],

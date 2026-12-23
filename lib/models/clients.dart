@@ -3,7 +3,7 @@ import 'package:appwrite/models.dart';
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/models/app.dart';
-import 'package:flutter/material.dart' show Colors, Color;
+import 'package:fluent_ui/fluent_ui.dart' show Colors, Color;
 
 enum Cycle { monthly, annual }
 

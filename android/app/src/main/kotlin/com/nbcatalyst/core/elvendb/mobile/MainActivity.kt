@@ -1,4 +1,4 @@
-package com.elvendb.elvendb_mobile
+package com.nbcatalyst.core.elvendb.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

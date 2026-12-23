@@ -1,8 +1,17 @@
 // The few building blocks every page shares.
 import 'package:elvendb/apps/shared/person_name.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:shadcn_ui/shadcn_ui.dart'
+    show
+        ShadCalendar,
+        ShadSheet,
+        ShadSheetSide,
+        ShadSwitch,
+        ShadToast,
+        ShadToaster,
+        showShadSheet;
 
 /// A white card with the app's large corners.
 class DeckCard extends StatelessWidget {
@@ -78,10 +87,10 @@ class DeckButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: !off,
-      child: Material(
+      child: Surface(
         color: bg.withValues(alpha: onPressed == null ? .45 : 1),
         borderRadius: BorderRadius.circular(radius),
-        child: InkWell(
+        child: Tap(
           borderRadius: BorderRadius.circular(radius),
           onTap: off
               ? null
@@ -96,10 +105,7 @@ class DeckButton extends StatelessWidget {
                   ? SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        color: fg,
-                      ),
+                      child: DeckRing(strokeWidth: 2.4, color: fg),
                     )
                   : Text(
                       label,
@@ -142,10 +148,10 @@ class RoundButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      child: Material(
+      child: Surface(
         color: d.card,
         shape: CircleBorder(side: BorderSide(color: d.faint)),
-        child: InkWell(
+        child: Tap(
           customBorder: const CircleBorder(),
           onTap: onPressed,
           child: SizedBox(
@@ -178,7 +184,7 @@ class PersonDisc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = Deck.of(context).isDark;
     var sum = 0;
     for (final c in name.runes) {
       sum = (sum * 31 + c) & 0xFFFF;
@@ -208,16 +214,19 @@ class PersonDisc extends StatelessWidget {
 /// A sheet from the bottom with the app's corners.
 Future<T?> deckSheet<T>(BuildContext context, WidgetBuilder builder) {
   final d = Deck.of(context);
-  return showModalBottomSheet<T>(
+  return showShadSheet<T>(
     context: context,
-    backgroundColor: d.card,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+    side: ShadSheetSide.bottom,
+    barrierColor: const Color(0x660F172A),
+    builder: (context) => ShadSheet(
+      backgroundColor: d.card,
+      radius: const BorderRadius.vertical(top: Radius.circular(28)),
+      border: const Border(),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      closeIcon: const SizedBox.shrink(),
+      gap: 0,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(fontFamilyFallback: deckFallback, color: d.ink),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -265,7 +274,7 @@ class DeckRow extends StatelessWidget {
     final d = Deck.of(context);
     return Semantics(
       button: onTap != null,
-      child: InkWell(
+      child: Tap(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: ConstrainedBox(
@@ -347,10 +356,7 @@ class DeckLoading extends StatelessWidget {
     child: SizedBox(
       width: 24,
       height: 24,
-      child: CircularProgressIndicator(
-        strokeWidth: 2.4,
-        color: Deck.of(context).muted,
-      ),
+      child: DeckRing(strokeWidth: 2.4, color: Deck.of(context).muted),
     ),
   );
 }
@@ -421,19 +427,447 @@ class DeckSegments<T> extends StatelessWidget {
 /// A short message that slides up from the bottom and leaves.
 void deckToast(BuildContext context, String msg) {
   final d = Deck.of(context);
-  ScaffoldMessenger.of(context)
-    ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(
-          msg,
-          style: TextStyle(color: d.ground, fontWeight: FontWeight.w600),
+  ShadToaster.of(context).show(
+    ShadToast(
+      backgroundColor: d.ink,
+      radius: BorderRadius.circular(16),
+      alignment: Alignment.bottomCenter,
+      offset: const Offset(0, 96),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      closeIcon: const SizedBox.shrink(),
+      duration: const Duration(seconds: 3),
+      description: Text(
+        msg,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: d.ground,
+          fontFamilyFallback: deckFallback,
         ),
-        backgroundColor: d.ink,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        margin: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-        duration: const Duration(seconds: 3),
+      ),
+    ),
+  );
+}
+
+/// A filled shape: what a card, pill or disc is drawn on.
+class Surface extends StatelessWidget {
+  const Surface({
+    super.key,
+    required this.child,
+    this.color,
+    this.borderRadius,
+    this.shape,
+  });
+
+  final Widget child;
+  final Color? color;
+  final BorderRadius? borderRadius;
+  final ShapeBorder? shape;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: color,
+      shape:
+          shape ??
+          RoundedRectangleBorder(
+            borderRadius: borderRadius ?? BorderRadius.zero,
+          ),
+    ),
+    child: child,
+  );
+}
+
+/// Something to tap: it dims while a finger is on it.
+class Tap extends StatefulWidget {
+  const Tap({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.borderRadius,
+    this.customBorder,
+    this.radius,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  /// Kept so call sites read the same; the dimming needs no shape.
+  final BorderRadius? borderRadius;
+  final ShapeBorder? customBorder;
+  final double? radius;
+
+  @override
+  State<Tap> createState() => _TapState();
+}
+
+class _TapState extends State<Tap> {
+  bool down = false;
+
+  void _set(bool v) {
+    if (mounted && down != v) setState(() => down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.onTap == null) return widget.child;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onTap,
+      onTapDown: (_) => _set(true),
+      onTapUp: (_) => _set(false),
+      onTapCancel: () => _set(false),
+      child: AnimatedOpacity(
+        opacity: down ? .55 : 1,
+        duration: Duration(milliseconds: down ? 40 : 180),
+        child: widget.child,
       ),
     );
+  }
+}
+
+/// A page: the ground, its content kept clear of the keyboard, and
+/// whatever sits along the bottom.
+class DeckPage extends StatelessWidget {
+  const DeckPage({super.key, required this.body, this.bottomBar});
+
+  final Widget body;
+  final Widget? bottomBar;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return ColoredBox(
+      color: d.ground,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: Column(
+            children: [
+              Expanded(child: body),
+              if (keyboard == 0) ?bottomBar,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A ring: spinning while something loads, or filled to [value] (0 to 1).
+class DeckRing extends StatelessWidget {
+  const DeckRing({
+    super.key,
+    this.value,
+    this.strokeWidth = 3,
+    this.color,
+    this.backgroundColor,
+  });
+
+  final double? value;
+  final double strokeWidth;
+  final Color? color;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return ProgressRing(
+      value: value == null ? null : (value! * 100).clamp(0, 100),
+      strokeWidth: strokeWidth,
+      activeColor: color ?? d.muted,
+      backgroundColor: backgroundColor ?? const Color(0x00000000),
+    );
+  }
+}
+
+/// A bar filled to [value] (0 to 1).
+class DeckBar extends StatelessWidget {
+  const DeckBar({
+    super.key,
+    required this.value,
+    this.minHeight = 5,
+    this.color,
+    this.backgroundColor,
+  });
+
+  final double value;
+  final double minHeight;
+  final Color? color;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return SizedBox(
+      height: minHeight,
+      child: ColoredBox(
+        color: backgroundColor ?? d.sunk,
+        child: FractionallySizedBox(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: value.clamp(0, 1).toDouble(),
+          child: ColoredBox(color: color ?? d.accent),
+        ),
+      ),
+    );
+  }
+}
+
+/// A text field with no chrome of its own: the page draws what it sits in.
+class DeckField extends StatelessWidget {
+  const DeckField({
+    super.key,
+    this.controller,
+    this.hint,
+    this.style,
+    this.obscureText = false,
+    this.autocorrect = true,
+    this.keyboardType,
+    this.autofillHints,
+    this.textInputAction,
+    this.onChanged,
+    this.onSubmitted,
+    this.minLines,
+    this.maxLines = 1,
+  });
+
+  final TextEditingController? controller;
+  final String? hint;
+  final TextStyle? style;
+  final bool obscureText;
+  final bool autocorrect;
+  final TextInputType? keyboardType;
+  final List<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final int? minLines;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final text = TextStyle(
+      fontFamily: 'Inter',
+      fontFamilyFallback: deckFallback,
+      fontSize: 15,
+      color: d.ink,
+    ).merge(style);
+    const none = Color(0x00000000);
+    return TextBox(
+      controller: controller,
+      placeholder: hint,
+      placeholderStyle: text.copyWith(color: d.muted),
+      style: text,
+      obscureText: obscureText,
+      autocorrect: autocorrect,
+      enableSuggestions: !obscureText,
+      keyboardType: keyboardType,
+      autofillHints: autofillHints,
+      textInputAction: textInputAction,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      minLines: minLines,
+      maxLines: obscureText ? 1 : maxLines,
+      cursorColor: d.accent,
+      padding: EdgeInsets.zero,
+      highlightColor: none,
+      unfocusedColor: none,
+      // The box draws its own outline unless it is given one to draw.
+      decoration: const WidgetStatePropertyAll(
+        BoxDecoration(color: none, border: Border()),
+      ),
+      foregroundDecoration: const WidgetStatePropertyAll(
+        BoxDecoration(border: Border()),
+      ),
+    );
+  }
+}
+
+class DeckSwitch extends StatelessWidget {
+  const DeckSwitch({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return ShadSwitch(
+      value: value,
+      onChanged: onChanged,
+      checkedTrackColor: d.accent,
+      uncheckedTrackColor: d.faint,
+      thumbColor: const Color(0xFFFFFFFF),
+    );
+  }
+}
+
+/// A calendar in a sheet; gives the day picked.
+Future<DateTime?> pickDay(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime first,
+  required DateTime last,
+}) => deckSheet<DateTime>(
+  context,
+  (context) => Center(
+    child: ShadCalendar(
+      selected: initial,
+      initialMonth: initial,
+      fromMonth: first,
+      toMonth: last,
+      selectableDayPredicate: (day) =>
+          !day.isBefore(DateTime(first.year, first.month, first.day)),
+      onChanged: (day) {
+        if (day != null) Navigator.pop(context, day);
+      },
+    ),
+  ),
+);
+
+bool sameDay(DateTime? a, DateTime? b) =>
+    a != null &&
+    b != null &&
+    a.year == b.year &&
+    a.month == b.month &&
+    a.day == b.day;
+
+/// A page that slides in from the right, or up from the bottom when it
+/// is a task of its own ([fullscreenDialog]).
+PageRoute<T> deckRoute<T>({
+  required WidgetBuilder builder,
+  bool fullscreenDialog = false,
+}) => PageRouteBuilder<T>(
+  fullscreenDialog: fullscreenDialog,
+  transitionDuration: const Duration(milliseconds: 320),
+  reverseTransitionDuration: const Duration(milliseconds: 260),
+  pageBuilder: (context, _, _) => builder(context),
+  transitionsBuilder: (context, a, back, child) {
+    final curve = CurvedAnimation(
+      parent: a,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return SlideTransition(
+      position: Tween(
+        begin: fullscreenDialog ? const Offset(0, 1) : const Offset(1, 0),
+        end: Offset.zero,
+      ).animate(curve),
+      child: SlideTransition(
+        position: Tween(
+          begin: Offset.zero,
+          end: fullscreenDialog ? Offset.zero : const Offset(-.25, 0),
+        ).animate(CurvedAnimation(parent: back, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    );
+  },
+);
+
+/// Pull down to read again. A ring shows at the top while it does.
+class DeckRefresh extends StatefulWidget {
+  const DeckRefresh({
+    super.key,
+    required this.onRefresh,
+    required this.child,
+    this.color,
+    this.backgroundColor,
+  });
+
+  final Future<void> Function() onRefresh;
+  final Widget child;
+  final Color? color;
+  final Color? backgroundColor;
+
+  @override
+  State<DeckRefresh> createState() => _DeckRefreshState();
+}
+
+class _DeckRefreshState extends State<DeckRefresh> {
+  static const _far = 72.0;
+  double pull = 0;
+  bool busy = false;
+
+  bool _on(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical || busy) return false;
+    final over = -n.metrics.pixels;
+    if (n is ScrollUpdateNotification &&
+        n.dragDetails == null &&
+        pull >= _far) {
+      _go();
+    } else if (n is ScrollUpdateNotification && n.dragDetails != null) {
+      final to = over.clamp(0, _far * 1.5).toDouble();
+      if (to != pull) setState(() => pull = to);
+    } else if (n is ScrollEndNotification && pull != 0) {
+      setState(() => pull = 0);
+    }
+    return false;
+  }
+
+  Future<void> _go() async {
+    HapticFeedback.mediumImpact();
+    setState(() => busy = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          pull = 0;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final show = busy ? 1.0 : (pull / _far).clamp(0, 1).toDouble();
+    return Stack(
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: _on,
+          child: ScrollConfiguration(
+            behavior: const _Bouncy(),
+            child: widget.child,
+          ),
+        ),
+        Positioned(
+          top: 8,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: show,
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: DeckRing(
+                    value: busy ? null : show * .9,
+                    strokeWidth: 2.4,
+                    color: widget.color,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Bouncy extends ScrollBehavior {
+  const _Bouncy();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+
+  @override
+  Widget buildOverscrollIndicator(context, child, details) => child;
 }

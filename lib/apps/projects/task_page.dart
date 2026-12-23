@@ -9,7 +9,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -103,35 +103,21 @@ class _TaskPageState extends State<TaskPage> {
     final t = task!;
     final d = Deck.of(context);
     final s = S.of(context);
-    final to = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: d.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final st in Pm.boardStatuses)
-                ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: Text(
-                    _statusLabel(s, st),
-                    style: DeckText.strong(d).copyWith(fontSize: 17),
-                  ),
-                  trailing: st == t.status
-                      ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                      : null,
-                  onTap: () => Navigator.pop(context, st),
-                ),
-            ],
-          ),
-        ),
+    final to = await deckSheet<String>(
+      context,
+      (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final st in Pm.boardStatuses)
+            DeckRow(
+              title: _statusLabel(s, st),
+              trailing: st == t.status
+                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
+                  : null,
+              onTap: () => Navigator.pop(context, st),
+            ),
+        ],
       ),
     );
     if (to == null || to == t.status) return;
@@ -198,7 +184,7 @@ class _TaskPageState extends State<TaskPage> {
     final s = S.of(context);
     final t = task;
     final lang = Localizations.localeOf(context).languageCode;
-    final hue = Deck.appHue(Pm.appId, Theme.of(context).brightness);
+    final hue = Deck.appHue(Pm.appId, Deck.brightnessOf(context));
 
     Widget body;
     if (t == null) {
@@ -215,10 +201,7 @@ class _TaskPageState extends State<TaskPage> {
             : SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  color: d.muted,
-                ),
+                child: DeckRing(strokeWidth: 2.4, color: d.muted),
               ),
       );
     } else {
@@ -232,7 +215,7 @@ class _TaskPageState extends State<TaskPage> {
       ];
       final due = t.due == null
           ? null
-          : DateUtils.isSameDay(t.due, DateTime.now()) || kDemo && t.id == '1'
+          : sameDay(t.due, DateTime.now()) || kDemo && t.id == '1'
           ? s.dueToday.toLowerCase()
           : s.dueOn(
               DateFormat(lang == 'zh' ? 'M月d日' : 'd MMM', lang).format(t.due!),
@@ -292,8 +275,9 @@ class _TaskPageState extends State<TaskPage> {
               leading: _Check(done: true, color: d.ink, onColor: d.ground),
               title: Text(
                 s.stepsDone(done.length),
-                style: DeckText.strong(d)
-                    .copyWith(fontSize: 14, color: d.muted),
+                style: DeckText.strong(
+                  d,
+                ).copyWith(fontSize: 14, color: d.muted),
               ),
               trailing: AnimatedRotation(
                 turns: showDone ? .5 : 0,
@@ -347,7 +331,7 @@ class _TaskPageState extends State<TaskPage> {
             decoration: BoxDecoration(
               color: Deck.light.ink,
               borderRadius: BorderRadius.circular(24),
-              border: Theme.of(context).brightness == Brightness.dark
+              border: Deck.of(context).isDark
                   ? Border.all(color: d.faint)
                   : null,
             ),
@@ -390,10 +374,10 @@ class _TaskPageState extends State<TaskPage> {
                   ),
                 ),
                 if (t.canEdit)
-                  Material(
+                  Surface(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    child: InkWell(
+                    child: Tap(
                       borderRadius: BorderRadius.circular(24),
                       onTap: _timer,
                       child: Container(
@@ -448,7 +432,7 @@ class _TaskPageState extends State<TaskPage> {
                                 ),
                                 TextSpan(
                                   text:
-                                      ' · ${DateFormat(DateUtils.isSameDay(c.at, DateTime.now()) || kDemo ? 'HH:mm' : (lang == 'zh' ? 'M月d日 HH:mm' : 'd MMM HH:mm'), lang).format(c.at)}',
+                                      ' · ${DateFormat(sameDay(c.at, DateTime.now()) || kDemo ? 'HH:mm' : (lang == 'zh' ? 'M月d日 HH:mm' : 'd MMM HH:mm'), lang).format(c.at)}',
                                 ),
                               ],
                             ),
@@ -470,7 +454,7 @@ class _TaskPageState extends State<TaskPage> {
       );
     }
 
-    return Scaffold(
+    return DeckPage(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -489,10 +473,10 @@ class _TaskPageState extends State<TaskPage> {
                     Semantics(
                       button: true,
                       label: s.changeStatus,
-                      child: Material(
+                      child: Surface(
                         color: d.card,
                         shape: StadiumBorder(side: BorderSide(color: d.faint)),
-                        child: InkWell(
+                        child: Tap(
                           borderRadius: BorderRadius.circular(22),
                           onTap: t.canEdit ? _pickStatus : null,
                           child: Container(
@@ -563,17 +547,12 @@ class _TaskPageState extends State<TaskPage> {
                             borderRadius: BorderRadius.circular(26),
                             border: Border.all(color: d.faint),
                           ),
-                          child: TextField(
+                          child: DeckField(
                             controller: _comment,
                             textInputAction: TextInputAction.send,
                             onSubmitted: (_) => _send(),
                             style: TextStyle(fontSize: 15, color: d.ink),
-                            decoration: InputDecoration(
-                              hintText: s.addComment,
-                              hintStyle: TextStyle(color: d.muted),
-                              border: InputBorder.none,
-                              isCollapsed: true,
-                            ),
+                            hint: s.addComment,
                           ),
                         ),
                       ),
@@ -617,13 +596,13 @@ class _Row extends StatelessWidget {
     final d = Deck.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
+      child: Surface(
         color: color ?? d.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: color == null ? BorderSide(color: d.faint) : BorderSide.none,
         ),
-        child: InkWell(
+        child: Tap(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: ConstrainedBox(
