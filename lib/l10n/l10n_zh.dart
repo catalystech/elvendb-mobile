@@ -971,4 +971,308 @@ class SZh extends S {
 
   @override
   String get hidePassword => '隐藏密码';
+
+  @override
+  String get money => '资金';
+
+  @override
+  String get finMine => '我的';
+
+  @override
+  String get finEveryone => '全部';
+
+  @override
+  String get finCollectedToday => '今日已收';
+
+  @override
+  String get finCollected => '已收';
+
+  @override
+  String get finCollectionRate => '回收率';
+
+  @override
+  String get finLoansDueLabel => '到期笔数';
+
+  @override
+  String get finLateLoans => '逾期贷款';
+
+  @override
+  String get finHighRisk => '高风险';
+
+  @override
+  String get finDefaulted => '违约';
+
+  @override
+  String get finDelinquent => '拖欠';
+
+  @override
+  String finDaysRange(int a, int b) {
+    return '$a–$b 天';
+  }
+
+  @override
+  String finDaysOver(int n) {
+    return '$n 天以上';
+  }
+
+  @override
+  String get finWaiting => '待处理';
+
+  @override
+  String get finToDisburse => '待放款';
+
+  @override
+  String get finPendingApproval => '待审批';
+
+  @override
+  String get finVaults => '余额';
+
+  @override
+  String get finOutstanding => '在贷余额';
+
+  @override
+  String finActiveLoans(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔在贷',
+      zero: '没有在贷',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finActiveLoansLabel => '在贷笔数';
+
+  @override
+  String get finLoans => '贷款';
+
+  @override
+  String get finNoneDue => '今天没有到期的贷款';
+
+  @override
+  String get finNoneOverdue => '没有逾期的贷款';
+
+  @override
+  String get finNoneHighRisk => '没有高风险贷款';
+
+  @override
+  String get finNoneDefaulted => '没有违约贷款';
+
+  @override
+  String get finNoneDelinquent => '没有拖欠账户';
+
+  @override
+  String get finNoneApproved => '没有待放款的贷款';
+
+  @override
+  String get finNonePending => '没有待审批的贷款';
+
+  @override
+  String finDueOn(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String finDaysOverdue(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '逾期 $n 天',
+      zero: '已逾期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finApprovedOn(String date) {
+    return '$date 批准';
+  }
+
+  @override
+  String finSubmittedOn(String date) {
+    return '$date 提交';
+  }
+
+  @override
+  String get finStatusIncomplete => '未完成';
+
+  @override
+  String get finStatusOngoing => '还款中';
+
+  @override
+  String get finStatusCleared => '已结清';
+
+  @override
+  String get finStatusTerminated => '已终止';
+
+  @override
+  String get finStatusRejected => '已拒绝';
+
+  @override
+  String get finStatusArchived => '已归档';
+
+  @override
+  String get finCurrentBalance => '当前余额';
+
+  @override
+  String finPaidOf(String paid, String total) {
+    return '已还 $paid，共 $total';
+  }
+
+  @override
+  String get finTerms => '贷款条款';
+
+  @override
+  String get finPrincipal => '本金';
+
+  @override
+  String get finAnnualRate => '年利率';
+
+  @override
+  String get finCompound => '复利';
+
+  @override
+  String get finTerm => '期限';
+
+  @override
+  String get finInstallments => '期数';
+
+  @override
+  String get finInstallment => '每期还款';
+
+  @override
+  String get finInterest => '利息';
+
+  @override
+  String get finTotal => '应还总额';
+
+  @override
+  String finWeeks(int n) {
+    return '$n 周';
+  }
+
+  @override
+  String finMonths(int n) {
+    return '$n 个月';
+  }
+
+  @override
+  String finQuarters(int n) {
+    return '$n 个季度';
+  }
+
+  @override
+  String finYears(int n) {
+    return '$n 年';
+  }
+
+  @override
+  String get finWeekly => '每周一期';
+
+  @override
+  String get finMonthly => '每月一期';
+
+  @override
+  String get finQuarterly => '每季度一期';
+
+  @override
+  String get finYearly => '每年一期';
+
+  @override
+  String get finFees => '费用';
+
+  @override
+  String get finProcessingFee => '手续费';
+
+  @override
+  String get finInsuranceFee => '保险费';
+
+  @override
+  String get finPaid => '已付';
+
+  @override
+  String get finNotPaid => '未付';
+
+  @override
+  String get finOfficer => '信贷员';
+
+  @override
+  String get finVault => '金库';
+
+  @override
+  String get finIssued => '放款日期';
+
+  @override
+  String get finNextDue => '下次到期';
+
+  @override
+  String get finSchedule => '还款计划';
+
+  @override
+  String finPaidOn(String date) {
+    return '$date 已还';
+  }
+
+  @override
+  String finPaidSoFar(String amount) {
+    return '已还 $amount';
+  }
+
+  @override
+  String get finNoSchedule => '放款后会生成还款计划。';
+
+  @override
+  String get finScheduleFailed => '还款计划加载失败';
+
+  @override
+  String get finBalance => '余额';
+
+  @override
+  String get finThisMonth => '本月';
+
+  @override
+  String get finRevenue => '收入';
+
+  @override
+  String get finSpend => '支出';
+
+  @override
+  String get finCashFlow => '现金流';
+
+  @override
+  String get finLast12 => '近 12 个月';
+
+  @override
+  String get finFlowFailed => '现金流加载失败';
+
+  @override
+  String get finDueFromLoans => '今日应收';
+
+  @override
+  String finRepayDue(String name) {
+    return '$name 今天有一笔还款到期';
+  }
+
+  @override
+  String finLoanOverdue(String name) {
+    return '$name 的贷款已逾期';
+  }
+
+  @override
+  String get finCopyNumber => '复制号码';
+
+  @override
+  String get finNoVaults => '还没有金库';
+
+  @override
+  String finDueTodayAmount(String amount) {
+    return '今天应还 $amount';
+  }
+
+  @override
+  String get finRepaid => '已还';
+
+  @override
+  String get finDueSince => '到期日';
 }

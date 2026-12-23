@@ -1,0 +1,704 @@
+// Money, as the phone shows it: the day's collections, the loans that
+// need someone, and what each vault holds. Read only: nothing here
+// moves money or changes a loan.
+import 'package:appwrite/models.dart' as aw;
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/base/cells.dart';
+import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/dev/demo_finaxt.dart';
+import 'package:elvendb/models/db.dart';
+
+/// The moment it is; fixed in the demo so its dates read as written.
+DateTime fxNow() => kDemo ? DateTime(2026, 12, 23, 12) : DateTime.now();
+
+/// An amount in minor units as a person reads it, in the currency the
+/// vaults are kept in. A dash stands for an amount that is not known.
+String fxMoney(int? minor) {
+  if (minor == null) return '–';
+  final coin = MoneyRepo.coin;
+  final per = coin?.minorUnitsPerMajor ?? 100;
+  var text = Cells.major(minor, per);
+  // Whole amounts stand bare; one with cents shows all of them.
+  final dot = text.indexOf('.');
+  if (dot >= 0) text = text.padRight(dot + 1 + Cells.decimals(per), '0');
+  text = Cells.grouped(text);
+  return coin == null ? text : coin.withSign(text);
+}
+
+/// What this person's role lets them see of Finaxt.
+class MoneyAccess {
+  const MoneyAccess({
+    required this.loans,
+    required this.vaults,
+    required this.everyone,
+    required this.analytics,
+    this.enter = true,
+  });
+
+  final bool loans;
+  final bool vaults;
+
+  /// Is offered the choice between their own loans and every officer's.
+  final bool everyone;
+
+  /// May see what a vault earned and spent, as on the desktop's vault
+  /// dashboard.
+  final bool analytics;
+
+  /// Has anything to see here at all.
+  final bool enter;
+}
+
+class Loan {
+  Loan({
+    required this.id,
+    required this.borrower,
+    required this.status,
+    this.statusLabel = '',
+    this.account = '',
+    this.accountId,
+    this.company = false,
+    this.mobile,
+    this.principal,
+    this.rate,
+    this.term,
+    this.unit,
+    this.installments,
+    this.measure,
+    this.compounded = false,
+    this.installment,
+    this.interest,
+    this.amount,
+    this.paid,
+    this.processingFee,
+    this.processingPaid,
+    this.insurance,
+    this.insurancePaid,
+    this.officer = '',
+    this.officerId,
+    this.vault = '',
+    this.vaultId,
+    this.issued,
+    this.due,
+    this.updated,
+    this.row,
+  });
+
+  final String id;
+
+  /// The person, else the company, else the account's name.
+  final String borrower;
+  final String status;
+
+  /// The workspace's own word for the status; empty when it has none.
+  final String statusLabel;
+  final String account;
+  final String? accountId;
+
+  /// The borrower is a company, not a person.
+  final bool company;
+  final String? mobile;
+
+  // Amounts are minor units. A value the role may not read, or the
+  // client has not mapped, is null and its line is left out.
+  final int? principal;
+
+  /// A year's rate as a fraction: 0.18 is 18%.
+  final double? rate;
+  final int? term;
+  final String? unit;
+  final int? installments;
+  final String? measure;
+  final bool compounded;
+  final int? installment;
+  final int? interest;
+
+  /// Everything to repay: the principal and the interest.
+  final int? amount;
+
+  /// Repaid so far.
+  final int? paid;
+  final int? processingFee;
+  final bool? processingPaid;
+  final int? insurance;
+  final bool? insurancePaid;
+  final String officer;
+  final String? officerId;
+  final String vault;
+  final String? vaultId;
+  final DateTime? issued;
+
+  /// When the loan's next money is due.
+  final DateTime? due;
+  final DateTime? updated;
+
+  /// The loan as read; null in the demo.
+  final aw.Row? row;
+
+  /// Still to repay.
+  int? get balance => amount == null ? null : amount! - (paid ?? 0);
+
+  /// Not paid out yet, so nothing is owed on it.
+  bool get waiting =>
+      status == 'incomplete' || status == 'pending' || status == 'approved';
+
+  /// The sum a list shows for the loan: what is being asked for while
+  /// it waits, what is still owed once it has been paid out.
+  int? get figure => waiting ? principal ?? amount : balance;
+
+  LoanList? tier(DateTime now) => FxCalc.tier(status, due, now);
+
+  bool dueOn(DateTime now) => FxCalc.dueToday(status, due, now);
+
+  /// Whole days late; 0 for a loan that is not overdue.
+  int daysLate(DateTime now) => status == 'overdue' && due != null
+      ? FxCalc.daysOverdue(due!, now).clamp(0, 1 << 31)
+      : 0;
+}
+
+class Installment {
+  Installment({
+    required this.index,
+    this.due,
+    this.balance,
+    this.amountPaid,
+    this.paid = false,
+    this.partial = false,
+    this.overdue = false,
+    this.datePaid,
+  });
+
+  final int index;
+  final DateTime? due;
+
+  /// Still to pay on this one.
+  final int? balance;
+  final int? amountPaid;
+  final bool paid;
+  final bool partial;
+  final bool overdue;
+  final DateTime? datePaid;
+}
+
+/// The loans that need someone, list by list, and the day's sums.
+class LoanBook {
+  LoanBook({
+    required this.lists,
+    required this.amountDue,
+    required this.collected,
+    required this.rate,
+    required this.delinquentAccounts,
+  });
+
+  final Map<LoanList, List<Loan>> lists;
+
+  /// What today's installments come to.
+  final int amountDue;
+
+  /// Everything paid in today; null when that could not be read.
+  final int? collected;
+
+  /// Of what was due today, the share that has come in, 0 to 100; null
+  /// when nothing was due or the payments could not be read.
+  final double? rate;
+
+  /// Accounts with a loan far enough behind to count as delinquent.
+  final int delinquentAccounts;
+
+  List<Loan> of(LoanList list) => lists[list] ?? const [];
+
+  bool get isEmpty => lists.values.every((l) => l.isEmpty);
+
+  /// Sorts [loans] into their lists as of [now]. [paidToday] is what
+  /// came in today on each loan, by its id; [stray] is what came in on
+  /// loans that are not among [loans]. A null [paidToday] says the
+  /// payments could not be read.
+  static LoanBook build(
+    List<Loan> loans,
+    DateTime now, {
+    Map<String, int>? paidToday,
+    int stray = 0,
+  }) {
+    final lists = {for (final l in LoanList.values) l: <Loan>[]};
+    final accounts = <String>{};
+    var due = 0, onDue = 0;
+    for (final loan in loans) {
+      if (loan.dueOn(now)) {
+        lists[LoanList.due]!.add(loan);
+        due += loan.installment ?? 0;
+        onDue += paidToday?[loan.id] ?? 0;
+      }
+      final tier = loan.tier(now);
+      if (tier == null) continue;
+      lists[tier]!.add(loan);
+      if (tier == LoanList.delinquent) accounts.add(loan.accountId ?? loan.id);
+    }
+    int late(Loan a, Loan b) => b.daysLate(now).compareTo(a.daysLate(now));
+    int recent(Loan a, Loan b) =>
+        (b.updated ?? DateTime(0)).compareTo(a.updated ?? DateTime(0));
+    for (final l in [
+      LoanList.overdue,
+      LoanList.highRisk,
+      LoanList.defaulted,
+      LoanList.delinquent,
+    ]) {
+      lists[l]!.sort(late);
+    }
+    lists[LoanList.approved]!.sort(recent);
+    lists[LoanList.pending]!.sort(recent);
+    return LoanBook(
+      lists: lists,
+      amountDue: due,
+      collected: paidToday?.values.fold<int>(stray, (a, b) => a + b),
+      // The rate is about today's dues, so only what came in on the
+      // loans due today counts towards it.
+      rate: paidToday == null ? null : FxCalc.rate(onDue, due),
+      delinquentAccounts: accounts.length,
+    );
+  }
+}
+
+class Vault {
+  Vault({
+    required this.id,
+    required this.name,
+    this.code = '',
+    this.balance,
+    this.outstanding,
+    this.activeLoans,
+    this.bank = '',
+    this.accountNumber = '',
+  });
+
+  final String id;
+  final String name;
+
+  /// The currency's code, "CNY".
+  final String code;
+  final int? balance;
+
+  /// Lent out and not yet repaid.
+  final int? outstanding;
+
+  /// Null when the count could not be read.
+  final int? activeLoans;
+  final String bank;
+  final String accountNumber;
+}
+
+/// The Money page's data. A part the role may not see is null; a part
+/// that could not be read is null with its flag set.
+class Money {
+  Money({
+    this.book,
+    this.vaults,
+    this.everyone = false,
+    this.bookFailed = false,
+    this.vaultsFailed = false,
+  });
+
+  final LoanBook? book;
+  final List<Vault>? vaults;
+
+  /// Every officer's loans, not only this person's.
+  final bool everyone;
+  final bool bookFailed;
+  final bool vaultsFailed;
+
+  /// This reading laid over [had], the one on screen: a part that could
+  /// not be read again keeps what was there, so one dropped request
+  /// does not blank the page. The loans are only kept for the same
+  /// scope; another officer's are not shown under the wrong name.
+  Money over(Money? had) {
+    final same = had != null && had.everyone == everyone;
+    final oldBook = bookFailed && same ? had.book : null;
+    final oldVaults = vaultsFailed ? had?.vaults : null;
+    return Money(
+      book: book ?? oldBook,
+      vaults: vaults ?? oldVaults,
+      everyone: everyone,
+      bookFailed: bookFailed && oldBook == null,
+      vaultsFailed: vaultsFailed && oldVaults == null,
+    );
+  }
+}
+
+class LoanDetail {
+  LoanDetail({
+    required this.loan,
+    required this.schedule,
+    this.scheduleFailed = false,
+  });
+
+  final Loan loan;
+  final List<Installment> schedule;
+  final bool scheduleFailed;
+}
+
+/// One month of a vault's money in and out.
+class FlowMonth {
+  FlowMonth(this.month, this.revenue, this.spend);
+
+  final DateTime month;
+  final int revenue;
+  final int spend;
+}
+
+class VaultDetail {
+  VaultDetail({required this.vault, this.flow, this.flowFailed = false});
+
+  final Vault vault;
+
+  /// The last twelve months, oldest first, the last being this month.
+  /// Null when the role may not see them, or they could not be read.
+  final List<FlowMonth>? flow;
+  final bool flowFailed;
+}
+
+class MoneyRepo {
+  MoneyRepo._();
+
+  static MoneyAccess get access {
+    if (kDemo) {
+      return const MoneyAccess(
+        loans: true,
+        vaults: true,
+        everyone: true,
+        analytics: true,
+      );
+    }
+    final loans = Fx.shows(Fx.loans);
+    final analytics = Fx.may(Fx.analytics);
+    final vaults = Fx.shows(Fx.funds) || analytics;
+    return MoneyAccess(
+      loans: loans,
+      vaults: vaults,
+      // Those who look after more than their own loans: the admin, and
+      // the roles that analyse or approve.
+      everyone:
+          Core.instance.current?.isAdmin == true ||
+          analytics ||
+          Fx.may(Fx.approve),
+      analytics: analytics,
+      enter: loans || vaults,
+    );
+  }
+
+  /// The currency every amount is written in.
+  static ColumnCurrency? get coin => kDemo ? DemoFinaxt.coin : Fx.currency;
+
+  /// The employee this person is, as loans name their officer. Finaxt
+  /// gives each team member an employee row with their user id, so that
+  /// is the fallback when no row is linked to them.
+  static Future<String?> _me() async =>
+      await Hr.myEmployeeId(Fx.appId) ?? Core.instance.current?.$id;
+
+  /// The Money page's data: the loans and the vaults, read side by side.
+  static Future<Money> load({bool? everyone}) async {
+    if (kDemo) return DemoFinaxt.money(everyone ?? false);
+    final reading = book(everyone: everyone);
+    List<Vault>? held;
+    var vaultsFailed = false;
+    if (access.vaults) {
+      try {
+        held = await vaults();
+      } catch (_) {
+        vaultsFailed = true;
+      }
+    }
+    final got = await reading;
+    return Money(
+      book: got.book,
+      vaults: held,
+      everyone: got.everyone,
+      bookFailed: got.bookFailed,
+      vaultsFailed: vaultsFailed,
+    );
+  }
+
+  /// Readings of the loans still on their way, by the scope asked for.
+  static final _reading = <bool?, Future<Money>>{};
+
+  /// The loans alone, for the pages that show nothing of the vaults.
+  /// [everyone] null lets the read choose: a person's own loans, or
+  /// every officer's when they have none. Two pages asking at once (as
+  /// Home and Money do at sign-in) share one reading.
+  static Future<Money> book({bool? everyone}) {
+    if (kDemo) return Future.value(DemoFinaxt.money(everyone ?? false));
+    return _reading[everyone] ??= _readBook(
+      everyone,
+    ).whenComplete(() => _reading.remove(everyone));
+  }
+
+  static Future<Money> _readBook(bool? everyone) async {
+    final can = access;
+    if (!can.loans) return Money();
+    var all = can.everyone && everyone == true;
+    try {
+      var book = await _book(all);
+      // Someone with no loans of their own (an approver, a teller, an
+      // admin) would look at an empty page for good, and their role
+      // sees the whole table, so they get every officer's. Where the
+      // choice is offered, only the first read makes it for them.
+      if (!all && book.isEmpty && (everyone == null || !can.everyone)) {
+        all = true;
+        book = await _book(true);
+      }
+      return Money(book: book, everyone: all);
+    } catch (_) {
+      return Money(everyone: all, bookFailed: true);
+    }
+  }
+
+  static Future<LoanBook> _book(bool everyone) async {
+    final now = fxNow();
+    final List<aw.Row> rows;
+    if (everyone) {
+      rows = await FxData.loansOn(now);
+    } else {
+      final me = await _me();
+      if (me == null) throw StateError('nobody is signed in');
+      rows = await FxData.loansOf(me);
+    }
+    final loans = [for (final r in rows) _loan(r)];
+
+    Map<String, int>? paid;
+    var stray = 0;
+    try {
+      final rows = await FxData.paidOn(now);
+      final byId = {for (final l in loans) l.id: l};
+      paid = {};
+      for (final r in rows) {
+        final on = FxCalc.wall(r.data[FxData.i('datePaid')]);
+        if (on == null || !FxCalc.sameDay(on, now)) continue;
+        final loan = byId[FxData.id(r.data[FxData.i('loan')])];
+        final sum = FxCalc.collected(
+          amountPaid: FxData.amount(r.data[FxData.i('amountPaid')]),
+          paid: r.data[FxData.i('paid')] == true,
+          installment: loan?.installment,
+        );
+        if (loan != null) {
+          paid[loan.id] = (paid[loan.id] ?? 0) + sum;
+        } else if (everyone) {
+          // A loan on no list: cleared by today's payment, or paid
+          // ahead of its day.
+          stray += sum;
+        }
+      }
+    } catch (_) {
+      paid = null;
+    }
+    return LoanBook.build(loans, now, paidToday: paid, stray: stray);
+  }
+
+  /// The vaults, each with how many of its loans are being repaid.
+  static Future<List<Vault>> vaults() async {
+    if (kDemo) return DemoFinaxt.money(false).vaults!;
+    final rows = await FxData.vaults();
+    return Future.wait([
+      for (final r in rows)
+        FxData.activeLoans(
+          r.$id,
+        ).then<int?>((n) => n, onError: (_) => null).then((n) => _vault(r, n)),
+    ]);
+  }
+
+  static Future<LoanDetail> loan(String id) async {
+    if (kDemo) return DemoFinaxt.loan(id);
+    final loan = _loan(await FxData.loan(id));
+    try {
+      final rows = await FxData.schedule(id);
+      return LoanDetail(loan: loan, schedule: [for (final r in rows) _step(r)]);
+    } catch (_) {
+      return LoanDetail(loan: loan, schedule: const [], scheduleFailed: true);
+    }
+  }
+
+  static Future<VaultDetail> vault(String id) async {
+    if (kDemo) return DemoFinaxt.vault(id);
+    final row = await FxData.vault(id);
+    final count = await FxData.activeLoans(
+      id,
+    ).then<int?>((n) => n, onError: (_) => null);
+    final vault = _vault(row, count);
+    // What a vault earns and spends is for those the desktop shows its
+    // vault dashboard to; the rest see what it holds.
+    if (!access.analytics) return VaultDetail(vault: vault);
+    final now = fxNow();
+    try {
+      final years = await Future.wait([
+        FxData.summary(id, now.year - 1, 'in'),
+        FxData.summary(id, now.year - 1, 'out'),
+        FxData.summary(id, now.year, 'in'),
+        FxData.summary(id, now.year, 'out'),
+      ]);
+      return VaultDetail(
+        vault: vault,
+        flow: flow(now, [...years[0], ...years[2]], [...years[1], ...years[3]]),
+      );
+    } catch (_) {
+      return VaultDetail(vault: vault, flowFailed: true);
+    }
+  }
+
+  /// The twelve months ending with [now]'s, from two years of monthly
+  /// totals laid end to end (last year's, then this year's).
+  static List<FlowMonth> flow(
+    DateTime now,
+    List<int> revenue,
+    List<int> spend,
+  ) => [
+    for (var i = now.month; i < now.month + 12; i++)
+      FlowMonth(DateTime(now.year - 1, i + 1), revenue[i], spend[i]),
+  ];
+
+  // ── rows into what the pages show ──────────────────────────────
+
+  static T? _cell<T>(Map<String, dynamic>? data, String table, String column) {
+    final key = Fx.seen(table, column);
+    final value = key == null ? null : data?[key];
+    return value is T ? value : null;
+  }
+
+  static Loan _loan(aw.Row r) {
+    final d = r.data;
+    Object? cell(String column) => _cell<Object>(d, Fx.loans, column);
+    final account = FxData.map(cell('account'));
+    final person = FxData.map(
+      _cell<Object>(account, Fx.accounts, 'individual'),
+    );
+    final firm = _cell<Object>(account, Fx.accounts, 'entity');
+    final accountName = FxData.text(
+      _cell<Object>(account, Fx.accounts, 'name'),
+    );
+    final mobile = FxData.text(_cell<Object>(person, Fx.individuals, 'mobile'));
+    final officer = cell('officer');
+    final fund = cell('fund');
+    final status = FxData.text(cell('status'));
+    final rate = cell('rate');
+    return Loan(
+      id: r.$id,
+      borrower: FxCalc.borrower(
+        first: FxData.text(_cell<Object>(person, Fx.individuals, 'firstname')),
+        last: FxData.text(_cell<Object>(person, Fx.individuals, 'lastname')),
+        entity: _firm(firm),
+        account: accountName,
+      ),
+      // A loan with no status yet has not been finished (desktop:
+      // actions/loans.dart 204-206).
+      status: status.isEmpty ? 'incomplete' : status,
+      statusLabel: _label(Fx.loans, 'status', status),
+      account: accountName,
+      accountId: FxData.id(cell('account')),
+      company: person == null && firm != null,
+      mobile: mobile.isEmpty ? null : mobile,
+      principal: FxData.amount(cell('principal')),
+      rate: rate is num
+          ? rate.toDouble()
+          : rate is String
+          ? double.tryParse(rate)
+          : null,
+      term: FxData.amount(cell('repaymentTerm')),
+      unit: cell('unit') as String?,
+      installments: FxData.amount(cell('installments')),
+      measure: cell('measure') as String?,
+      compounded: cell('compounded') == true,
+      installment: FxData.amount(cell('installment')),
+      interest: FxData.amount(cell('interest')),
+      amount: FxData.amount(cell('amount')),
+      paid: FxData.amount(cell('amountPaid')),
+      processingFee: FxData.amount(cell('processingFee')),
+      processingPaid: cell('processingPaid') as bool?,
+      insurance: FxData.amount(cell('insurance')),
+      insurancePaid: cell('insurancePaid') as bool?,
+      officer: _person(officer),
+      officerId: FxData.id(officer),
+      vault: FxData.text(_cell<Object>(FxData.map(fund), Fx.funds, 'name')),
+      vaultId: FxData.id(fund),
+      issued: FxCalc.wall(cell('dateIssued')),
+      due: FxCalc.wall(cell('dueDate')),
+      updated: FxCalc.instant(r.$updatedAt),
+      row: r,
+    );
+  }
+
+  /// A company's name. The app has no keys for the companies table, so
+  /// this takes its `name`, else the name the table gives its rows.
+  static String _firm(Object? firm) {
+    final data = FxData.map(firm);
+    if (data == null) return '';
+    final named = FxData.text(data[Fx.col(Fx.entities, 'name') ?? 'name']);
+    if (named.isNotEmpty) return named;
+    try {
+      final column = Fx.table(Fx.accounts).getColumnByKey(FxData.a('entity')!);
+      final table = column is ColumnRelationship
+          ? Cells.table(column.relatedTable)
+          : null;
+      if (table == null) return '';
+      final id = FxData.id(firm) ?? '';
+      final title = Cells.title(table, data, id);
+      return title == id ? '' : title;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// An employee's name.
+  static String _person(Object? employee) {
+    final data = FxData.map(employee);
+    if (data == null) return '';
+    String part(String column) =>
+        FxData.text(_cell<Object>(data, Fx.employees, column));
+    final full = part('fullname');
+    return full.isNotEmpty
+        ? full
+        : FxCalc.borrower(first: part('firstname'), last: part('lastname'));
+  }
+
+  /// The workspace's own word for an option; empty when it has none.
+  static String _label(String table, String column, String value) {
+    if (value.isEmpty) return '';
+    try {
+      final c = Fx.table(table).getColumnByKey(Fx.col(table, column)!);
+      if ((c.options ?? const []).isEmpty) return '';
+      final label = Cells.choiceLabel(c, value);
+      return label == value ? '' : label;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  static Installment _step(aw.Row r) {
+    Object? cell(String column) =>
+        _cell<Object>(r.data, Fx.installments, column);
+    return Installment(
+      index: FxData.amount(cell('index')) ?? 0,
+      due: FxCalc.wall(cell('dueDate')),
+      balance: FxData.amount(cell('balance')),
+      amountPaid: FxData.amount(cell('amountPaid')),
+      paid: cell('paid') == true,
+      partial: cell('isPartial') == true,
+      overdue: cell('overdue') == true,
+      datePaid: FxCalc.wall(cell('datePaid')),
+    );
+  }
+
+  static Vault _vault(aw.Row r, int? activeLoans) {
+    Object? cell(String column) => _cell<Object>(r.data, Fx.funds, column);
+    final currency = FxData.map(cell('currency'));
+    final code = FxData.text(currency?[Fx.col(Fx.currencies, 'code')]);
+    return Vault(
+      id: r.$id,
+      name: FxData.text(cell('name')),
+      code: code.isNotEmpty ? code : Fx.currency?.currencyCode ?? '',
+      balance: FxData.amount(cell('balance')),
+      outstanding: FxData.amount(cell('outstanding')),
+      activeLoans: activeLoans,
+      bank: FxData.text(cell('bank')),
+      accountNumber: FxData.text(cell('accountNumber')),
+    );
+  }
+}

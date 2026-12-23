@@ -6,12 +6,33 @@ import 'package:elvendb/ui/lumen.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-class Splash extends StatelessWidget {
+class Splash extends StatefulWidget {
   const Splash({super.key});
 
-  /// How long the splash stays at the least, so the animation is seen
-  /// and not blinked past.
-  static const hold = Duration(milliseconds: 2400);
+  /// How long the splash stays at the least: long enough for the sphere
+  /// to open into the sea, which is the point of it.
+  static const hold = Duration(milliseconds: 3400);
+
+  @override
+  State<Splash> createState() => _SplashState();
+}
+
+class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
+  // On its own clock the animation rests on the sphere for seven seconds
+  // before it changes, longer than a splash lasts. So the splash walks it
+  // through: the sphere for a moment, the change, then the sea.
+  late final _run = AnimationController(vsync: this, duration: Splash.hold)
+    ..forward();
+  late final Animation<double> _shift = CurvedAnimation(
+    parent: _run,
+    curve: const Interval(.16, .84, curve: Curves.easeInOutCubic),
+  );
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +45,7 @@ class Splash extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             MorphStage(
+              shift: _shift,
               dark: dark,
               orbAt: const Offset(.5, .4),
               orbSize: .3,

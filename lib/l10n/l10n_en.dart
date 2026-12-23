@@ -1024,4 +1024,334 @@ class SEn extends S {
 
   @override
   String get hidePassword => 'Hide password';
+
+  @override
+  String get money => 'Money';
+
+  @override
+  String get finMine => 'Mine';
+
+  @override
+  String get finEveryone => 'Everyone';
+
+  @override
+  String get finCollectedToday => 'Collected today';
+
+  @override
+  String get finCollected => 'collected';
+
+  @override
+  String get finCollectionRate => 'Collection rate';
+
+  @override
+  String get finLoansDueLabel => 'Loans due';
+
+  @override
+  String get finLateLoans => 'Late loans';
+
+  @override
+  String get finHighRisk => 'High risk';
+
+  @override
+  String get finDefaulted => 'Defaulted';
+
+  @override
+  String get finDelinquent => 'Delinquent';
+
+  @override
+  String finDaysRange(int a, int b) {
+    return '$a–$b days';
+  }
+
+  @override
+  String finDaysOver(int n) {
+    return '$n+ days';
+  }
+
+  @override
+  String get finWaiting => 'Waiting';
+
+  @override
+  String get finToDisburse => 'To disburse';
+
+  @override
+  String get finPendingApproval => 'To approve';
+
+  @override
+  String get finVaults => 'Balances';
+
+  @override
+  String get finOutstanding => 'Outstanding';
+
+  @override
+  String finActiveLoans(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n active loans',
+      one: '1 active loan',
+      zero: 'No active loans',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finActiveLoansLabel => 'Active loans';
+
+  @override
+  String get finLoans => 'Loans';
+
+  @override
+  String get finNoneDue => 'No loans due today';
+
+  @override
+  String get finNoneOverdue => 'No overdue loans';
+
+  @override
+  String get finNoneHighRisk => 'No high-risk loans';
+
+  @override
+  String get finNoneDefaulted => 'No defaulted loans';
+
+  @override
+  String get finNoneDelinquent => 'No delinquent accounts';
+
+  @override
+  String get finNoneApproved => 'Nothing is waiting to be disbursed';
+
+  @override
+  String get finNonePending => 'Nothing is waiting for approval';
+
+  @override
+  String finDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String finDaysOverdue(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days late',
+      one: '1 day late',
+      zero: 'Late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finApprovedOn(String date) {
+    return 'Approved $date';
+  }
+
+  @override
+  String finSubmittedOn(String date) {
+    return 'Submitted $date';
+  }
+
+  @override
+  String get finStatusIncomplete => 'Incomplete';
+
+  @override
+  String get finStatusOngoing => 'Ongoing';
+
+  @override
+  String get finStatusCleared => 'Cleared';
+
+  @override
+  String get finStatusTerminated => 'Terminated';
+
+  @override
+  String get finStatusRejected => 'Rejected';
+
+  @override
+  String get finStatusArchived => 'Archived';
+
+  @override
+  String get finCurrentBalance => 'Current balance';
+
+  @override
+  String finPaidOf(String paid, String total) {
+    return '$paid paid of $total';
+  }
+
+  @override
+  String get finTerms => 'Terms';
+
+  @override
+  String get finPrincipal => 'Principal';
+
+  @override
+  String get finAnnualRate => 'Annual rate';
+
+  @override
+  String get finCompound => 'compound';
+
+  @override
+  String get finTerm => 'Term';
+
+  @override
+  String get finInstallments => 'Installments';
+
+  @override
+  String get finInstallment => 'Installment';
+
+  @override
+  String get finInterest => 'Interest';
+
+  @override
+  String get finTotal => 'Total to repay';
+
+  @override
+  String finWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finQuarters(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n quarters',
+      one: '1 quarter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finYears(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finWeekly => 'weekly';
+
+  @override
+  String get finMonthly => 'monthly';
+
+  @override
+  String get finQuarterly => 'quarterly';
+
+  @override
+  String get finYearly => 'yearly';
+
+  @override
+  String get finFees => 'Fees';
+
+  @override
+  String get finProcessingFee => 'Processing fee';
+
+  @override
+  String get finInsuranceFee => 'Insurance fee';
+
+  @override
+  String get finPaid => 'Paid';
+
+  @override
+  String get finNotPaid => 'Not paid';
+
+  @override
+  String get finOfficer => 'Loan officer';
+
+  @override
+  String get finVault => 'Vault';
+
+  @override
+  String get finIssued => 'Issued';
+
+  @override
+  String get finNextDue => 'Next due';
+
+  @override
+  String get finSchedule => 'Schedule';
+
+  @override
+  String finPaidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String finPaidSoFar(String amount) {
+    return '$amount paid';
+  }
+
+  @override
+  String get finNoSchedule => 'The schedule appears once the loan is paid out.';
+
+  @override
+  String get finScheduleFailed => 'Couldn\'t load the schedule';
+
+  @override
+  String get finBalance => 'Balance';
+
+  @override
+  String get finThisMonth => 'This month';
+
+  @override
+  String get finRevenue => 'Revenue';
+
+  @override
+  String get finSpend => 'Expenditure';
+
+  @override
+  String get finCashFlow => 'Cash flow';
+
+  @override
+  String get finLast12 => 'Last 12 months';
+
+  @override
+  String get finFlowFailed => 'Couldn\'t load the cash flow';
+
+  @override
+  String get finDueFromLoans => 'Due from loans today';
+
+  @override
+  String finRepayDue(String name) {
+    return '$name has a repayment due today';
+  }
+
+  @override
+  String finLoanOverdue(String name) {
+    return '$name is behind on a loan';
+  }
+
+  @override
+  String get finCopyNumber => 'Copy number';
+
+  @override
+  String get finNoVaults => 'No vaults yet';
+
+  @override
+  String finDueTodayAmount(String amount) {
+    return '$amount due today';
+  }
+
+  @override
+  String get finRepaid => 'Paid';
+
+  @override
+  String get finDueSince => 'Due since';
 }

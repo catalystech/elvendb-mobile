@@ -1725,6 +1725,522 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get hidePassword;
+
+  /// No description provided for @money.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get money;
+
+  /// No description provided for @finMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get finMine;
+
+  /// No description provided for @finEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get finEveryone;
+
+  /// No description provided for @finCollectedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected today'**
+  String get finCollectedToday;
+
+  /// No description provided for @finCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'collected'**
+  String get finCollected;
+
+  /// No description provided for @finCollectionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection rate'**
+  String get finCollectionRate;
+
+  /// No description provided for @finLoansDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans due'**
+  String get finLoansDueLabel;
+
+  /// No description provided for @finLateLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Late loans'**
+  String get finLateLoans;
+
+  /// No description provided for @finHighRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'High risk'**
+  String get finHighRisk;
+
+  /// No description provided for @finDefaulted.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaulted'**
+  String get finDefaulted;
+
+  /// No description provided for @finDelinquent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delinquent'**
+  String get finDelinquent;
+
+  /// No description provided for @finDaysRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{a}–{b} days'**
+  String finDaysRange(int a, int b);
+
+  /// No description provided for @finDaysOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}+ days'**
+  String finDaysOver(int n);
+
+  /// No description provided for @finWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get finWaiting;
+
+  /// No description provided for @finToDisburse.
+  ///
+  /// In en, this message translates to:
+  /// **'To disburse'**
+  String get finToDisburse;
+
+  /// No description provided for @finPendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'To approve'**
+  String get finPendingApproval;
+
+  /// No description provided for @finVaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Balances'**
+  String get finVaults;
+
+  /// No description provided for @finOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get finOutstanding;
+
+  /// No description provided for @finActiveLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No active loans} =1{1 active loan} other{{n} active loans}}'**
+  String finActiveLoans(int n);
+
+  /// No description provided for @finActiveLoansLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active loans'**
+  String get finActiveLoansLabel;
+
+  /// No description provided for @finLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get finLoans;
+
+  /// No description provided for @finNoneDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans due today'**
+  String get finNoneDue;
+
+  /// No description provided for @finNoneOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'No overdue loans'**
+  String get finNoneOverdue;
+
+  /// No description provided for @finNoneHighRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'No high-risk loans'**
+  String get finNoneHighRisk;
+
+  /// No description provided for @finNoneDefaulted.
+  ///
+  /// In en, this message translates to:
+  /// **'No defaulted loans'**
+  String get finNoneDefaulted;
+
+  /// No description provided for @finNoneDelinquent.
+  ///
+  /// In en, this message translates to:
+  /// **'No delinquent accounts'**
+  String get finNoneDelinquent;
+
+  /// No description provided for @finNoneApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting to be disbursed'**
+  String get finNoneApproved;
+
+  /// No description provided for @finNonePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for approval'**
+  String get finNonePending;
+
+  /// No description provided for @finDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String finDueOn(String date);
+
+  /// No description provided for @finDaysOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Late} =1{1 day late} other{{n} days late}}'**
+  String finDaysOverdue(int n);
+
+  /// No description provided for @finApprovedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved {date}'**
+  String finApprovedOn(String date);
+
+  /// No description provided for @finSubmittedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted {date}'**
+  String finSubmittedOn(String date);
+
+  /// No description provided for @finStatusIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get finStatusIncomplete;
+
+  /// No description provided for @finStatusOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get finStatusOngoing;
+
+  /// No description provided for @finStatusCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get finStatusCleared;
+
+  /// No description provided for @finStatusTerminated.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminated'**
+  String get finStatusTerminated;
+
+  /// No description provided for @finStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get finStatusRejected;
+
+  /// No description provided for @finStatusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get finStatusArchived;
+
+  /// No description provided for @finCurrentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current balance'**
+  String get finCurrentBalance;
+
+  /// No description provided for @finPaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid of {total}'**
+  String finPaidOf(String paid, String total);
+
+  /// No description provided for @finTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get finTerms;
+
+  /// No description provided for @finPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Principal'**
+  String get finPrincipal;
+
+  /// No description provided for @finAnnualRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual rate'**
+  String get finAnnualRate;
+
+  /// No description provided for @finCompound.
+  ///
+  /// In en, this message translates to:
+  /// **'compound'**
+  String get finCompound;
+
+  /// No description provided for @finTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Term'**
+  String get finTerm;
+
+  /// No description provided for @finInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get finInstallments;
+
+  /// No description provided for @finInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment'**
+  String get finInstallment;
+
+  /// No description provided for @finInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get finInterest;
+
+  /// No description provided for @finTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to repay'**
+  String get finTotal;
+
+  /// No description provided for @finWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 week} other{{n} weeks}}'**
+  String finWeeks(int n);
+
+  /// No description provided for @finMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 month} other{{n} months}}'**
+  String finMonths(int n);
+
+  /// No description provided for @finQuarters.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 quarter} other{{n} quarters}}'**
+  String finQuarters(int n);
+
+  /// No description provided for @finYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 year} other{{n} years}}'**
+  String finYears(int n);
+
+  /// No description provided for @finWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get finWeekly;
+
+  /// No description provided for @finMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'monthly'**
+  String get finMonthly;
+
+  /// No description provided for @finQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'quarterly'**
+  String get finQuarterly;
+
+  /// No description provided for @finYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'yearly'**
+  String get finYearly;
+
+  /// No description provided for @finFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get finFees;
+
+  /// No description provided for @finProcessingFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing fee'**
+  String get finProcessingFee;
+
+  /// No description provided for @finInsuranceFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance fee'**
+  String get finInsuranceFee;
+
+  /// No description provided for @finPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get finPaid;
+
+  /// No description provided for @finNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get finNotPaid;
+
+  /// No description provided for @finOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan officer'**
+  String get finOfficer;
+
+  /// No description provided for @finVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get finVault;
+
+  /// No description provided for @finIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get finIssued;
+
+  /// No description provided for @finNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get finNextDue;
+
+  /// No description provided for @finSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get finSchedule;
+
+  /// No description provided for @finPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String finPaidOn(String date);
+
+  /// No description provided for @finPaidSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid'**
+  String finPaidSoFar(String amount);
+
+  /// No description provided for @finNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule appears once the loan is paid out.'**
+  String get finNoSchedule;
+
+  /// No description provided for @finScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the schedule'**
+  String get finScheduleFailed;
+
+  /// No description provided for @finBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get finBalance;
+
+  /// No description provided for @finThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get finThisMonth;
+
+  /// No description provided for @finRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get finRevenue;
+
+  /// No description provided for @finSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenditure'**
+  String get finSpend;
+
+  /// No description provided for @finCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get finCashFlow;
+
+  /// No description provided for @finLast12.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get finLast12;
+
+  /// No description provided for @finFlowFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cash flow'**
+  String get finFlowFailed;
+
+  /// No description provided for @finDueFromLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Due from loans today'**
+  String get finDueFromLoans;
+
+  /// No description provided for @finRepayDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has a repayment due today'**
+  String finRepayDue(String name);
+
+  /// No description provided for @finLoanOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is behind on a loan'**
+  String finLoanOverdue(String name);
+
+  /// No description provided for @finCopyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get finCopyNumber;
+
+  /// No description provided for @finNoVaults.
+  ///
+  /// In en, this message translates to:
+  /// **'No vaults yet'**
+  String get finNoVaults;
+
+  /// No description provided for @finDueTodayAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due today'**
+  String finDueTodayAmount(String amount);
+
+  /// No description provided for @finRepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get finRepaid;
+
+  /// No description provided for @finDueSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Due since'**
+  String get finDueSince;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

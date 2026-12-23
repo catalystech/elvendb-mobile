@@ -1,9 +1,12 @@
 // The signed-in app: its pages and the bar along the bottom that moves
 // between them. The installed apps are not listed anywhere: Projects
-// becomes Work and Human Resources becomes People, each a page of its
-// own, and what they have to say shows up on Home.
+// becomes Work, Finaxt becomes Money and Human Resources becomes People,
+// each a page of its own, and what they have to say shows up on Home.
 import 'package:elvendb/base/files_page.dart';
 import 'package:elvendb/base/tables_page.dart';
+import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/finaxt/money_page.dart';
+import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/people_page.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
@@ -94,9 +97,11 @@ class _ShellState extends State<Shell> {
     final s = S.of(context);
     final hr = hasApp(Hr.appId);
     final pm = hasApp(Pm.appId);
+    // Money is for those whose role shows them loans or vaults.
+    final fx = hasApp(Fx.appId) && MoneyRepo.access.enter;
     // With no app to work in, the workspace's own tables and files are
     // what the phone is for, so they take the bar.
-    final base = !hr && !pm;
+    final base = !hr && !pm && !fx;
 
     final pages = <(String, String, IconData, IconData, Widget)>[
       (
@@ -132,6 +137,14 @@ class _ShellState extends State<Shell> {
           Iconsax.note_2_outline,
           Iconsax.note_2_bold,
           const WorkPage(),
+        ),
+      if (fx)
+        (
+          'money',
+          s.money,
+          Iconsax.wallet_3_outline,
+          Iconsax.wallet_3_bold,
+          const MoneyPage(),
         ),
       if (hr)
         (

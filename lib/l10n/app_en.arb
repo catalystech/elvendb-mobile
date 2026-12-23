@@ -737,5 +737,216 @@
   "upNext": "Up next",
   "seeAll": "See all",
   "showPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "money": "Money",
+  "finMine": "Mine",
+  "finEveryone": "Everyone",
+  "finCollectedToday": "Collected today",
+  "finCollected": "collected",
+  "finCollectionRate": "Collection rate",
+  "finLoansDueLabel": "Loans due",
+  "finLateLoans": "Late loans",
+  "finHighRisk": "High risk",
+  "finDefaulted": "Defaulted",
+  "finDelinquent": "Delinquent",
+  "finDaysRange": "{a}–{b} days",
+  "@finDaysRange": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "finDaysOver": "{n}+ days",
+  "@finDaysOver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finWaiting": "Waiting",
+  "finToDisburse": "To disburse",
+  "finPendingApproval": "To approve",
+  "finVaults": "Balances",
+  "finOutstanding": "Outstanding",
+  "finActiveLoans": "{n, plural, =0{No active loans} =1{1 active loan} other{{n} active loans}}",
+  "@finActiveLoans": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finActiveLoansLabel": "Active loans",
+  "finLoans": "Loans",
+  "finNoneDue": "No loans due today",
+  "finNoneOverdue": "No overdue loans",
+  "finNoneHighRisk": "No high-risk loans",
+  "finNoneDefaulted": "No defaulted loans",
+  "finNoneDelinquent": "No delinquent accounts",
+  "finNoneApproved": "Nothing is waiting to be disbursed",
+  "finNonePending": "Nothing is waiting for approval",
+  "finDueOn": "Due {date}",
+  "@finDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finDaysOverdue": "{n, plural, =0{Late} =1{1 day late} other{{n} days late}}",
+  "@finDaysOverdue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finApprovedOn": "Approved {date}",
+  "@finApprovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finSubmittedOn": "Submitted {date}",
+  "@finSubmittedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finStatusIncomplete": "Incomplete",
+  "finStatusOngoing": "Ongoing",
+  "finStatusCleared": "Cleared",
+  "finStatusTerminated": "Terminated",
+  "finStatusRejected": "Rejected",
+  "finStatusArchived": "Archived",
+  "finCurrentBalance": "Current balance",
+  "finPaidOf": "{paid} paid of {total}",
+  "@finPaidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "finTerms": "Terms",
+  "finPrincipal": "Principal",
+  "finAnnualRate": "Annual rate",
+  "finCompound": "compound",
+  "finTerm": "Term",
+  "finInstallments": "Installments",
+  "finInstallment": "Installment",
+  "finInterest": "Interest",
+  "finTotal": "Total to repay",
+  "finWeeks": "{n, plural, =1{1 week} other{{n} weeks}}",
+  "@finWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finMonths": "{n, plural, =1{1 month} other{{n} months}}",
+  "@finMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finQuarters": "{n, plural, =1{1 quarter} other{{n} quarters}}",
+  "@finQuarters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finYears": "{n, plural, =1{1 year} other{{n} years}}",
+  "@finYears": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finWeekly": "weekly",
+  "finMonthly": "monthly",
+  "finQuarterly": "quarterly",
+  "finYearly": "yearly",
+  "finFees": "Fees",
+  "finProcessingFee": "Processing fee",
+  "finInsuranceFee": "Insurance fee",
+  "finPaid": "Paid",
+  "finNotPaid": "Not paid",
+  "finOfficer": "Loan officer",
+  "finVault": "Vault",
+  "finIssued": "Issued",
+  "finNextDue": "Next due",
+  "finSchedule": "Schedule",
+  "finPaidOn": "Paid {date}",
+  "@finPaidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finPaidSoFar": "{amount} paid",
+  "@finPaidSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finNoSchedule": "The schedule appears once the loan is paid out.",
+  "finScheduleFailed": "Couldn't load the schedule",
+  "finBalance": "Balance",
+  "finThisMonth": "This month",
+  "finRevenue": "Revenue",
+  "finSpend": "Expenditure",
+  "finCashFlow": "Cash flow",
+  "finLast12": "Last 12 months",
+  "finFlowFailed": "Couldn't load the cash flow",
+  "finDueFromLoans": "Due from loans today",
+  "finRepayDue": "{name} has a repayment due today",
+  "@finRepayDue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finLoanOverdue": "{name} is behind on a loan",
+  "@finLoanOverdue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finCopyNumber": "Copy number",
+  "finNoVaults": "No vaults yet",
+  "finDueTodayAmount": "{amount} due today",
+  "@finDueTodayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finRepaid": "Paid",
+  "finDueSince": "Due since"
 }

@@ -44,7 +44,8 @@ class Core with ChangeNotifier {
   late Realtime realtime;
   late Functions functions;
 
-  late SharedPreferences prefs;
+  // Unset in the demo, which keeps nothing between runs.
+  SharedPreferences? prefs;
 
   /// 'light', 'dark' or 'system'.
   String mode = 'light';
@@ -85,7 +86,7 @@ class Core with ChangeNotifier {
   ApiRes? lastLoadError;
 
   Future<void> initialize() async {
-    prefs = await SharedPreferences.getInstance();
+    final prefs = this.prefs = await SharedPreferences.getInstance();
     client = Client(endPoint: Environment.endpoint).setProject(Environment.app);
     teams = Teams(client);
     storage = Storage(client);
@@ -223,6 +224,9 @@ class Core with ChangeNotifier {
     return ApiRes();
   }
 
+  /// Tells the app that who is signed in has changed.
+  void announce() => notifyListeners();
+
   Future<void> logout() async {
     await _endSession();
     authed = false;
@@ -243,7 +247,7 @@ class Core with ChangeNotifier {
   };
 
   void changeLanguage(String lang) {
-    prefs.setString('lang', lang);
+    prefs?.setString('lang', lang);
     locale = Locale(lang);
     notifyListeners();
   }
@@ -254,7 +258,7 @@ class Core with ChangeNotifier {
       ThemeMode.light => 'light',
       _ => 'system',
     };
-    prefs.setString('mode', mode);
+    prefs?.setString('mode', mode);
     notifyListeners();
   }
 

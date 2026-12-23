@@ -3,6 +3,10 @@ import 'dart:async';
 // Home: the things that need this person, one card at a time with the
 // action on the card, then what is due today.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/finaxt/money_parts.dart';
+import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/base_board.dart';
@@ -78,13 +82,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _drop(LeaveAsk ask) {
-    final feed = _feed!;
-    final left = [
-      for (final a in feed.asks)
-        if (a.id != ask.id) a,
-    ];
+    final feed = _feed!.without(ask);
+    final left = feed.asks;
     setState(() {
-      _feed = HomeFeed(asks: left, due: feed.due, failed: feed.failed);
+      _feed = feed;
       _at = _at.clamp(0, left.isEmpty ? 0 : left.length - 1);
       _deciding = null;
     });
@@ -185,7 +186,10 @@ class _HomePageState extends State<HomePage> {
     final work = _work;
     final lang = Localizations.localeOf(context).languageCode;
     final now = DateTime.now();
-    final base = !hasApp(Hr.appId) && !hasApp(Pm.appId);
+    final base =
+        !hasApp(Hr.appId) &&
+        !hasApp(Pm.appId) &&
+        !(hasApp(Fx.appId) && MoneyRepo.access.enter);
     final today = DateFormat(
       lang == 'zh' ? 'M月d日 EEEE' : 'EEEE, d MMMM',
       lang,
@@ -207,6 +211,24 @@ class _HomePageState extends State<HomePage> {
     final kinds = people?.kinds.where((k) => k.limited).toList() ?? const [];
     final late =
         work?.tasks.where((t) => t.bucket(workToday()) == 'late').length ?? 0;
+    // Lending: the day's dues lead the page when no clock does; beside
+    // a clock they are one more tile.
+    final book = feed?.money?.book;
+    final slab = people != null && people.everyone.isNotEmpty;
+    final lateLoans = book == null
+        ? 0
+        : [
+            LoanList.overdue,
+            LoanList.highRisk,
+            LoanList.defaulted,
+            LoanList.delinquent,
+          ].fold<int>(0, (n, l) => n + book.of(l).length);
+    final waitingLoans = book == null
+        ? 0
+        : book.of(LoanList.approved).length + book.of(LoanList.pending).length;
+    final stats = (work != null ? 1 : 0) + (kinds.isNotEmpty ? 1 : 0);
+    void toMoney() => widget.onTab?.call('money');
+    final fxHue = Deck.appHue(Fx.appId, Deck.brightnessOf(context));
 
     return Stack(
       children: [
@@ -256,7 +278,10 @@ class _HomePageState extends State<HomePage> {
                     if (feed != null)
                       _Bell(
                         label: s.notifications,
-                        unread: feed.asks.isNotEmpty || feed.due.isNotEmpty,
+                        unread:
+                            feed.asks.isNotEmpty ||
+                            feed.due.isNotEmpty ||
+                            feed.loans.isNotEmpty,
                         onPressed: () => Navigator.of(context).push(
                           deckRoute(builder: (_) => InboxPage(feed: feed)),
                         ),
@@ -299,11 +324,18 @@ class _HomePageState extends State<HomePage> {
                     child: DeckLoading(),
                   )
                 else ...[
-                  if (people != null && people.everyone.isNotEmpty) ...[
+                  if (slab) ...[
                     _Today(people: people, busy: _clocking, onClock: _clock),
                     const SizedBox(height: 12),
+                  ] else if (book != null) ...[
+                    MoneyHero(book: book, onTap: toMoney),
+                    const SizedBox(height: 12),
                   ],
-                  if (work != null || kinds.isNotEmpty) ...[
+                  // Beside a clock, lending only joins this row to fill a
+                  // gap in it; on its own it would leave the row empty.
+                  if (work != null ||
+                      kinds.isNotEmpty ||
+                      (book != null && !slab)) ...[
                     IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,8 +371,59 @@ class _HomePageState extends State<HomePage> {
                                 onTap: () => openRequestLeave(context),
                               ),
                             ),
+                          // A tile of lending fills a row that would
+                          // otherwise be one short, or empty.
+                          if (book != null && slab && stats == 1) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _Stat(
+                                icon: Iconsax.wallet_3_outline,
+                                hue: fxHue,
+                                figure: fxMoney(book.amountDue),
+                                label: s.finDueFromLoans,
+                                note: lateLoans > 0
+                                    ? s.overdueCount(lateLoans)
+                                    : null,
+                                onTap: toMoney,
+                              ),
+                            ),
+                          ],
+                          if (book != null && !slab && stats != 2) ...[
+                            if (stats == 1) const SizedBox(width: 12),
+                            Expanded(
+                              child: _Stat(
+                                icon: Iconsax.danger_outline,
+                                hue: fxHue,
+                                figure: '$lateLoans',
+                                label: s.finLateLoans,
+                                onTap: toMoney,
+                              ),
+                            ),
+                            if (stats == 0) ...[
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _Stat(
+                                  // The hourglass is for what waits,
+                                  // here as on the Money page.
+                                  icon: Iconsax.timer_outline,
+                                  hue: fxHue,
+                                  figure: '$waitingLoans',
+                                  label: s.finWaiting,
+                                  onTap: toMoney,
+                                ),
+                              ),
+                            ],
+                          ],
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (book != null && slab && stats != 1) ...[
+                    _MoneyRow(
+                      amount: fxMoney(book.amountDue),
+                      late: lateLoans,
+                      onTap: toMoney,
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -411,7 +494,8 @@ class _HomePageState extends State<HomePage> {
                     )
                   else if (feed.due.isEmpty &&
                       people == null &&
-                      work == null) ...[
+                      work == null &&
+                      book == null) ...[
                     Text(s.allClear, style: DeckText.headline(d)),
                     const SizedBox(height: 8),
                     Text(
@@ -456,6 +540,8 @@ class _HomePageState extends State<HomePage> {
                   if (!feed.failed &&
                       feed.asks.isEmpty &&
                       feed.due.isEmpty &&
+                      feed.loans.isEmpty &&
+                      lateLoans == 0 &&
                       (base ||
                           ((work == null || !work.tasks.any((t) => t.open)) &&
                               (people == null ||
@@ -858,34 +944,96 @@ class _Stat extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: figure),
-                  if (of != null)
-                    TextSpan(
-                      text: ' / $of',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: -.2,
-                        color: d.muted,
+            // An amount of money can be wider than the tile.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: figure),
+                    if (of != null)
+                      TextSpan(
+                        text: ' / $of',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -.2,
+                          color: d.muted,
+                        ),
                       ),
-                    ),
-                ],
-              ),
-              style: TextStyle(
-                fontSize: 34,
-                height: 1,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -1.4,
-                color: d.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                  ],
+                ),
+                style: TextStyle(
+                  fontSize: 34,
+                  height: 1,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -1.4,
+                  color: d.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
             const SizedBox(height: 6),
             Text(label, style: DeckText.small(d)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lending in one line, beside the other tiles: what falls due today
+/// and how many loans are late. Opens Money.
+class _MoneyRow extends StatelessWidget {
+  const _MoneyRow({
+    required this.amount,
+    required this.late,
+    required this.onTap,
+  });
+
+  final String amount;
+  final int late;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    return Semantics(
+      button: true,
+      child: Tap(
+        onTap: onTap,
+        child: Tray(
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          child: Row(
+            children: [
+              HueDisc(
+                icon: Iconsax.wallet_3_outline,
+                hue: Deck.appHue(Fx.appId, Deck.brightnessOf(context)),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Figure(amount, size: 22),
+                    const SizedBox(height: 3),
+                    Text(s.finDueFromLoans, style: DeckText.small(d)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              if (late > 0)
+                DeckPill(
+                  s.overdueCount(late),
+                  color: d.warmSoft,
+                  onColor: d.onWarmSoft,
+                ),
+              const SizedBox(width: 6),
+              Icon(Iconsax.arrow_right_3_outline, size: 18, color: d.muted),
+            ],
+          ),
         ),
       ),
     );

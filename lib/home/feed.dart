@@ -4,6 +4,9 @@
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/helpers/access.dart';
 import 'package:elvendb/apps/hr/checkin.dart';
 import 'package:elvendb/apps/hr/geofence.dart';
@@ -60,11 +63,81 @@ class DueTask {
   final int steps;
 }
 
+/// A loan of this person's with money due today, or newly overdue.
+class LoanNote {
+  LoanNote({
+    required this.id,
+    required this.borrower,
+    required this.late,
+    this.account = '',
+    this.amount,
+  });
+
+  final String id;
+  final String borrower;
+  final bool late;
+  final String account;
+
+  /// What is due, in minor units: the installment, or for a late loan
+  /// all that is still owed.
+  final int? amount;
+}
+
 class HomeFeed {
-  HomeFeed({this.asks = const [], this.due = const [], this.failed = false});
+  HomeFeed({
+    this.asks = const [],
+    this.due = const [],
+    this.loans = const [],
+    this.money,
+    this.failed = false,
+  });
 
   final List<LeaveAsk> asks;
   final List<DueTask> due;
+  final List<LoanNote> loans;
+
+  /// The day's lending figures, for Home's tile; null when Finaxt is not
+  /// installed or the person's role does not show them loans.
+  final Money? money;
+
+  /// The feed with [ask] answered and gone.
+  HomeFeed without(LeaveAsk ask) => HomeFeed(
+    asks: [
+      for (final a in asks)
+        if (a.id != ask.id) a,
+    ],
+    due: due,
+    loans: loans,
+    money: money,
+    failed: failed,
+  );
+
+  /// The loans Home and the inbox speak up about: those due today and
+  /// those that went overdue in the last few days. Only a person's own;
+  /// someone looking at every officer's has the Money page for that.
+  static List<LoanNote> notes(Money? money, DateTime now) {
+    final book = money?.book;
+    if (book == null || money!.everyone) return const [];
+    return [
+      for (final l in book.of(LoanList.due))
+        LoanNote(
+          id: l.id,
+          borrower: l.borrower,
+          late: false,
+          account: l.account,
+          amount: l.installment,
+        ),
+      for (final l in book.of(LoanList.overdue))
+        if (l.daysLate(now) <= FxCalc.freshDays && !l.dueOn(now))
+          LoanNote(
+            id: l.id,
+            borrower: l.borrower,
+            late: true,
+            account: l.account,
+            amount: l.balance,
+          ),
+    ];
+  }
 
   /// Something could not be read; what is here may not be everything.
   final bool failed;
@@ -73,6 +146,7 @@ class HomeFeed {
     var failed = false;
     var asks = <LeaveAsk>[];
     var due = <DueTask>[];
+    Money? money;
     final central = Core.instance.central;
     if (central.appInstalled(Hr.appId)) {
       try {
@@ -93,7 +167,21 @@ class HomeFeed {
         failed = true;
       }
     }
-    return HomeFeed(asks: asks, due: due, failed: failed);
+    if (central.appInstalled(Fx.appId) && MoneyRepo.access.loans) {
+      try {
+        money = await MoneyRepo.book();
+        if (money.bookFailed) failed = true;
+      } catch (_) {
+        failed = true;
+      }
+    }
+    return HomeFeed(
+      asks: asks,
+      due: due,
+      loans: notes(money, fxNow()),
+      money: money,
+      failed: failed,
+    );
   }
 
   static Future<List<LeaveAsk>> _leaveAsks() async {

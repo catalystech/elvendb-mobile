@@ -1,5 +1,8 @@
 // Notifications. In this phase they are worked out from what is waiting
 // and what is due, each time the page opens; nothing is stored or pushed.
+import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/finaxt/loan_page.dart';
+import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/projects/keys.dart';
@@ -21,7 +24,7 @@ class InboxPage extends StatelessWidget {
     final d = Deck.of(context);
     final s = S.of(context);
     final b = Deck.brightnessOf(context);
-    final empty = feed.asks.isEmpty && feed.due.isEmpty;
+    final empty = feed.asks.isEmpty && feed.due.isEmpty && feed.loans.isEmpty;
 
     Widget mark(IconData icon, String appId) => Container(
       width: 44,
@@ -81,6 +84,20 @@ class InboxPage extends StatelessWidget {
                 subtitle: t.project,
                 onTap: () => Navigator.of(context).pushReplacement(
                   deckRoute(builder: (_) => TaskPage(taskId: t.id)),
+                ),
+              ),
+            for (final l in feed.loans)
+              DeckRow(
+                leading: mark(Iconsax.wallet_3_outline, Fx.appId),
+                title: l.late
+                    ? s.finLoanOverdue(l.borrower)
+                    : s.finRepayDue(l.borrower),
+                subtitle: [
+                  if (l.amount != null) fxMoney(l.amount),
+                  l.account,
+                ].where((x) => x.isNotEmpty).join(' · '),
+                onTap: () => Navigator.of(context).pushReplacement(
+                  deckRoute(builder: (_) => LoanPage(loanId: l.id)),
                 ),
               ),
           ],

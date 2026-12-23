@@ -145,4 +145,10 @@ class Iconsax {
   static const note_2_bold = IconData(0xfd54, fontFamily: 'Iconsax');
   static const eye_outline = IconData(0xecea, fontFamily: 'Iconsax');
   static const eye_slash_outline = IconData(0xeceb, fontFamily: 'Iconsax');
+  static const wallet_3_outline = IconData(0xef19, fontFamily: 'Iconsax');
+  static const wallet_3_bold = IconData(0xfe7d, fontFamily: 'Iconsax');
+  static const strongbox_outline = IconData(0xeebc, fontFamily: 'Iconsax');
+  static const card_send_outline = IconData(0xec52, fontFamily: 'Iconsax');
+  static const danger_outline = IconData(0xec99, fontFamily: 'Iconsax');
+  static const timer_outline = IconData(0xeedc, fontFamily: 'Iconsax');
 }

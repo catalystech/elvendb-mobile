@@ -2,6 +2,7 @@
 // light rolling in underneath.
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/config/environment.dart';
+import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
@@ -32,6 +33,12 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   Future<void> _submit() async {
+    // The demo has no server to ask, so the button simply lets you in.
+    if (kDemo) {
+      Demo.signIn();
+      Core.instance.announce();
+      return;
+    }
     final s = S.of(context);
     final email = _email.text.trim();
     if (email.isEmpty || _password.text.isEmpty) {
