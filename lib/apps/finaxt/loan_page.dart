@@ -1,6 +1,9 @@
-// A loan, to read: who it is to, what is left and how far along it is,
-// its terms and fees, and every installment of its schedule.
-import 'package:elvendb/apps/finaxt/data.dart';
+// A loan: who it is to, what is left and how far along it is, its terms
+// and fees, and every installment of its schedule. Along the bottom,
+// the one thing this person may do to it from the phone: take a
+// repayment, or approve it.
+import 'package:elvendb/apps/finaxt/loan_actions.dart';
+import 'package:elvendb/apps/finaxt/loan_sheets.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -29,24 +32,85 @@ class _LoanPageState extends State<LoanPage> {
   LoanDetail? _detail;
   bool _failed = false;
 
+  /// Something was just done to the loan and it has not been read
+  /// again yet: nothing more is offered until it has.
+  bool _stale = false;
+
+  /// A sheet is up; a second tap does not open another over it.
+  bool _asking = false;
+
+  /// Counts the reads, so an answer to an older one is dropped.
+  int _asked = 0;
+
   @override
   void initState() {
     super.initState();
     _load();
+    // Whatever was done to a loan from this phone, and however the
+    // sheet that did it was put away, the loan is read again before
+    // anything more is offered.
+    MoneyRepo.changes.addListener(_moved);
+  }
+
+  @override
+  void dispose() {
+    MoneyRepo.changes.removeListener(_moved);
+    super.dispose();
+  }
+
+  void _moved() {
+    if (!mounted) return;
+    setState(() => _stale = true);
+    _load();
   }
 
   Future<void> _load() async {
+    final asked = ++_asked;
+    if (_failed) setState(() => _failed = false);
     try {
       final got = await MoneyRepo.loan(widget.loanId);
-      if (!mounted) return;
+      if (!mounted || asked != _asked) return;
       setState(() {
         _detail = got;
         _loan = got.loan;
         _failed = false;
+        _stale = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && asked == _asked) setState(() => _failed = true);
     }
+  }
+
+  Future<void> _pay() async {
+    final detail = _detail;
+    if (detail == null || _asking) return;
+    final s = S.of(context);
+    if (!detail.funded) return deckToast(context, s.finPayNoFund);
+    _asking = true;
+    final ended = await recordPayment(context, detail);
+    _asking = false;
+    if (!mounted) return;
+    // The loan is read again by _moved, which hears of every attempt.
+    if (ended == PayState.done) deckToast(context, s.finPayRecorded);
+  }
+
+  Future<void> _approve() async {
+    final loan = _loan;
+    if (loan == null || _asking) return;
+    final s = S.of(context);
+    _asking = true;
+    final ended = await approveLoan(context, loan);
+    _asking = false;
+    if (ended == null || !mounted) return;
+    deckToast(context, switch (ended) {
+      ApproveState.done => s.finApproved,
+      ApproveState.moved => s.finApproveMoved,
+      ApproveState.denied => s.finApproveDenied,
+      ApproveState.failed => s.finApproveFailed,
+    });
+    // _moved reads the loan again after a write; a refusal made no
+    // write, and the loan is read again all the same.
+    if (ended == ApproveState.denied) _moved();
   }
 
   void _copy(String number) {
@@ -62,6 +126,38 @@ class _LoanPageState extends State<LoanPage> {
     final detail = _detail;
     final (pill, onPill) = statusPill(d, loan?.status ?? '');
 
+    // What can be done, once the loan has been read from the server;
+    // what a list handed over is not acted on.
+    Widget? action;
+    if (_stale && _failed) {
+      // Something was done and the loan could not be read again: what
+      // is on the page is from before, and says so.
+      action = MoneyRetry(onRetry: _load);
+    } else if (detail != null && !_stale) {
+      if (detail.canApprove) {
+        action = DeckButton(
+          label: s.approve,
+          height: 56,
+          radius: 20,
+          onPressed: _approve,
+        );
+      } else if (detail.canPay && !detail.scheduleFailed) {
+        action = detail.current != null
+            ? DeckButton(
+                label: s.finRecordPayment,
+                height: 56,
+                radius: 20,
+                onPressed: _pay,
+              )
+            : SizedBox(
+                height: 40,
+                child: Center(
+                  child: Text(s.finNoOutstanding, style: DeckText.small(d)),
+                ),
+              );
+      }
+    }
+
     final Widget body;
     if (loan == null) {
       body = _failed
@@ -74,7 +170,7 @@ class _LoanPageState extends State<LoanPage> {
             )
           : const DeckLoading();
     } else {
-      final lines = _terms(context, loan);
+      final lines = loanTerms(context, loan);
       final fees = [
         if (loan.processingFee != null)
           (s.finProcessingFee, loan.processingFee!, loan.processingPaid),
@@ -94,7 +190,7 @@ class _LoanPageState extends State<LoanPage> {
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
+          padding: EdgeInsets.fromLTRB(20, 18, 20, action == null ? 40 : 28),
           children: [
             Row(
               children: [
@@ -224,53 +320,45 @@ class _LoanPageState extends State<LoanPage> {
                   DeckPill(loanStatus(s, loan), color: pill, onColor: onPill),
               ],
             ),
-            Expanded(child: body),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(child: body),
+                  // The list runs out softly above the button.
+                  if (action != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 22,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [d.ground.withValues(alpha: 0), d.ground],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (action != null)
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: 16),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                  child: action,
+                ),
+              ),
           ],
         ),
       ),
     );
-  }
-
-  /// The terms the role may read, as label and value.
-  List<(String, String)> _terms(BuildContext context, Loan loan) {
-    final s = S.of(context);
-    String span(int n, String? unit) => switch (LoanPeriod.byName(unit)) {
-      LoanPeriod.week => s.finWeeks(n),
-      LoanPeriod.month => s.finMonths(n),
-      LoanPeriod.quarter => s.finQuarters(n),
-      LoanPeriod.year => s.finYears(n),
-    };
-    final every = switch (loan.measure) {
-      'week' => s.finWeekly,
-      'month' => s.finMonthly,
-      'quarter' => s.finQuarterly,
-      'year' => s.finYearly,
-      _ => '',
-    };
-    return [
-      if (loan.principal != null) (s.finPrincipal, fxMoney(loan.principal)),
-      if (loan.rate != null)
-        (
-          s.finAnnualRate,
-          [
-            FxCalc.percent(loan.rate!),
-            if (loan.compounded) s.finCompound,
-          ].join(' · '),
-        ),
-      if (loan.term != null) (s.finTerm, span(loan.term!, loan.unit)),
-      if (loan.installments != null)
-        (
-          s.finInstallments,
-          [
-            '${loan.installments}',
-            every,
-          ].where((x) => x.isNotEmpty).join(' · '),
-        ),
-      if (loan.installment != null)
-        (s.finInstallment, fxMoney(loan.installment)),
-      if (loan.interest != null) (s.finInterest, fxMoney(loan.interest)),
-      if (loan.amount != null) (s.finTotal, fxMoney(loan.amount)),
-    ];
   }
 }
 

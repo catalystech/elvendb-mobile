@@ -1275,4 +1275,159 @@ class SZh extends S {
 
   @override
   String get finDueSince => '到期日';
+
+  @override
+  String get finRecordPayment => '登记还款';
+
+  @override
+  String finInstallmentOf(int n, int count) {
+    return '第 $n 期，共 $count 期';
+  }
+
+  @override
+  String finInstallmentNo(int n) {
+    return '第 $n 期';
+  }
+
+  @override
+  String get finAmount => '金额';
+
+  @override
+  String get finPartial => '部分还款';
+
+  @override
+  String get finPartialSub => '收款少于本期应还金额';
+
+  @override
+  String get finPayDate => '还款日期';
+
+  @override
+  String finLeftOnInstallment(String amount) {
+    return '本期尚欠 $amount';
+  }
+
+  @override
+  String finOwedOnLoan(String amount) {
+    return '贷款尚欠 $amount';
+  }
+
+  @override
+  String get finPayNoFund => '该贷款还没有收款的金库，请先在桌面端选择。';
+
+  @override
+  String get finPayNoAmount => '请输入收到的金额。';
+
+  @override
+  String get finPayNotPositive => '金额必须大于零。';
+
+  @override
+  String finPayOver(String amount) {
+    return '超过了该贷款尚欠的 $amount。';
+  }
+
+  @override
+  String get finPayFuture => '还款日期不能晚于今天。';
+
+  @override
+  String get finPayUnknownOwed => '这里读不到该贷款的欠款，请在桌面端登记还款。';
+
+  @override
+  String get finNoOutstanding => '没有待还的分期';
+
+  @override
+  String get finContinue => '继续';
+
+  @override
+  String get finPayConfirmTitle => '确认登记这笔还款？';
+
+  @override
+  String finPayConfirm(String name, String date) {
+    return '$date 收到 $name 的还款。';
+  }
+
+  @override
+  String finPayConfirmToday(String name, String date) {
+    return '今天（$date）收到 $name 的还款。';
+  }
+
+  @override
+  String finPayConfirmNote(int n, String vault) {
+    return '将计入第 $n 期，存入$vault。在手机上无法撤销。';
+  }
+
+  @override
+  String finPayConfirmNoteBare(int n) {
+    return '将计入第 $n 期。在手机上无法撤销。';
+  }
+
+  @override
+  String get finPayRecorded => '还款已登记';
+
+  @override
+  String get finPayUnknownTitle => '这笔还款可能没有登记成功';
+
+  @override
+  String get finPayUnknown =>
+      '没有收到答复，这笔还款可能已经登记，也可能没有。请先核对该贷款的余额和还款计划，再决定是否重试。';
+
+  @override
+  String get finPayRefusedTitle => '服务器拒绝了这笔还款';
+
+  @override
+  String get finPayRefused => '没有说明原因。';
+
+  @override
+  String get finCheckLoanFirst => '重试前请先核对该贷款。';
+
+  @override
+  String get finPayMovedTitle => '该贷款已有变动';
+
+  @override
+  String get finPayMoved => '在你打开之后已有人处理过它，因此没有提交。请重新查看后再登记还款。';
+
+  @override
+  String get finPayUnsentTitle => '没有提交';
+
+  @override
+  String get finPayUnsent => '暂时无法核对该贷款，还款没有提交。请稍后再试。';
+
+  @override
+  String get finCheckLoan => '查看贷款';
+
+  @override
+  String get finApproveTitle => '批准这笔贷款？';
+
+  @override
+  String get finApproveNote => '批准后等待放款，放款需在桌面端操作。';
+
+  @override
+  String get finApproved => '贷款已批准';
+
+  @override
+  String get finApproveMoved => '该贷款已不在待审批状态。';
+
+  @override
+  String get finApproveDenied => '你无法批准这笔贷款。';
+
+  @override
+  String get finApproveFailed => '未能批准该贷款，请核对后再试。';
+
+  @override
+  String get finLoanToApprove => '待审批贷款';
+
+  @override
+  String finAsksApproval(String name) {
+    return '$name 的贷款等待审批';
+  }
+
+  @override
+  String finPayOverInstallment(String amount) {
+    return '超过了本期尚欠的 $amount，多出的部分请另行登记。';
+  }
+
+  @override
+  String get finPayUnableTitle => '这笔还款无法在手机上登记';
+
+  @override
+  String get finPayUnable => '读不到该贷款账户的还款人，因此没有提交。请在桌面端登记还款。';
 }

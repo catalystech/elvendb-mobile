@@ -78,7 +78,8 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
     context,
     initial: initial.isBefore(first) ? first : initial,
     first: first,
-    last: DateTime(_today.year + 2),
+    // To the end of that January, as far as the calendar's months go.
+    last: DateTime(_today.year + 2, 1, 31),
   );
 
   Future<void> _pickFrom() async {

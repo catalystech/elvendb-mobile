@@ -650,9 +650,13 @@ class DeckField extends StatelessWidget {
     this.maxLength,
     this.textAlign = TextAlign.start,
     this.inputFormatters,
+    this.focusNode,
   });
 
   final TextEditingController? controller;
+
+  /// Given when the page puts the cursor in the field itself.
+  final FocusNode? focusNode;
   final String? hint;
   final TextStyle? style;
   final bool obscureText;
@@ -683,6 +687,7 @@ class DeckField extends StatelessWidget {
     const none = Color(0x00000000);
     return TextBox(
       controller: controller,
+      focusNode: focusNode,
       placeholder: hint,
       placeholderStyle: text.copyWith(color: d.muted),
       style: text,
@@ -733,7 +738,7 @@ class DeckSwitch extends StatelessWidget {
   }
 }
 
-/// A calendar in a sheet; gives the day picked.
+/// A calendar in a sheet; gives the day picked, from [first] to [last].
 Future<DateTime?> pickDay(
   BuildContext context, {
   required DateTime initial,
@@ -748,7 +753,8 @@ Future<DateTime?> pickDay(
       fromMonth: first,
       toMonth: last,
       selectableDayPredicate: (day) =>
-          !day.isBefore(DateTime(first.year, first.month, first.day)),
+          !day.isBefore(DateTime(first.year, first.month, first.day)) &&
+          !day.isAfter(DateTime(last.year, last.month, last.day)),
       onChanged: (day) {
         if (day != null) Navigator.pop(context, day);
       },

@@ -2241,6 +2241,270 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Due since'**
   String get finDueSince;
+
+  /// No description provided for @finRecordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get finRecordPayment;
+
+  /// No description provided for @finInstallmentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment {n} of {count}'**
+  String finInstallmentOf(int n, int count);
+
+  /// No description provided for @finInstallmentNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment {n}'**
+  String finInstallmentNo(int n);
+
+  /// No description provided for @finAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get finAmount;
+
+  /// No description provided for @finPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial payment'**
+  String get finPartial;
+
+  /// No description provided for @finPartialSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Take less than is due on this installment'**
+  String get finPartialSub;
+
+  /// No description provided for @finPayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date'**
+  String get finPayDate;
+
+  /// No description provided for @finLeftOnInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left on this installment'**
+  String finLeftOnInstallment(String amount);
+
+  /// No description provided for @finOwedOnLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still owed on the loan'**
+  String finOwedOnLoan(String amount);
+
+  /// No description provided for @finPayNoFund.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has no vault to pay into. Choose one on the desktop first.'**
+  String get finPayNoFund;
+
+  /// No description provided for @finPayNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount received.'**
+  String get finPayNoAmount;
+
+  /// No description provided for @finPayNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be more than zero.'**
+  String get finPayNotPositive;
+
+  /// No description provided for @finPayOver.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the {amount} still owed on this loan.'**
+  String finPayOver(String amount);
+
+  /// No description provided for @finPayFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment date can\'t be in the future.'**
+  String get finPayFuture;
+
+  /// No description provided for @finPayUnknownOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'What is still owed on this loan can\'t be read here. Record the payment on the desktop.'**
+  String get finPayUnknownOwed;
+
+  /// No description provided for @finNoOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'No outstanding installments'**
+  String get finNoOutstanding;
+
+  /// No description provided for @finContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get finContinue;
+
+  /// No description provided for @finPayConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record this payment?'**
+  String get finPayConfirmTitle;
+
+  /// No description provided for @finPayConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from {name} on {date}.'**
+  String finPayConfirm(String name, String date);
+
+  /// No description provided for @finPayConfirmToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from {name} today, {date}.'**
+  String finPayConfirmToday(String name, String date);
+
+  /// No description provided for @finPayConfirmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes to installment {n}, into {vault}. It can\'t be undone from the phone.'**
+  String finPayConfirmNote(int n, String vault);
+
+  /// No description provided for @finPayConfirmNoteBare.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes to installment {n}. It can\'t be undone from the phone.'**
+  String finPayConfirmNoteBare(int n);
+
+  /// No description provided for @finPayRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get finPayRecorded;
+
+  /// No description provided for @finPayUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment may not have gone through'**
+  String get finPayUnknownTitle;
+
+  /// No description provided for @finPayUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back, so it may or may not have been recorded. Check the loan\'s balance and schedule before trying again.'**
+  String get finPayUnknown;
+
+  /// No description provided for @finPayRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this payment'**
+  String get finPayRefusedTitle;
+
+  /// No description provided for @finPayRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'It gave no reason.'**
+  String get finPayRefused;
+
+  /// No description provided for @finCheckLoanFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the loan before trying again.'**
+  String get finCheckLoanFirst;
+
+  /// No description provided for @finPayMovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has changed'**
+  String get finPayMovedTitle;
+
+  /// No description provided for @finPayMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone has acted on it since you opened it, so nothing was sent. Look at it again before recording a payment.'**
+  String get finPayMoved;
+
+  /// No description provided for @finPayUnsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was sent'**
+  String get finPayUnsentTitle;
+
+  /// No description provided for @finPayUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan couldn\'t be checked just now, so the payment was not sent. Try again in a moment.'**
+  String get finPayUnsent;
+
+  /// No description provided for @finCheckLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the loan'**
+  String get finCheckLoan;
+
+  /// No description provided for @finApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this loan?'**
+  String get finApproveTitle;
+
+  /// No description provided for @finApproveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Once approved it waits to be paid out, which is done on the desktop.'**
+  String get finApproveNote;
+
+  /// No description provided for @finApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan approved'**
+  String get finApproved;
+
+  /// No description provided for @finApproveMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan is no longer pending.'**
+  String get finApproveMoved;
+
+  /// No description provided for @finApproveDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t approve this loan.'**
+  String get finApproveDenied;
+
+  /// No description provided for @finApproveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t approve the loan. Check it before trying again.'**
+  String get finApproveFailed;
+
+  /// No description provided for @finLoanToApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan to approve'**
+  String get finLoanToApprove;
+
+  /// No description provided for @finAsksApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s loan is waiting for approval'**
+  String finAsksApproval(String name);
+
+  /// No description provided for @finPayOverInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the {amount} left on this installment. Record the rest separately.'**
+  String finPayOverInstallment(String amount);
+
+  /// No description provided for @finPayUnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment can\'t be recorded here'**
+  String get finPayUnableTitle;
+
+  /// No description provided for @finPayUnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is paying couldn\'t be read from the loan\'s account, so nothing was sent. Record the payment on the desktop.'**
+  String get finPayUnable;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/finaxt/loan_page.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/hr/geofence.dart';
@@ -54,9 +55,36 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _load();
+    // A payment or an approval made on another page moves what Home
+    // says about loans.
+    MoneyRepo.changes.addListener(_load);
   }
 
+  @override
+  void dispose() {
+    MoneyRepo.changes.removeListener(_load);
+    super.dispose();
+  }
+
+  /// A loan waiting to be approved is read first: it opens, and the
+  /// approving is done there.
+  Future<void> _openLoan(Loan loan) async {
+    final before = MoneyRepo.changes.value;
+    await Navigator.of(context).push(
+      deckRoute(
+        builder: (_) => LoanPage(loanId: loan.id, loan: loan),
+      ),
+    );
+    // Something done to it has already had Home read again; coming
+    // back from only looking reads once, as from any other page.
+    if (mounted && MoneyRepo.changes.value == before) _load();
+  }
+
+  /// Counts the reads, so an answer to an older one is dropped.
+  int _asked = 0;
+
   Future<void> _load() async {
+    final asked = ++_asked;
     final feed = kDemo
         ? (Demo.base ? HomeFeed() : Demo.feed())
         : await HomeFeed.load();
@@ -72,7 +100,7 @@ class _HomePageState extends State<HomePage> {
         work = await WorkRepo.load();
       } catch (_) {}
     }
-    if (!mounted) return;
+    if (!mounted || asked != _asked) return;
     setState(() {
       _feed = feed;
       _people = people;
@@ -281,7 +309,8 @@ class _HomePageState extends State<HomePage> {
                         unread:
                             feed.asks.isNotEmpty ||
                             feed.due.isNotEmpty ||
-                            feed.loans.isNotEmpty,
+                            feed.loans.isNotEmpty ||
+                            feed.approvals.isNotEmpty,
                         onPressed: () => Navigator.of(context).push(
                           deckRoute(builder: (_) => InboxPage(feed: feed)),
                         ),
@@ -427,7 +456,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  if (feed.asks.isNotEmpty) ...[
+                  if (feed.asks.isNotEmpty || feed.approvals.isNotEmpty) ...[
                     Tray(
                       padding: const EdgeInsets.fromLTRB(20, 18, 16, 8),
                       child: Column(
@@ -452,7 +481,7 @@ class _HomePageState extends State<HomePage> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Text(
-                                  '${feed.asks.length}',
+                                  '${feed.asks.length + feed.approvals.length}',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -478,6 +507,12 @@ class _HomePageState extends State<HomePage> {
                                         : null,
                                     locked: _deciding != null,
                                     onDecide: (ok) => _decide(a, ok),
+                                  ),
+                                for (final l in feed.approvals)
+                                  _LoanAskRow(
+                                    key: ValueKey('loan ${l.id}'),
+                                    loan: l,
+                                    onTap: () => _openLoan(l),
                                   ),
                               ],
                             ),
@@ -541,6 +576,7 @@ class _HomePageState extends State<HomePage> {
                       feed.asks.isEmpty &&
                       feed.due.isEmpty &&
                       feed.loans.isEmpty &&
+                      feed.approvals.isEmpty &&
                       lateLoans == 0 &&
                       (base ||
                           ((work == null || !work.tasks.any((t) => t.open)) &&
@@ -1127,6 +1163,84 @@ class _AskRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A loan waiting on this person's approval: who asks and for how much.
+/// It opens the loan; nothing is approved from here.
+class _LoanAskRow extends StatelessWidget {
+  const _LoanAskRow({super.key, required this.loan, required this.onTap});
+
+  final Loan loan;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    final sum = loan.principal ?? loan.amount;
+    return Semantics(
+      button: true,
+      child: Tap(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              BorrowerDisc(loan: loan),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      loan.borrower,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DeckText.strong(
+                        d,
+                      ).copyWith(fontSize: 16, height: 1.25),
+                    ),
+                    Text(
+                      [
+                        if (sum != null) fxMoney(sum),
+                        s.finLoanToApprove,
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DeckText.small(d).copyWith(
+                        color: d.ink,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    // The account has the line to itself: its number
+                    // is what tells two loans apart.
+                    if (loan.account.isNotEmpty)
+                      Text(
+                        loan.account,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DeckText.small(d),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Level with the two round answers of the rows above.
+              SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(
+                  Iconsax.arrow_right_3_outline,
+                  size: 18,
+                  color: d.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

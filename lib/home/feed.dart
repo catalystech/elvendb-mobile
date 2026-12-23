@@ -88,6 +88,7 @@ class HomeFeed {
     this.asks = const [],
     this.due = const [],
     this.loans = const [],
+    this.approvals = const [],
     this.money,
     this.failed = false,
   });
@@ -95,6 +96,10 @@ class HomeFeed {
   final List<LeaveAsk> asks;
   final List<DueTask> due;
   final List<LoanNote> loans;
+
+  /// Loans waiting for this person to approve them. They are opened and
+  /// read first; there is no approving one from a list.
+  final List<Loan> approvals;
 
   /// The day's lending figures, for Home's tile; null when Finaxt is not
   /// installed or the person's role does not show them loans.
@@ -108,6 +113,7 @@ class HomeFeed {
     ],
     due: due,
     loans: loans,
+    approvals: approvals,
     money: money,
     failed: failed,
   );
@@ -147,6 +153,7 @@ class HomeFeed {
     var asks = <LeaveAsk>[];
     var due = <DueTask>[];
     Money? money;
+    var approvals = <Loan>[];
     final central = Core.instance.central;
     if (central.appInstalled(Hr.appId)) {
       try {
@@ -174,11 +181,17 @@ class HomeFeed {
       } catch (_) {
         failed = true;
       }
+      try {
+        approvals = await MoneyRepo.pending();
+      } catch (_) {
+        failed = true;
+      }
     }
     return HomeFeed(
       asks: asks,
       due: due,
       loans: notes(money, fxNow()),
+      approvals: approvals,
       money: money,
       failed: failed,
     );

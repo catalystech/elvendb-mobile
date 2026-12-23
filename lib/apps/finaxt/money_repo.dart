@@ -1,6 +1,7 @@
 // Money, as the phone shows it: the day's collections, the loans that
-// need someone, and what each vault holds. Read only: nothing here
-// moves money or changes a loan.
+// need someone, and what each vault holds. Nothing here moves money or
+// changes a loan: the two things the phone may do to one are in
+// loan_actions.dart, and they tell this file when to read again.
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
@@ -10,6 +11,7 @@ import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
 import 'package:elvendb/models/db.dart';
+import 'package:flutter/foundation.dart';
 
 /// The moment it is; fixed in the demo so its dates read as written.
 DateTime fxNow() => kDemo ? DateTime(2026, 12, 23, 12) : DateTime.now();
@@ -84,6 +86,7 @@ class Loan {
     this.issued,
     this.due,
     this.updated,
+    this.nextId,
     this.row,
   });
 
@@ -135,11 +138,15 @@ class Loan {
   final DateTime? due;
   final DateTime? updated;
 
+  /// The installment the loan names as the next to pay; it can be
+  /// missing or a step behind.
+  final String? nextId;
+
   /// The loan as read; null in the demo.
   final aw.Row? row;
 
-  /// Still to repay.
-  int? get balance => amount == null ? null : amount! - (paid ?? 0);
+  /// Still to repay, as far as this role is shown it.
+  int? get balance => FxPay.owed(amount: amount, paid: paid);
 
   /// Not paid out yet, so nothing is owed on it.
   bool get waiting =>
@@ -161,6 +168,7 @@ class Loan {
 
 class Installment {
   Installment({
+    this.id = '',
     required this.index,
     this.due,
     this.balance,
@@ -169,8 +177,10 @@ class Installment {
     this.partial = false,
     this.overdue = false,
     this.datePaid,
+    this.open = false,
   });
 
+  final String id;
   final int index;
   final DateTime? due;
 
@@ -181,6 +191,10 @@ class Installment {
   final bool partial;
   final bool overdue;
   final DateTime? datePaid;
+
+  /// The server says in so many words that this one is not paid. Read
+  /// past what the role is shown, because a payment is sent against it.
+  final bool open;
 }
 
 /// The loans that need someone, list by list, and the day's sums.
@@ -331,11 +345,35 @@ class LoanDetail {
     required this.loan,
     required this.schedule,
     this.scheduleFailed = false,
+    this.current,
+    this.basis = const PayBasis(),
+    this.canPay = false,
+    this.canApprove = false,
   });
 
   final Loan loan;
   final List<Installment> schedule;
   final bool scheduleFailed;
+
+  /// The installment a payment would go to; null when all are paid, or
+  /// the schedule could not be read.
+  final Installment? current;
+
+  /// What a payment on the loan is measured against.
+  final PayBasis basis;
+
+  /// What a payment starts at: the installment, or what is left of one
+  /// paid in part.
+  int? get opening => basis.opening;
+
+  /// The loan has a vault for a payment to go into.
+  bool get funded => basis.fund != null;
+
+  /// This person may record a repayment on the loan, as it stands.
+  final bool canPay;
+
+  /// This person may approve the loan, as it stands.
+  final bool canApprove;
 }
 
 /// One month of a vault's money in and out.
@@ -390,6 +428,19 @@ class MoneyRepo {
   /// The currency every amount is written in.
   static ColumnCurrency? get coin => kDemo ? DemoFinaxt.coin : Fx.currency;
 
+  /// How many minor units make one of what a person types for a
+  /// payment: the loans' installment column says, as in the desktop's
+  /// payment box (actions/loans.dart 307-313). Null when that column
+  /// has no currency, or when its scale is not the one amounts are
+  /// shown in; a sum typed against a guessed scale could be out by a
+  /// hundredfold, so then none is typed on the phone.
+  static int? get typedScale {
+    final shown = coin?.minorUnitsPerMajor;
+    if (kDemo) return shown;
+    final typed = Fx.installmentCurrency?.minorUnitsPerMajor;
+    return typed != null && typed == shown ? typed : null;
+  }
+
   /// The employee this person is, as loans name their officer. Finaxt
   /// gives each team member an employee row with their user id, so that
   /// is the fallback when no row is linked to them.
@@ -419,6 +470,18 @@ class MoneyRepo {
     );
   }
 
+  /// Counts the changes made to loans from this phone. The pages that
+  /// stay open behind a loan (Home, Money) read again when it moves.
+  static final changes = ValueNotifier<int>(0);
+
+  /// A loan was paid on or approved: what was read before is stale.
+  static void changed() {
+    // A reading already on its way may have been taken before the
+    // change; the next caller starts a new one.
+    _reading.clear();
+    changes.value++;
+  }
+
   /// Readings of the loans still on their way, by the scope asked for.
   static final _reading = <bool?, Future<Money>>{};
 
@@ -428,9 +491,13 @@ class MoneyRepo {
   /// Home and Money do at sign-in) share one reading.
   static Future<Money> book({bool? everyone}) {
     if (kDemo) return Future.value(DemoFinaxt.money(everyone ?? false));
-    return _reading[everyone] ??= _readBook(
-      everyone,
-    ).whenComplete(() => _reading.remove(everyone));
+    final had = _reading[everyone];
+    if (had != null) return had;
+    late final Future<Money> reading;
+    reading = _readBook(everyone).whenComplete(() {
+      if (identical(_reading[everyone], reading)) _reading.remove(everyone);
+    });
+    return _reading[everyone] = reading;
   }
 
   static Future<Money> _readBook(bool? everyone) async {
@@ -508,13 +575,83 @@ class MoneyRepo {
 
   static Future<LoanDetail> loan(String id) async {
     if (kDemo) return DemoFinaxt.loan(id);
-    final loan = _loan(await FxData.loan(id));
+    final row = await FxData.loan(id);
+    final loan = _loan(row);
+    final canApprove = FxPay.mayApprove(
+      status: loan.status,
+      approver: Fx.may(Fx.approve),
+    );
+    final canPay = FxPay.mayPay(
+      status: loan.status,
+      seesLoans: Fx.shows(Fx.loans),
+      addsTransactions: Fx.adds(Fx.transactions),
+    );
     try {
       final rows = await FxData.schedule(id);
-      return LoanDetail(loan: loan, schedule: [for (final r in rows) _step(r)]);
+      final steps = [for (final r in rows) _step(r)];
+      final at = FxPay.current([
+        for (final s in steps) (id: s.id, open: s.open, index: s.index),
+      ], loan.nextId);
+      aw.Row? current;
+      for (final r in rows) {
+        if (r.$id == at) current = r;
+      }
+      return LoanDetail(
+        loan: loan,
+        schedule: steps,
+        current: current == null ? null : _step(current),
+        basis: _basis(row, current),
+        canPay: canPay,
+        canApprove: canApprove,
+      );
     } catch (_) {
-      return LoanDetail(loan: loan, schedule: const [], scheduleFailed: true);
+      return LoanDetail(
+        loan: loan,
+        schedule: const [],
+        scheduleFailed: true,
+        canApprove: canApprove,
+      );
     }
+  }
+
+  /// What a payment on [loan] is measured against, with [current] the
+  /// installment it would go to. Read as the desktop reads them, past
+  /// what the role is shown: the sum sent has to be the one the server
+  /// expects, and the limits have to be the true ones.
+  static PayBasis _basis(aw.Row loan, aw.Row? current) {
+    Object? of(aw.Row? row, String? key) => key == null ? null : row?.data[key];
+    final balance = FxData.amount(of(current, FxData.i('balance')));
+    // What has been repaid counts as read only when its column is
+    // mapped and came back holding a number or nothing at all.
+    final paidKey = FxData.l('amountPaid');
+    final paid = of(loan, paidKey);
+    return PayBasis(
+      installment: current?.$id,
+      fund: FxData.id(of(loan, FxData.l('fund'))),
+      opening: FxPay.opening(
+        installment: FxData.amount(of(loan, FxData.l('installment'))),
+        partial: of(current, FxData.i('isPartial')) == true,
+        balance: balance,
+      ),
+      owed: FxPay.owed(
+        amount: FxData.amount(of(loan, FxData.l('amount'))),
+        paid: FxData.amount(paid),
+        known:
+            paidKey != null &&
+            loan.data.containsKey(paidKey) &&
+            (paid == null || FxData.amount(paid) != null),
+      ),
+      left: balance,
+      taken: FxData.amount(of(current, FxData.i('amountPaid'))),
+    );
+  }
+
+  /// The loans waiting for this person's approval; none for a role
+  /// that may not approve.
+  static Future<List<Loan>> pending() async {
+    if (kDemo) return DemoFinaxt.pending();
+    if (!Fx.may(Fx.approve) || !Fx.shows(Fx.loans)) return const [];
+    return [for (final r in await FxData.pending()) _loan(r)];
   }
 
   static Future<VaultDetail> vault(String id) async {
@@ -621,6 +758,7 @@ class MoneyRepo {
       issued: FxCalc.wall(cell('dateIssued')),
       due: FxCalc.wall(cell('dueDate')),
       updated: FxCalc.instant(r.$updatedAt),
+      nextId: FxData.id(d[FxData.l('nextPayment')]),
       row: r,
     );
   }
@@ -674,8 +812,13 @@ class MoneyRepo {
   static Installment _step(aw.Row r) {
     Object? cell(String column) =>
         _cell<Object>(r.data, Fx.installments, column);
+    // Its place and whether it is open decide where a payment goes, so
+    // they are read whatever the role is shown.
+    final index = FxData.i('index'), paid = FxData.i('paid');
     return Installment(
-      index: FxData.amount(cell('index')) ?? 0,
+      id: r.$id,
+      index: FxData.amount(index == null ? null : r.data[index]) ?? 0,
+      open: paid != null && r.data[paid] == false,
       due: FxCalc.wall(cell('dueDate')),
       balance: FxData.amount(cell('balance')),
       amountPaid: FxData.amount(cell('amountPaid')),

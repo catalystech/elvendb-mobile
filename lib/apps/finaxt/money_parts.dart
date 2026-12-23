@@ -73,6 +73,44 @@ Color lateHue(Deck d, LoanList list) => switch (list) {
   };
 }
 
+/// The terms the role may read, as label and value.
+List<(String, String)> loanTerms(BuildContext context, Loan loan) {
+  final s = S.of(context);
+  String span(int n, String? unit) => switch (LoanPeriod.byName(unit)) {
+    LoanPeriod.week => s.finWeeks(n),
+    LoanPeriod.month => s.finMonths(n),
+    LoanPeriod.quarter => s.finQuarters(n),
+    LoanPeriod.year => s.finYears(n),
+  };
+  final every = switch (loan.measure) {
+    'week' => s.finWeekly,
+    'month' => s.finMonthly,
+    'quarter' => s.finQuarterly,
+    'year' => s.finYearly,
+    _ => '',
+  };
+  return [
+    if (loan.principal != null) (s.finPrincipal, fxMoney(loan.principal)),
+    if (loan.rate != null)
+      (
+        s.finAnnualRate,
+        [
+          FxCalc.percent(loan.rate!),
+          if (loan.compounded) s.finCompound,
+        ].join(' · '),
+      ),
+    if (loan.term != null) (s.finTerm, span(loan.term!, loan.unit)),
+    if (loan.installments != null)
+      (
+        s.finInstallments,
+        ['${loan.installments}', every].where((x) => x.isNotEmpty).join(' · '),
+      ),
+    if (loan.installment != null) (s.finInstallment, fxMoney(loan.installment)),
+    if (loan.interest != null) (s.finInterest, fxMoney(loan.interest)),
+    if (loan.amount != null) (s.finTotal, fxMoney(loan.amount)),
+  ];
+}
+
 Color fxHue(BuildContext context) =>
     Deck.appHue(Fx.appId, Deck.brightnessOf(context));
 

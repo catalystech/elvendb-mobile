@@ -21,6 +21,11 @@ class Fx {
   static const currencies = 'currencies';
   static const employees = 'employees';
 
+  /// Money in and out. The server writes its rows; the phone only asks
+  /// whether this person may add one, which is what recording a payment
+  /// comes to.
+  static const transactions = 'transactions';
+
   /// The vaults. The app calls the table funds.
   static const funds = 'funds';
 
@@ -90,6 +95,17 @@ class Fx {
     }
   }
 
+  /// Whether this person's role may add rows to the table behind [key].
+  static bool adds(String key) {
+    final t = tableOrNull(key);
+    if (t == null) return false;
+    try {
+      return AppAccessHelper.instance.canCreate(t.$id);
+    } catch (_) {
+      return false;
+    }
+  }
+
   static bool may(String action) {
     try {
       return AppAccessHelper.instance.canExecuteAction(action);
@@ -100,18 +116,21 @@ class Fx {
 
   /// How every amount in Finaxt is written: the desktop takes the
   /// currency of the vaults' balance column for all of them.
-  static ColumnCurrency? get currency {
-    for (final (key, column) in [
-      (funds, 'balance'),
-      (loans, 'amount'),
-      (loans, 'principal'),
-    ]) {
-      final bound = col(key, column);
-      final t = tableOrNull(key);
-      if (bound == null || t == null) continue;
-      for (final c in t.columns) {
-        if (c.key == bound && c is ColumnCurrency) return c;
-      }
+  static ColumnCurrency? get currency =>
+      _money(funds, 'balance') ??
+      _money(loans, 'amount') ??
+      _money(loans, 'principal');
+
+  /// The currency the loans' installment is kept in.
+  static ColumnCurrency? get installmentCurrency =>
+      _money(loans, 'installment');
+
+  static ColumnCurrency? _money(String key, String column) {
+    final bound = col(key, column);
+    final t = tableOrNull(key);
+    if (bound == null || t == null) return null;
+    for (final c in t.columns) {
+      if (c.key == bound && c is ColumnCurrency) return c;
     }
     return null;
   }

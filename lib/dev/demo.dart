@@ -83,6 +83,7 @@ class Demo {
   static HomeFeed feed() => HomeFeed(
     money: DemoFinaxt.money(false),
     loans: HomeFeed.notes(DemoFinaxt.money(false), DateTime(2026, 12, 23, 12)),
+    approvals: DemoFinaxt.pending(),
     asks: [
       LeaveAsk(
         id: 'a',

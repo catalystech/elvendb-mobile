@@ -948,5 +948,138 @@
     }
   },
   "finRepaid": "Paid",
-  "finDueSince": "Due since"
+  "finDueSince": "Due since",
+  "finRecordPayment": "Record payment",
+  "finInstallmentOf": "Installment {n} of {count}",
+  "@finInstallmentOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finInstallmentNo": "Installment {n}",
+  "@finInstallmentNo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finAmount": "Amount",
+  "finPartial": "Partial payment",
+  "finPartialSub": "Take less than is due on this installment",
+  "finPayDate": "Payment date",
+  "finLeftOnInstallment": "{amount} left on this installment",
+  "@finLeftOnInstallment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finOwedOnLoan": "{amount} still owed on the loan",
+  "@finOwedOnLoan": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finPayNoFund": "This loan has no vault to pay into. Choose one on the desktop first.",
+  "finPayNoAmount": "Enter the amount received.",
+  "finPayNotPositive": "The amount must be more than zero.",
+  "finPayOver": "That is more than the {amount} still owed on this loan.",
+  "@finPayOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finPayFuture": "The payment date can't be in the future.",
+  "finPayUnknownOwed": "What is still owed on this loan can't be read here. Record the payment on the desktop.",
+  "finNoOutstanding": "No outstanding installments",
+  "finContinue": "Continue",
+  "finPayConfirmTitle": "Record this payment?",
+  "finPayConfirm": "Received from {name} on {date}.",
+  "@finPayConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finPayConfirmToday": "Received from {name} today, {date}.",
+  "@finPayConfirmToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finPayConfirmNote": "It goes to installment {n}, into {vault}. It can't be undone from the phone.",
+  "@finPayConfirmNote": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "finPayConfirmNoteBare": "It goes to installment {n}. It can't be undone from the phone.",
+  "@finPayConfirmNoteBare": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finPayRecorded": "Payment recorded",
+  "finPayUnknownTitle": "This payment may not have gone through",
+  "finPayUnknown": "No answer came back, so it may or may not have been recorded. Check the loan's balance and schedule before trying again.",
+  "finPayRefusedTitle": "The server refused this payment",
+  "finPayRefused": "It gave no reason.",
+  "finCheckLoanFirst": "Check the loan before trying again.",
+  "finPayMovedTitle": "This loan has changed",
+  "finPayMoved": "Someone has acted on it since you opened it, so nothing was sent. Look at it again before recording a payment.",
+  "finPayUnsentTitle": "Nothing was sent",
+  "finPayUnsent": "The loan couldn't be checked just now, so the payment was not sent. Try again in a moment.",
+  "finCheckLoan": "Check the loan",
+  "finApproveTitle": "Approve this loan?",
+  "finApproveNote": "Once approved it waits to be paid out, which is done on the desktop.",
+  "finApproved": "Loan approved",
+  "finApproveMoved": "This loan is no longer pending.",
+  "finApproveDenied": "You can't approve this loan.",
+  "finApproveFailed": "Couldn't approve the loan. Check it before trying again.",
+  "finLoanToApprove": "Loan to approve",
+  "finAsksApproval": "{name}'s loan is waiting for approval",
+  "@finAsksApproval": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finPayOverInstallment": "That is more than the {amount} left on this installment. Record the rest separately.",
+  "@finPayOverInstallment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finPayUnableTitle": "This payment can't be recorded here",
+  "finPayUnable": "Who is paying couldn't be read from the loan's account, so nothing was sent. Record the payment on the desktop."
 }

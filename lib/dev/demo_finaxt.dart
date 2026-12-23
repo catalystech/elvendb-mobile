@@ -30,9 +30,18 @@ class DemoFinaxt {
   ];
 
   /// Cash in each vault, in minor units.
-  static const _cash = {'v1': 128640000, 'v2': 41275050};
+  static var _cash = {..._opening};
+  static const _opening = {'v1': 128640000, 'v2': 41275050};
 
-  static final _all = <_Seed>[
+  static var _all = _seeds();
+
+  /// Puts the book back as it was written; the tests start from it.
+  static void reset() {
+    _cash = {..._opening};
+    _all = _seeds();
+  }
+
+  static List<_Seed> _seeds() => [
     // Due today.
     _Seed(
       id: 'l1',
@@ -287,7 +296,7 @@ class DemoFinaxt {
         fxNow(),
         paidToday: {
           for (final s in seeds)
-            if (s.partialOn != null) s.id: s.partial,
+            if (s.today > 0) s.id: s.today,
         },
       ),
       vaults: [for (final v in _vaults) _vault(v.id)],
@@ -315,7 +324,88 @@ class DemoFinaxt {
 
   static LoanDetail loan(String id) {
     final seed = _all.firstWhere((s) => s.id == id);
-    return LoanDetail(loan: seed.loan, schedule: seed.schedule);
+    final loan = seed.loan;
+    final schedule = seed.schedule;
+    final at = FxPay.current([
+      for (final s in schedule) (id: s.id, open: s.open, index: s.index),
+    ], loan.nextId);
+    Installment? current;
+    for (final s in schedule) {
+      if (s.id == at) current = s;
+    }
+    return LoanDetail(
+      loan: loan,
+      schedule: schedule,
+      current: current,
+      basis: PayBasis(
+        installment: current?.id,
+        fund: seed.vault,
+        opening: FxPay.opening(
+          installment: loan.installment,
+          partial: current?.partial ?? false,
+          balance: current?.balance,
+        ),
+        owed: loan.balance,
+        left: current?.balance,
+        taken: current?.amountPaid,
+      ),
+      // The demo person is the workspace's admin.
+      canPay: FxPay.mayPay(
+        status: loan.status,
+        seesLoans: true,
+        addsTransactions: true,
+      ),
+      canApprove: FxPay.mayApprove(status: loan.status, approver: true),
+    );
+  }
+
+  /// Every loan waiting to be approved, the latest first.
+  static List<Loan> pending() {
+    final out = [
+      for (final s in _all)
+        if (s.status == 'pending') s.loan,
+    ];
+    out.sort(
+      (a, b) => (b.updated ?? DateTime(0)).compareTo(a.updated ?? DateTime(0)),
+    );
+    return out;
+  }
+
+  /// A repayment, as the server is taken to book it: the money goes to
+  /// the installments in order, into the loan's vault, and counts as
+  /// today's when it was paid today. A loan with nothing left is
+  /// cleared; one whose next installment is not yet late is no longer
+  /// overdue.
+  static void pay(String id, int amount, DateTime at) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    var left = amount;
+    for (final leg in seed.legs) {
+      if (left <= 0) break;
+      if (leg.done) continue;
+      final take = left < leg.amount - leg.paid ? left : leg.amount - leg.paid;
+      leg.paid += take;
+      leg.on = at;
+      left -= take;
+    }
+    final taken = amount - left;
+    _cash[seed.vault] = (_cash[seed.vault] ?? 0) + taken;
+    if (FxCalc.sameDay(at, fxNow())) seed.today += taken;
+    seed.updated = fxNow();
+    final next = seed.next;
+    seed.status = next == null
+        ? 'cleared'
+        : next.due.isBefore(_today)
+        ? 'overdue'
+        : 'ongoing';
+  }
+
+  /// Approves a pending loan; false when it is not pending any more.
+  static bool approve(String id) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    if (seed.status != 'pending') return false;
+    seed.status = 'approved';
+    seed.updated = fxNow();
+    return true;
   }
 
   // Money in and out of each vault through 2026, in yuan.
@@ -389,8 +479,23 @@ class DemoFinaxt {
   );
 }
 
+/// One installment as the demo keeps it: what it comes to, and what
+/// has been paid towards it.
+class _Leg {
+  _Leg(this.index, this.due, this.amount);
+
+  final int index;
+  final DateTime due;
+  final int amount;
+  int paid = 0;
+  DateTime? on;
+
+  bool get done => paid >= amount;
+}
+
 /// One loan as the demo writes it down; the sums and the schedule are
-/// worked out from it the way the app works them out.
+/// worked out from it the way the app works them out. Its state and its
+/// installments change as the demo pays on it or approves it.
 class _Seed {
   _Seed({
     required this.id,
@@ -410,30 +515,58 @@ class _Seed {
     required this.officer,
     required this.vault,
     this.issued,
-    this.paidCount = 0,
-    this.partial = 0,
-    this.partialOn,
+    int paidCount = 0,
+    int partial = 0,
+    DateTime? partialOn,
     this.processingPaid = false,
     this.insurancePaid = false,
-    this.updated,
-  }) : principal = principal * 100;
+    DateTime? updated,
+  }) : principal = principal * 100,
+       updated = updated ?? partialOn ?? issued {
+    if (issued == null) return;
+    for (var k = 1; k <= count; k++) {
+      // The last one takes up what rounding left over, so the
+      // installments come to exactly what is owed.
+      final leg = _Leg(
+        k,
+        _dueOf(k),
+        k < count
+            ? sums.installment
+            : sums.amount - sums.installment * (count - 1),
+      );
+      if (k <= paidCount) {
+        leg.paid = leg.amount;
+        leg.on = leg.due.subtract(Duration(days: k.isEven ? 1 : 0));
+      } else if (k == paidCount + 1 && partial > 0) {
+        leg.paid = partial;
+        leg.on = partialOn;
+      }
+      legs.add(leg);
+    }
+    if (partialOn != null && FxCalc.sameDay(partialOn, DemoFinaxt._today)) {
+      today = partial;
+    }
+  }
 
-  final String id, first, last, firm, account, status, officer, vault;
+  final String id, first, last, firm, account, officer, vault;
   final String unit, measure;
   final String? mobile;
+  String status;
 
   /// Minor units.
   final int principal;
   final double rate;
-  final int term, count, paidCount;
+  final int term, count;
   final bool compounded;
   final DateTime? issued;
-
-  /// Paid towards the next installment, in minor units, and when.
-  final int partial;
-  final DateTime? partialOn;
   final bool processingPaid, insurancePaid;
-  final DateTime? updated;
+  DateTime? updated;
+
+  /// Empty until the loan has been paid out.
+  final legs = <_Leg>[];
+
+  /// Paid in on this loan today, in minor units.
+  int today = 0;
 
   late final sums = LoanCalc.calculate(
     principal: principal,
@@ -454,39 +587,31 @@ class _Seed {
     };
   }
 
-  late final List<Installment> schedule = [
-    if (issued != null)
-      for (var k = 1; k <= count; k++)
-        if (k <= paidCount)
-          Installment(
-            index: k,
-            due: _dueOf(k),
-            balance: 0,
-            amountPaid: sums.installment,
-            paid: true,
-            datePaid: _dueOf(k).subtract(Duration(days: k.isEven ? 1 : 0)),
-          )
-        else if (k == paidCount + 1 && partial > 0)
-          Installment(
-            index: k,
-            due: _dueOf(k),
-            balance: sums.installment - partial,
-            amountPaid: partial,
-            partial: true,
-            overdue: _dueOf(k).isBefore(DemoFinaxt._today),
-            datePaid: partialOn,
-          )
-        else
-          Installment(
-            index: k,
-            due: _dueOf(k),
-            balance: sums.installment,
-            amountPaid: 0,
-            overdue: _dueOf(k).isBefore(DemoFinaxt._today),
-          ),
+  /// The first installment with something left to pay.
+  _Leg? get next {
+    for (final leg in legs) {
+      if (!leg.done) return leg;
+    }
+    return null;
+  }
+
+  List<Installment> get schedule => [
+    for (final leg in legs)
+      Installment(
+        id: '$id-${leg.index}',
+        index: leg.index,
+        due: leg.due,
+        balance: leg.amount - leg.paid,
+        amountPaid: leg.paid,
+        paid: leg.done,
+        partial: !leg.done && leg.paid > 0,
+        overdue: !leg.done && leg.due.isBefore(DemoFinaxt._today),
+        datePaid: leg.on,
+        open: !leg.done,
+      ),
   ];
 
-  late final loan = Loan(
+  Loan get loan => Loan(
     id: id,
     borrower: FxCalc.borrower(
       first: first,
@@ -509,7 +634,7 @@ class _Seed {
     installment: sums.installment,
     interest: sums.interest,
     amount: sums.amount,
-    paid: sums.installment * paidCount + partial,
+    paid: legs.fold<int>(0, (n, leg) => n + leg.paid),
     processingFee: principal ~/ 100,
     processingPaid: issued != null || processingPaid,
     insurance: principal ~/ 200,
@@ -519,7 +644,8 @@ class _Seed {
     vault: DemoFinaxt._vaults.firstWhere((v) => v.id == vault).name,
     vaultId: vault,
     issued: issued,
-    due: issued == null ? null : _dueOf(paidCount + 1),
-    updated: updated ?? partialOn ?? issued,
+    due: next?.due,
+    updated: updated,
+    nextId: next == null ? null : '$id-${next!.index}',
   );
 }

@@ -32,6 +32,14 @@ class MoneyPageState extends State<MoneyPage> {
   void initState() {
     super.initState();
     load();
+    // A payment or an approval made from a page above this one.
+    MoneyRepo.changes.addListener(load);
+  }
+
+  @override
+  void dispose() {
+    MoneyRepo.changes.removeListener(load);
+    super.dispose();
   }
 
   Future<void> load() async {

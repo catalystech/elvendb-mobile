@@ -24,7 +24,11 @@ class InboxPage extends StatelessWidget {
     final d = Deck.of(context);
     final s = S.of(context);
     final b = Deck.brightnessOf(context);
-    final empty = feed.asks.isEmpty && feed.due.isEmpty && feed.loans.isEmpty;
+    final empty =
+        feed.asks.isEmpty &&
+        feed.due.isEmpty &&
+        feed.loans.isEmpty &&
+        feed.approvals.isEmpty;
 
     Widget mark(IconData icon, String appId) => Container(
       width: 44,
@@ -76,6 +80,20 @@ class InboxPage extends StatelessWidget {
                   a.reason,
                 ].where((x) => x.isNotEmpty).join(' · '),
                 onTap: () => Navigator.of(context).maybePop(),
+              ),
+            for (final l in feed.approvals)
+              DeckRow(
+                leading: mark(Iconsax.wallet_3_outline, Fx.appId),
+                title: s.finAsksApproval(l.borrower),
+                subtitle: [
+                  if (l.principal ?? l.amount case final sum?) fxMoney(sum),
+                  l.account,
+                ].where((x) => x.isNotEmpty).join(' · '),
+                onTap: () => Navigator.of(context).pushReplacement(
+                  deckRoute(
+                    builder: (_) => LoanPage(loanId: l.id, loan: l),
+                  ),
+                ),
               ),
             for (final t in feed.due)
               DeckRow(

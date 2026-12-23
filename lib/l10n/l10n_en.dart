@@ -1354,4 +1354,166 @@ class SEn extends S {
 
   @override
   String get finDueSince => 'Due since';
+
+  @override
+  String get finRecordPayment => 'Record payment';
+
+  @override
+  String finInstallmentOf(int n, int count) {
+    return 'Installment $n of $count';
+  }
+
+  @override
+  String finInstallmentNo(int n) {
+    return 'Installment $n';
+  }
+
+  @override
+  String get finAmount => 'Amount';
+
+  @override
+  String get finPartial => 'Partial payment';
+
+  @override
+  String get finPartialSub => 'Take less than is due on this installment';
+
+  @override
+  String get finPayDate => 'Payment date';
+
+  @override
+  String finLeftOnInstallment(String amount) {
+    return '$amount left on this installment';
+  }
+
+  @override
+  String finOwedOnLoan(String amount) {
+    return '$amount still owed on the loan';
+  }
+
+  @override
+  String get finPayNoFund =>
+      'This loan has no vault to pay into. Choose one on the desktop first.';
+
+  @override
+  String get finPayNoAmount => 'Enter the amount received.';
+
+  @override
+  String get finPayNotPositive => 'The amount must be more than zero.';
+
+  @override
+  String finPayOver(String amount) {
+    return 'That is more than the $amount still owed on this loan.';
+  }
+
+  @override
+  String get finPayFuture => 'The payment date can\'t be in the future.';
+
+  @override
+  String get finPayUnknownOwed =>
+      'What is still owed on this loan can\'t be read here. Record the payment on the desktop.';
+
+  @override
+  String get finNoOutstanding => 'No outstanding installments';
+
+  @override
+  String get finContinue => 'Continue';
+
+  @override
+  String get finPayConfirmTitle => 'Record this payment?';
+
+  @override
+  String finPayConfirm(String name, String date) {
+    return 'Received from $name on $date.';
+  }
+
+  @override
+  String finPayConfirmToday(String name, String date) {
+    return 'Received from $name today, $date.';
+  }
+
+  @override
+  String finPayConfirmNote(int n, String vault) {
+    return 'It goes to installment $n, into $vault. It can\'t be undone from the phone.';
+  }
+
+  @override
+  String finPayConfirmNoteBare(int n) {
+    return 'It goes to installment $n. It can\'t be undone from the phone.';
+  }
+
+  @override
+  String get finPayRecorded => 'Payment recorded';
+
+  @override
+  String get finPayUnknownTitle => 'This payment may not have gone through';
+
+  @override
+  String get finPayUnknown =>
+      'No answer came back, so it may or may not have been recorded. Check the loan\'s balance and schedule before trying again.';
+
+  @override
+  String get finPayRefusedTitle => 'The server refused this payment';
+
+  @override
+  String get finPayRefused => 'It gave no reason.';
+
+  @override
+  String get finCheckLoanFirst => 'Check the loan before trying again.';
+
+  @override
+  String get finPayMovedTitle => 'This loan has changed';
+
+  @override
+  String get finPayMoved =>
+      'Someone has acted on it since you opened it, so nothing was sent. Look at it again before recording a payment.';
+
+  @override
+  String get finPayUnsentTitle => 'Nothing was sent';
+
+  @override
+  String get finPayUnsent =>
+      'The loan couldn\'t be checked just now, so the payment was not sent. Try again in a moment.';
+
+  @override
+  String get finCheckLoan => 'Check the loan';
+
+  @override
+  String get finApproveTitle => 'Approve this loan?';
+
+  @override
+  String get finApproveNote =>
+      'Once approved it waits to be paid out, which is done on the desktop.';
+
+  @override
+  String get finApproved => 'Loan approved';
+
+  @override
+  String get finApproveMoved => 'This loan is no longer pending.';
+
+  @override
+  String get finApproveDenied => 'You can\'t approve this loan.';
+
+  @override
+  String get finApproveFailed =>
+      'Couldn\'t approve the loan. Check it before trying again.';
+
+  @override
+  String get finLoanToApprove => 'Loan to approve';
+
+  @override
+  String finAsksApproval(String name) {
+    return '$name\'s loan is waiting for approval';
+  }
+
+  @override
+  String finPayOverInstallment(String amount) {
+    return 'That is more than the $amount left on this installment. Record the rest separately.';
+  }
+
+  @override
+  String get finPayUnableTitle => 'This payment can\'t be recorded here';
+
+  @override
+  String get finPayUnable =>
+      'Who is paying couldn\'t be read from the loan\'s account, so nothing was sent. Record the payment on the desktop.';
 }
