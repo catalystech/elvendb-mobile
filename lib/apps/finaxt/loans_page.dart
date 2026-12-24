@@ -1,15 +1,17 @@
-// Loans, one list at a time: due today, the steps of lateness, and the
-// two that wait on a decision. Opened on whichever list was tapped.
+// Loans, one list at a time: due today, the steps of lateness, the two
+// that wait on a decision, and all of them. Each list is read from the
+// server a page at a time, and a search looks through them all.
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/loan_page.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/paged.dart';
+import 'package:elvendb/ui/paged_parts.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:flutter/services.dart';
 
 class LoansPage extends StatefulWidget {
   const LoansPage({
@@ -25,7 +27,8 @@ class LoansPage extends StatefulWidget {
   /// Every officer's loans, not only this person's.
   final bool everyone;
 
-  /// What the page before had read, shown until this one has read again.
+  /// What the page before had counted, shown on the chips until this
+  /// page has counted again.
   final LoanBook? book;
 
   @override
@@ -33,42 +36,137 @@ class LoansPage extends StatefulWidget {
 }
 
 class _LoansPageState extends State<LoansPage> {
-  late LoanList _list = widget.list;
-  late LoanBook? _book = widget.book;
-  bool _failed = false;
-  final _chips = {for (final l in LoanList.values) l: GlobalKey()};
+  /// Null is every loan that is not over.
+  late LoanList? _list = widget.list;
+
+  /// How many loans each list holds; a list not counted yet has none.
+  late final _counts = <LoanList?, int>{
+    if (widget.book case final book?)
+      for (final l in LoanList.values) l: book.count(l),
+  };
+
+  late final _paged = PagedController<Loan>(
+    initial: PageAsk(filters: {_key: widget.list.name}),
+    load: (ask, {required total}) => MoneyRepo.loans(
+      ask,
+      list: _of(ask),
+      everyone: widget.everyone,
+      total: total,
+    ),
+    // The table's count is never a list's total; a change in it says
+    // the list is worth counting again.
+    live: MoneyRepo.loansLive,
+    // A search is counted as it was asked, over every list. A list is
+    // counted only where that is cheap; otherwise the page just says
+    // the loans have changed.
+    count: (ask) async => ask.searching || MoneyRepo.countsCheap
+        ? MoneyRepo.loanCount(
+            _of(ask),
+            everyone: widget.everyone,
+            search: ask.search,
+          )
+        : null,
+  );
+
+  static const _key = 'list';
+  static const _all = 'all';
+
+  /// The list a question is about.
+  static LoanList? _of(PageAsk ask) {
+    final name = ask.filters[_key];
+    for (final l in LoanList.values) {
+      if (l.name == name) return l;
+    }
+    return null;
+  }
+
+  int _changes = MoneyRepo.changes.value;
 
   @override
   void initState() {
     super.initState();
-    _load();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    _paged.addListener(_read);
+    _paged.start();
+    _count();
   }
 
-  Future<void> _load() async {
-    try {
-      final got = await MoneyRepo.book(everyone: widget.everyone);
-      if (!mounted) return;
-      setState(() {
-        if (got.book != null) _book = got.book;
-        _failed = got.book == null && _book == null;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _failed = _book == null);
+  @override
+  void dispose() {
+    _paged.dispose();
+    super.dispose();
+  }
+
+  /// A page has come in: its total is its list's count.
+  void _read() {
+    final total = _paged.total;
+    final ask = _paged.ask;
+    if (!mounted || ask.searching || _paged.unpaged || total == null) return;
+    final list = _of(ask);
+    final was = _counts[list];
+    if (was == total) return;
+    setState(() => _counts[list] = total);
+    // A list that moved has moved "All" with it, and perhaps a
+    // neighbour: the chips are counted again.
+    if (was != null) _count(again: true);
+  }
+
+  /// Counts every list for the chips. Where the status column has no
+  /// index each count reads the whole table, so then only what the page
+  /// before did not hand over is counted, and the list on screen keeps
+  /// its count from its own pages.
+  Future<void> _count({bool again = false}) {
+    if (again) _counted++;
+    // One counting at a time, so an older answer never lands on a newer
+    // one: whoever asks while one is out waits for it, and one more
+    // follows if any of them wanted every list again.
+    if (_counting case final out?) {
+      _recount |= again;
+      return out;
     }
+    late final Future<void> out;
+    out = _countNow(again).whenComplete(() {
+      if (identical(_counting, out)) _counting = null;
+      if (_recount && mounted) {
+        _recount = false;
+        _count(again: true);
+      }
+    });
+    return _counting = out;
   }
 
-  /// Brings the chosen list's chip into view; the later ones start off
-  /// the edge of the screen.
-  void _reveal() {
-    final at = _chips[_list]?.currentContext;
-    if (at == null) return;
-    Scrollable.ensureVisible(
-      at,
-      alignment: .5,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-    );
+  Future<void>? _counting;
+  bool _recount = false;
+
+  /// How many times every list was asked to be counted again.
+  int _counted = 0;
+
+  Future<void> _countNow(bool again) async {
+    final cheap = MoneyRepo.countsCheap;
+    final lists = <LoanList?>[
+      for (final l in [...LoanList.values, null])
+        if ((cheap && (again || l == null || !_counts.containsKey(l))) ||
+            (!cheap && l != null && !_counts.containsKey(l)))
+          l,
+    ];
+    await Future.wait([
+      for (final l in lists)
+        MoneyRepo.loanCount(l, everyone: widget.everyone).then((n) {
+          if (n != null && mounted) setState(() => _counts[l] = n);
+        }),
+    ]);
+  }
+
+  Future<void> _refresh() async {
+    // The page first: where its total has moved, [_read] counts the
+    // chips, and they are not counted twice.
+    final before = _counted;
+    await _paged.refresh();
+    if (_counted == before) await _count(again: true);
+  }
+
+  void _pick(LoanList? list) {
+    setState(() => _list = list);
+    _paged.setFilter(_key, list?.name ?? _all);
   }
 
   Future<void> _open(Loan loan) async {
@@ -77,24 +175,30 @@ class _LoansPageState extends State<LoansPage> {
         builder: (_) => LoanPage(loanId: loan.id, loan: loan),
       ),
     );
-    _load();
+    if (!mounted) return;
+    // Back on the same page of the same list, read again where it
+    // stands; the counts only when a payment or an approval moved them.
+    final before = _counted;
+    await _paged.refresh();
+    if (!mounted) return;
+    if (_changes != MoneyRepo.changes.value) {
+      _changes = MoneyRepo.changes.value;
+      if (_counted == before) _count(again: true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final book = _book;
-    final loans = book?.of(_list) ?? const <Loan>[];
     // Delinquency is a matter of accounts, so that list is only offered
     // when there is one to look at.
-    final lists = [
+    final lists = <LoanList?>[
       for (final l in LoanList.values)
-        if (l != LoanList.delinquent ||
-            _list == l ||
-            (book?.of(l).isNotEmpty ?? false))
-          l,
+        if (l != LoanList.delinquent || _list == l || (_counts[l] ?? 0) > 0) l,
+      null,
     ];
+    final list = _list;
 
     return DeckPage(
       body: SafeArea(
@@ -103,195 +207,76 @@ class _LoansPageState extends State<LoansPage> {
           children: [
             const DeckHead(),
             Expanded(
-              child: DeckRefresh(
-                color: d.accent,
-                onRefresh: _load,
-                // The rows are built as they come into view: a list of
-                // everyone's late loans can run to hundreds.
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(
-                                    s.finLoans,
-                                    style: DeckText.headline(d),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  widget.everyone ? s.finEveryone : s.finMine,
-                                  style: DeckText.small(
-                                    d,
-                                  ).copyWith(fontSize: 14),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 13),
-                          ScrollConfiguration(
-                            behavior: ScrollConfiguration.of(
-                              context,
-                            ).copyWith(scrollbars: false),
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              child: Row(
-                                children: [
-                                  for (final l in lists) ...[
-                                    if (l != lists.first)
-                                      const SizedBox(width: 8),
-                                    _Chip(
-                                      key: _chips[l],
-                                      label: listName(s, l, short: true),
-                                      count: book?.of(l).length,
-                                      on: l == _list,
-                                      onTap: () {
-                                        HapticFeedback.selectionClick();
-                                        setState(() => _list = l);
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback(
-                                              (_) => _reveal(),
-                                            );
-                                      },
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 13),
-                        ],
+              child: PagedDock<Loan>(
+                controller: _paged,
+                onRefresh: _refresh,
+                header: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(s.finLoans, style: DeckText.headline(d)),
                       ),
-                    ),
-                    if (book == null)
-                      SliverToBoxAdapter(
-                        child: _failed
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                ),
-                                child: MoneyRetry(onRetry: _load),
-                              )
-                            : const Padding(
-                                padding: EdgeInsets.only(top: 96),
-                                child: DeckLoading(),
-                              ),
-                      )
-                    else if (loans.isEmpty)
-                      SliverToBoxAdapter(
-                        child: DeckEmpty(
-                          icon: switch (_list) {
-                            LoanList.due => Iconsax.calendar_1_outline,
-                            LoanList.approved => Iconsax.card_send_outline,
-                            LoanList.pending => Iconsax.timer_outline,
-                            _ => Iconsax.tick_circle_outline,
-                          },
-                          title: switch (_list) {
-                            LoanList.due => s.finNoneDue,
-                            LoanList.overdue => s.finNoneOverdue,
-                            LoanList.highRisk => s.finNoneHighRisk,
-                            LoanList.defaulted => s.finNoneDefaulted,
-                            LoanList.delinquent => s.finNoneDelinquent,
-                            LoanList.approved => s.finNoneApproved,
-                            LoanList.pending => s.finNonePending,
-                          },
-                          top: 64,
-                        ),
-                      )
-                    else
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        sliver: SliverList.builder(
-                          itemCount: loans.length,
-                          itemBuilder: (context, n) => LoanRow(
-                            key: ValueKey(loans[n].id),
-                            loan: loans[n],
-                            onTap: () => _open(loans[n]),
-                          ),
-                        ),
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.everyone ? s.finEveryone : s.finMine,
+                        style: DeckText.small(d).copyWith(fontSize: 14),
                       ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 40)),
-                  ],
+                    ],
+                  ),
+                ),
+                section: PagedSection<Loan>(
+                  controller: _paged,
+                  searchHint: MoneyRepo.loanSearch.any
+                      ? s.finSearchLoans
+                      : null,
+                  filters: DeckChips<LoanList?>(
+                    title: s.finLoans,
+                    value: list,
+                    onChanged: _pick,
+                    choices: [
+                      for (final l in lists)
+                        ChipChoice(
+                          l,
+                          l == null ? s.pgAll : listName(s, l, short: true),
+                          count: switch (_counts[l]) {
+                            final n? => cappedCount(n, Paged.cap),
+                            null => null,
+                          },
+                        ),
+                    ],
+                  ),
+                  empty: DeckEmpty(
+                    icon: switch (list) {
+                      LoanList.due => Iconsax.calendar_1_outline,
+                      LoanList.approved => Iconsax.card_send_outline,
+                      LoanList.pending => Iconsax.timer_outline,
+                      null => Iconsax.document_text_outline,
+                      _ => Iconsax.tick_circle_outline,
+                    },
+                    title: switch (list) {
+                      LoanList.due => s.finNoneDue,
+                      LoanList.overdue => s.finNoneOverdue,
+                      LoanList.highRisk => s.finNoneHighRisk,
+                      LoanList.defaulted => s.finNoneDefaulted,
+                      LoanList.delinquent => s.finNoneDelinquent,
+                      LoanList.approved => s.finNoneApproved,
+                      LoanList.pending => s.finNonePending,
+                      null => s.finNoLoans,
+                    },
+                    top: 56,
+                  ),
+                  itemBuilder: (context, loan) => LoanRow(
+                    key: ValueKey(loan.id),
+                    loan: loan,
+                    onTap: () => _open(loan),
+                  ),
                 ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One of the lists to choose from, with how many loans are on it.
-class _Chip extends StatelessWidget {
-  const _Chip({
-    super.key,
-    required this.label,
-    required this.count,
-    required this.on,
-    required this.onTap,
-  });
-
-  final String label;
-  final int? count;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = Deck.of(context);
-    return Semantics(
-      button: true,
-      selected: on,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        // Drawn 38 high, tapped 44 high.
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? d.ink : d.sunk,
-              borderRadius: BorderRadius.circular(19),
-            ),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: label),
-                  if (count != null)
-                    TextSpan(
-                      text: '  $count',
-                      style: TextStyle(
-                        color: (on ? d.ground : d.muted).withValues(alpha: .8),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                ],
-              ),
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: on ? d.ground : d.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
         ),
       ),
     );

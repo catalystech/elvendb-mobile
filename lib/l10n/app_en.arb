@@ -89,7 +89,6 @@
   "signOut": "Sign out",
   "about": "About",
   "workspace": "Workspace",
-  "admin": "Admin",
   "version": "Version {v}",
   "@version": {
     "placeholders": {
@@ -226,22 +225,12 @@
   "requestSent": "Request sent",
   "notLinkedMsg": "Your account isn't linked to an employee yet. Ask your workspace admin to link it in ElvenDB on the desktop.",
   "noLeaveTypes": "No leave types are set up yet.",
-  "newThing": "New",
   "chooseLeaveType": "Leave type",
   "account": "Account",
   "app": "App",
   "general": "General",
   "darkMode": "Dark mode",
   "aboutElven": "About ElvenDB",
-  "appsInstalledCount": "{count, plural, =0{No apps installed} =1{1 app installed} other{{count} apps installed}}",
-  "@appsInstalledCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "member": "Member",
   "work": "Work",
   "people": "People",
   "openCount": "{n} open",
@@ -777,7 +766,8 @@
   "@finActiveLoans": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1559,5 +1549,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dayDone": "Clocked out",
+  "daysLeft": "{count, plural, =1{{days} day left} other{{days} days left}}",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "remoteShort": "Check in off site",
+  "loadFailedShort": "Couldn't load",
+  "pgRange": "{from}–{to} of {total}",
+  "@pgRange": { "placeholders": { "from": { "type": "String" }, "to": { "type": "String" }, "total": { "type": "String" } } },
+  "pgRangeOnly": "{from}–{to}",
+  "@pgRangeOnly": { "placeholders": { "from": { "type": "String" }, "to": { "type": "String" } } },
+  "pgPageOf": "Page {n} of {pages}",
+  "@pgPageOf": { "placeholders": { "n": { "type": "String" }, "pages": { "type": "String" } } },
+  "pgPage": "Page {n}",
+  "@pgPage": { "placeholders": { "n": { "type": "String" } } },
+  "pgPrev": "Previous page",
+  "pgNext": "Next page",
+  "pgGoTo": "Go to page",
+  "pgFirst": "First page",
+  "pgLast": "Last page",
+  "pgGo": "Go",
+  "pgPageHint": "Page 1–{pages}",
+  "@pgPageHint": { "placeholders": { "pages": { "type": "String" } } },
+  "pgPageHintOpen": "Page number",
+  "pgPagesTo": "Pages run from 1 to {pages}.",
+  "@pgPagesTo": { "placeholders": { "pages": { "type": "String" } } },
+  "pgNew": "New records",
+  "pgChanged": "This list has changed",
+  "pgRefresh": "Refresh",
+  "pgKeepTyping": "Keep typing to search.",
+  "pgFirstMatches": "Showing the first {n} matches. Narrow your search.",
+  "@pgFirstMatches": { "placeholders": { "n": { "type": "int" } } },
+  "pgMatches": "{count, plural, =1{1 match} other{{shown} matches}}",
+  "@pgMatches": { "placeholders": { "shown": { "type": "String" }, "count": { "type": "num" } } },
+  "pgFilters": "Filters",
+  "pgAll": "All",
+  "pgClear": "Clear search",
+  "pgSearchFailed": "The search could not be run",
+  "pgNoMatchesSub": "Try other words, or clear the search.",
+  "pgFilterBy": "Filter by {name}",
+  "@pgFilterBy": { "placeholders": { "name": { "type": "String" } } },
+  "finSearchLoans": "Search borrower or account",
+  "finNoLoans": "No loans here",
+  "noPeople": "Nobody here yet",
+  "recordsShown": "{count, plural, =1{1 record} other{{shown} records}}",
+  "@recordsShown": { "placeholders": { "shown": { "type": "String" }, "count": { "type": "num" } } }
 }

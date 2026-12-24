@@ -10,16 +10,17 @@ import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/files_repo.dart';
+import 'package:elvendb/base/paged_rows.dart';
+import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_base.dart';
 import 'package:elvendb/models/db.dart';
 import 'package:elvendb/models/roles.dart' as roles;
+import 'package:elvendb/ui/paged.dart';
 
 class TablesRepo {
   TablesRepo._();
-
-  static const pageSize = 30;
 
   static AppAccessHelper get _access => AppAccessHelper.instance;
 
@@ -113,32 +114,127 @@ class TablesRepo {
       if (c is ColumnRelationship) '${c.key}.*',
   ];
 
-  /// One page of a table's records.
-  static Future<List<aw.Row>> rows(
-    DBTable t, {
-    int offset = 0,
-    String orderBy = r'$createdAt',
-    bool ascending = false,
+  /// What a search of [t] looks in: the columns the table's own
+  /// indexes cover, and those of the tables it links to, as the
+  /// desktop's search works them out.
+  static SearchPlan plan(DBTable t) =>
+      SearchPlan.of(t, Cells.table, hidden: Cells.hidden);
+
+  /// The column of choices that stands as a record's state, which the
+  /// list can be narrowed by: the first one this person may read.
+  static DBColumn? stateColumn(DBTable t) {
+    for (final c in readable(t)) {
+      if (!c.array && Cells.choices(c).isNotEmpty) return c;
+    }
+    return null;
+  }
+
+  /// The filter that holds the state chosen.
+  static const stateKey = 'state';
+
+  /// Whether [key] leads an index of [t], so that asking for one value
+  /// of it, or counting one, does not read the whole table.
+  static bool indexed(DBTable t, String key) =>
+      t.indexes.any((i) => i.columns.isNotEmpty && i.columns.first == key);
+
+  /// Whether the chips may show how many records each state holds:
+  /// only where that is one cheap count each.
+  static bool countable(DBTable t, String key) =>
+      kDemo || (indexed(t, key) && Cells.choices(stateColumn(t)!).length <= 8);
+
+  /// The table's kept count, and word of it changing.
+  static LiveCount live(DBTable t) =>
+      kDemo ? DemoBase.live(t.$id) : PagedRows.live(t.$id);
+
+  static List<String> _where(DBTable t, PageAsk ask) => [
+    if (stateColumn(t) case final c?)
+      if (ask.filters[stateKey] case final value?) Query.equal(c.key, value),
+  ];
+
+  /// One page of a table's records, or what a search of it finds. A
+  /// search looks through the whole table, whatever state is chosen.
+  static Future<PageOf<aw.Row>> page(
+    DBTable t,
+    PageAsk ask, {
+    required bool total,
   }) async {
+    final sort = ask.sort ?? (column: r'$createdAt', ascending: false);
     if (kDemo) {
-      return DemoBase.rows(
+      return DemoBase.page(
         t.$id,
-        offset: offset,
-        orderBy: orderBy,
-        ascending: ascending,
+        ask,
+        sort: sort,
+        state: stateColumn(t)?.key,
+        plan: plan(t),
       );
     }
-    final res = await Core.instance.tablesDB.listRows(
-      databaseId: t.databaseId,
-      tableId: t.$id,
-      queries: [
-        Query.select(_select(t)),
-        Query.limit(pageSize),
-        ascending ? Query.orderAsc(orderBy) : Query.orderDesc(orderBy),
-        if (offset > 0) Query.offset(offset),
-      ],
-    );
-    return res.rows;
+    final order = [
+      sort.ascending
+          ? Query.orderAsc(sort.column)
+          : Query.orderDesc(sort.column),
+    ];
+    if (!ask.searching) {
+      return PagedRows.page(
+        t.$id,
+        ask,
+        where: _where(t, ask),
+        select: _select(t),
+        order: order,
+        total: total,
+      );
+    }
+    final search = plan(t);
+    if (search.paged) {
+      return PagedRows.page(
+        t.$id,
+        ask,
+        where: [search.probes.single.query(ask.search)],
+        select: _select(t),
+        order: order,
+        total: total,
+      );
+    }
+    return PagedRows.search(t.$id, search, ask.search, select: _select(t));
+  }
+
+  /// How many records [ask] matches, without reading them; null when
+  /// that cannot be asked (a search over several columns), or would
+  /// read the whole table (a state whose column has no index).
+  static Future<int?> count(DBTable t, PageAsk ask) async {
+    if (kDemo) {
+      final page = await DemoBase.page(
+        t.$id,
+        ask.at(0),
+        sort: (column: r'$createdAt', ascending: false),
+        state: stateColumn(t)?.key,
+        plan: plan(t),
+      );
+      return page.total;
+    }
+    if (!ask.searching) {
+      final state = stateColumn(t);
+      if (ask.filtered && state != null && !indexed(t, state.key)) return null;
+      return PagedRows.count(t.$id, _where(t, ask));
+    }
+    final search = plan(t);
+    if (!search.paged) return null;
+    return PagedRows.count(t.$id, [search.probes.single.query(ask.search)]);
+  }
+
+  /// How many records hold each value of the state column, for the
+  /// chips; a value that could not be counted is left out.
+  static Future<Map<Object, int>> stateCounts(DBTable t) async {
+    final c = stateColumn(t);
+    if (c == null) return const {};
+    if (kDemo) return DemoBase.tally(t.$id, c.key);
+    final out = <Object, int>{};
+    await Future.wait([
+      for (final (value, _) in Cells.choices(c))
+        PagedRows.count(t.$id, [
+          Query.equal(c.key, value),
+        ]).then<void>((n) => out[value] = n, onError: (_) {}),
+    ]);
+    return out;
   }
 
   /// The columns the server can search: those with a full-text index.
@@ -149,11 +245,9 @@ class TablesRepo {
           if (!Cells.hidden(t, key)) key,
   }.toList();
 
-  static bool searchable(DBTable t) =>
-      _indexed(t).isNotEmpty || Cells.nameColumns(t).isNotEmpty;
-
-  /// Records matching [text]: by the full-text index where the table has
-  /// one, otherwise by what its naming columns contain.
+  /// Records matching [text], for choosing one to link: by the
+  /// full-text index where the table has one, otherwise by what its
+  /// naming columns contain, as the desktop's own picker looks.
   static Future<List<aw.Row>> search(DBTable t, String text) async {
     final q = text.trim();
     if (q.isEmpty) return const [];
@@ -262,7 +356,7 @@ class TablesRepo {
   static Future<List<aw.Row>> pick(DBTable t, String text) async {
     final q = text.trim();
     if (kDemo) {
-      return q.isEmpty ? DemoBase.rows(t.$id) : DemoBase.search(t.$id, q);
+      return q.isEmpty ? DemoBase.newest(t.$id) : DemoBase.search(t.$id, q);
     }
     if (q.isNotEmpty) return search(t, q);
     final res = await Core.instance.tablesDB.listRows(

@@ -1,5 +1,8 @@
 // Made-up tables, records and files for the demo build. Changes made in
 // the demo stay in memory, so the screens behave as they would for real.
+// A few records of each table are written out; the orders, customers
+// and products are then filled up by rule, so the lists run to pages.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -7,8 +10,12 @@ import 'package:appwrite/appwrite.dart' show AppwriteException;
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/files_repo.dart';
+import 'package:elvendb/base/paged_rows.dart';
+import 'package:elvendb/base/search_plan.dart';
+import 'package:elvendb/dev/demo_lists.dart';
 import 'package:elvendb/models/db.dart';
 import 'package:elvendb/models/storage.dart';
+import 'package:elvendb/ui/paged.dart';
 
 class DemoBase {
   DemoBase._();
@@ -136,14 +143,19 @@ class DemoBase {
         ],
         fulltext: ['number'],
       ),
-      _table('products', 'Products', [
-        _col('name', 'string', required: true),
-        _col('sku', 'string'),
-        _col('price', 'integer'),
-        _col('stock', 'integer'),
-        _col('category', 'string'),
-        _col('discontinued', 'boolean'),
-      ]),
+      _table(
+        'products',
+        'Products',
+        [
+          _col('name', 'string', required: true),
+          _col('sku', 'string'),
+          _col('price', 'integer'),
+          _col('stock', 'integer'),
+          _col('category', 'string'),
+          _col('discontinued', 'boolean'),
+        ],
+        fulltext: ['name'],
+      ),
       _table('suppliers', 'Suppliers', [
         _col('name', 'string', required: true),
         _col('city', 'string'),
@@ -231,7 +243,171 @@ class DemoBase {
         ...d,
       };
 
-  static final Map<String, List<Map<String, dynamic>>> _data = {
+  /// How many orders, customers and products the demo holds.
+  static const orderCount = 640;
+  static const customerCount = 40;
+
+  static final Map<String, List<Map<String, dynamic>>> _data = _filled();
+
+  /// A small generator of its own, so the records are the same on
+  /// every run.
+  static int Function(int) _dice(int seed) {
+    var x = seed;
+    return (of) {
+      x = (x * 1103515245 + 12345) & 0x7fffffff;
+      return (x >> 8) % of;
+    };
+  }
+
+  static Map<String, List<Map<String, dynamic>>> _filled() {
+    final data = _written();
+    final pick = _dice(8841);
+    T any<T>(List<T> of) => of[pick(of.length)];
+
+    const cities = [
+      ('Shanghai', '上海', '21'),
+      ('Suzhou', '苏州', '512'),
+      ('Hangzhou', '杭州', '571'),
+      ('Ningbo', '宁波', '574'),
+      ('Nanjing', '南京', '25'),
+      ('Wuxi', '无锡', '510'),
+    ];
+    const houses = ['恒通', '锦程', '瑞丰', '华盛', '天成', '鑫源', '宏达', '永利', '博远'];
+    const trades = ['电器', '照明', '机电', '建材', '贸易', '科技', '工程', '物流'];
+    const family = '王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑梁谢宋唐许';
+    const given = [
+      '伟',
+      '芳',
+      '敏',
+      '静',
+      '强',
+      '磊',
+      '洋',
+      '杰',
+      '涛',
+      '明',
+      '晓东',
+      '建华',
+    ];
+    const foreign = [
+      ('Northgate Electrical Ltd', 'Emma Clarke'),
+      ('Baltic Lighting OÜ', 'Marek Tamm'),
+      ('Sakura Denki K.K.', 'Yuki Sato'),
+      ('Rhein Elektro GmbH', 'Jonas Weber'),
+    ];
+    final customers = data['customers']!;
+    for (var i = customers.length; i < customerCount; i++) {
+      final abroad = i % 9 == 8;
+      final (city, zh, code) = any(cities);
+      final (firm, person) = foreign[(i ~/ 9) % foreign.length];
+      customers.add(
+        _row('c${i + 1}', 14 + i * 9, {
+          'name': abroad ? firm : '$zh${any(houses)}${any(trades)}有限公司',
+          'contact': abroad
+              ? person
+              : '${family[pick(family.length)]}${any(given)}',
+          'phone':
+              '+86 $code 5555 ${(100 + pick(900)).toString().padLeft(4, '0')}',
+          'city': city,
+          'tier': any(const ['key', 'regular', 'regular', 'new']),
+          'creditLimit': (2 + pick(40)) * 2500000,
+          'since': _day(2019 + pick(7), 1 + pick(12), 1 + pick(27)),
+          'active': pick(8) != 0,
+        }),
+      );
+    }
+
+    final orders = data['orders']!;
+    // The written orders are the newest; these run back from the one
+    // before them, three or so a day.
+    for (var i = 0; orders.length < orderCount; i++) {
+      final age = 12 + i ~/ 3;
+      final status = age > 45
+          ? 'paid'
+          : any(const ['draft', 'confirmed', 'confirmed', 'shipped', 'paid']);
+      orders.add(
+        _row('o${i + 6}', age, {
+          'number': 'SO-2026-${(1149 - i).toString().padLeft(4, '0')}',
+          'customer': 'c${1 + pick(customerCount)}',
+          'amount': (4 + pick(400)) * 85000 + pick(4) * 2550,
+          'status': status,
+          'due': _day(2026, 12, 23 - age + 30),
+          'paid': status == 'paid',
+        }),
+      );
+    }
+
+    const lines = [
+      (
+        'LED panel',
+        'LP',
+        'Lighting',
+        ['300×300', '300×600', '600×600', '600×1200'],
+        9800,
+      ),
+      ('LED tube T8', 'LT', 'Lighting', ['0.6m', '0.9m', '1.2m', '1.5m'], 1650),
+      (
+        'LED downlight',
+        'DL',
+        'Lighting',
+        ['3 inch', '4 inch', '6 inch', '8 inch'],
+        2400,
+      ),
+      ('LED 防爆灯', 'EX', 'Lighting', ['50W', '100W', '150W', '200W'], 38500),
+      ('应急照明灯', 'EM', 'Lighting', ['单头', '双头', '吸顶式', '嵌入式'], 8600),
+      ('工业吊扇', 'IF', 'Ventilation', ['1.2m', '1.6m', '1.8m', '2.0m'], 39800),
+      ('排气扇', 'EF', 'Ventilation', ['200mm', '250mm', '300mm', '400mm'], 12600),
+      (
+        'Cable tray',
+        'CT',
+        'Fittings',
+        ['50mm', '150mm', '200mm', '300mm'],
+        5200,
+      ),
+      (
+        'Steel conduit',
+        'SC',
+        'Fittings',
+        ['20mm', '25mm', '32mm', '40mm'],
+        1850,
+      ),
+      ('配电箱', 'DB', 'Switchgear', ['8 回路', '12 回路', '18 回路', '24 回路'], 26800),
+      (
+        'Circuit breaker',
+        'CB',
+        'Switchgear',
+        ['16A', '32A', '63A', '100A'],
+        3400,
+      ),
+    ];
+    const tones = ['3000K', '4000K', '6500K'];
+    final products = data['products']!;
+    var n = products.length;
+    for (final (name, code, category, sizes, price) in lines) {
+      for (final (k, size) in sizes.indexed) {
+        // The lamps come in warm and cool as well.
+        final variants = category == 'Lighting' && code != 'EM' ? tones : [''];
+        for (final tone in variants) {
+          n++;
+          products.add(
+            _row('p$n', 10 + n * 2, {
+              'name': [name, size, tone].where((x) => x.isNotEmpty).join(' '),
+              'sku':
+                  '$code-${size.replaceAll(RegExp(r'[^0-9A-Za-z]'), '')}'
+                  '${tone.isEmpty ? '' : '-${tone.substring(0, 2)}'}',
+              'price': price + k * (price ~/ 4) + pick(9) * 50,
+              'stock': pick(6) == 0 ? 0 : 20 + pick(1500),
+              'category': category,
+              'discontinued': pick(14) == 0,
+            }),
+          );
+        }
+      }
+    }
+    return data;
+  }
+
+  static Map<String, List<Map<String, dynamic>>> _written() => {
     'customers': [
       _row('c1', 1, {
         'name': '上海明远电器有限公司',
@@ -407,35 +583,150 @@ class DemoBase {
     for (final e in _data.entries) e.key: e.value.length,
   };
 
-  static Future<List<aw.Row>> rows(
-    String table, {
-    int offset = 0,
-    String orderBy = r'$createdAt',
-    bool ascending = false,
+  static int _cmp(Object? x, Object? y) {
+    if (x == null || y == null) return x == y ? 0 : (x == null ? 1 : -1);
+    if (x is num && y is num) return x.compareTo(y);
+    if (x is bool && y is bool) return (x ? 1 : 0) - (y ? 1 : 0);
+    return '$x'.toLowerCase().compareTo('$y'.toLowerCase());
+  }
+
+  static List<Map<String, dynamic>> _sorted(
+    Iterable<Map<String, dynamic>> rows,
+    PageSort sort,
+  ) => [...rows]
+    ..sort((a, b) {
+      final order = sort.ascending
+          ? _cmp(a[sort.column], b[sort.column])
+          : _cmp(b[sort.column], a[sort.column]);
+      return order != 0 ? order : _cmp(a[r'$id'], b[r'$id']);
+    });
+
+  /// What [path] leads to from [row] of [table]: a column of its own,
+  /// or one of a record it links to.
+  static Object? _reach(String table, Map<String, dynamic> row, String path) {
+    Object? value = row;
+    var t = Cells.table(table);
+    for (final part in path.split('.')) {
+      if (value is! Map || t == null) return null;
+      final c = Cells.column(t, part);
+      value = value[part];
+      if (c is ColumnRelationship) {
+        if (value is String) value = _find(c.relatedTable, value);
+        t = Cells.table(c.relatedTable);
+      }
+    }
+    return value;
+  }
+
+  /// One page of a table as the server would give it: narrowed to one
+  /// [state], in [sort] order, with its total; or what a search by
+  /// [plan] finds, which is a short list unless one column of the
+  /// table's own is all there is to search.
+  static Future<PageOf<aw.Row>> page(
+    String table,
+    PageAsk ask, {
+    required PageSort sort,
+    required String? state,
+    required SearchPlan plan,
   }) async {
-    final all = [...?_data[table]];
-    int cmp(Map<String, dynamic> a, Map<String, dynamic> b) {
-      final x = a[orderBy], y = b[orderBy];
-      if (x == null || y == null) return x == y ? 0 : (x == null ? 1 : -1);
-      if (x is num && y is num) return x.compareTo(y);
-      if (x is bool && y is bool) return (x ? 1 : 0) - (y ? 1 : 0);
-      return '$x'.toLowerCase().compareTo('$y'.toLowerCase());
+    await DemoLists.reach();
+    final all = _data[table] ?? const <Map<String, dynamic>>[];
+    Iterable<Map<String, dynamic>> hits(SearchProbe probe) {
+      final q = ask.search.toLowerCase();
+      return all.where(
+        (r) =>
+            '${_reach(table, r, probe.path) ?? ''}'.toLowerCase().contains(q),
+      );
     }
 
-    all.sort((a, b) => ascending ? cmp(a, b) : cmp(b, a));
+    if (ask.searching && !plan.paged) {
+      return PagedRows.merge<aw.Row>(
+        [
+          for (final probe in plan.probes)
+            [for (final r in hits(probe).take(ask.size)) _out(table, r)],
+        ],
+        ask.size,
+        id: (row) => row.$id,
+      );
+    }
+    final wanted = ask.filters['state'];
+    final on = ask.searching
+        ? hits(plan.probes.single)
+        : all.where(
+            (r) => state == null || wanted == null || r[state] == wanted,
+          );
+    final sorted = _sorted(on, sort);
+    return PageOf([
+      for (final r in sorted.skip(ask.offset).take(ask.size)) _out(table, r),
+    ], total: sorted.length);
+  }
+
+  /// How many records of [table] hold each value of [column].
+  static Map<Object, int> tally(String table, String column) {
+    final out = <Object, int>{};
+    for (final r in _data[table] ?? const <Map<String, dynamic>>[]) {
+      if (r[column] case final Object value) {
+        out[value] = (out[value] ?? 0) + 1;
+      }
+    }
+    return out;
+  }
+
+  /// The count kept for [table], and word of it changing: a little
+  /// while after the orders are opened a new order comes in, so the
+  /// list's notice of new records can be seen.
+  static LiveCount live(String table) => LiveCount(
+    read: () async => _data[table]?.length,
+    watch: () {
+      Timer? soon;
+      late final StreamController<int?> out;
+      out = StreamController<int?>(
+        onListen: () {
+          if (table != 'orders') return;
+          soon = Timer(const Duration(seconds: 14), () {
+            _data[table]!.insert(
+              0,
+              _row('n${_next++}', 0, {
+                'number': 'SO-2026-${1100 + _next}',
+                'customer': 'c2',
+                'amount': 7480000,
+                'status': 'draft',
+                'due': _day(2027, 1, 22),
+                'paid': false,
+              }),
+            );
+            out.add(_data[table]!.length);
+          });
+        },
+        onCancel: () => soon?.cancel(),
+      );
+      return out.stream;
+    },
+  );
+
+  /// The latest records of [table] to choose from when linking.
+  static Future<List<aw.Row>> newest(String table) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
-    return [for (final r in all.skip(offset).take(30)) _out(table, r)];
+    final sorted = _sorted(_data[table] ?? const [], (
+      column: r'$updatedAt',
+      ascending: false,
+    ));
+    return [for (final r in sorted.take(50)) _out(table, r)];
   }
 
   static Future<List<aw.Row>> search(String table, String q) async {
     final needle = q.toLowerCase();
     await Future<void>.delayed(const Duration(milliseconds: 200));
     return [
-      for (final r in _data[table] ?? const <Map<String, dynamic>>[])
-        if (r.values.any(
-          (v) => v is String && v.toLowerCase().contains(needle),
-        ))
-          _out(table, r),
+      for (final r
+          in (_data[table] ?? const <Map<String, dynamic>>[])
+              .where(
+                (r) => r.values.any(
+                  (v) => v is String && v.toLowerCase().contains(needle),
+                ),
+              )
+              .take(25))
+        _out(table, r),
     ];
   }
 

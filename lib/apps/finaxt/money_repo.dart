@@ -2,15 +2,19 @@
 // need someone, and what each vault holds. Nothing here moves money or
 // changes a loan: the two things the phone may do to one are in
 // loan_actions.dart, and they tell this file when to read again.
+import 'package:appwrite/appwrite.dart' show Query;
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/cells.dart';
+import 'package:elvendb/base/paged_rows.dart';
+import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
 import 'package:elvendb/models/db.dart';
+import 'package:elvendb/ui/paged.dart';
 import 'package:flutter/foundation.dart';
 
 /// The moment it is; fixed in the demo so its dates read as written.
@@ -205,9 +209,41 @@ class LoanBook {
     required this.collected,
     required this.rate,
     required this.delinquentAccounts,
+    this.counts,
   });
 
+  /// The book as the server is asked for it: how many loans each list
+  /// holds ([counts]), and only the loans themselves that a sum or a
+  /// notice needs, which are those [due] today and those [fresh]ly
+  /// overdue. The lists are read a page at a time by whoever opens one.
+  factory LoanBook.counted({
+    required Map<LoanList, int> counts,
+    required List<Loan> due,
+    List<Loan> fresh = const [],
+    required int delinquentAccounts,
+    Map<String, int>? paidToday,
+    int stray = 0,
+  }) {
+    var sum = 0, onDue = 0;
+    for (final loan in due) {
+      sum += loan.installment ?? 0;
+      onDue += paidToday?[loan.id] ?? 0;
+    }
+    return LoanBook(
+      lists: {LoanList.due: due, LoanList.overdue: fresh},
+      counts: counts,
+      amountDue: sum,
+      collected: paidToday?.values.fold<int>(stray, (a, b) => a + b),
+      rate: paidToday == null ? null : FxCalc.rate(onDue, sum),
+      delinquentAccounts: delinquentAccounts,
+    );
+  }
+
   final Map<LoanList, List<Loan>> lists;
+
+  /// How many loans each list holds, where the server counted them and
+  /// the loans themselves were left there.
+  final Map<LoanList, int>? counts;
 
   /// What today's installments come to.
   final int amountDue;
@@ -222,9 +258,26 @@ class LoanBook {
   /// Accounts with a loan far enough behind to count as delinquent.
   final int delinquentAccounts;
 
+  /// The loans of [list] that this book holds. In a book read from the
+  /// server that is every loan due today, the newly overdue of the
+  /// overdue, and none of the rest: [count] says how many there are.
   List<Loan> of(LoanList list) => lists[list] ?? const [];
 
-  bool get isEmpty => lists.values.every((l) => l.isEmpty);
+  /// How many loans are on [list].
+  int count(LoanList list) => counts?[list] ?? of(list).length;
+
+  /// [lists] together, as a person reads it. A count the server may
+  /// have stopped at says "5,000+", as the list's own pager does.
+  String said(Iterable<LoanList> lists) {
+    var sum = 0, plus = false;
+    for (final l in lists) {
+      sum += count(l);
+      plus |= counts != null && count(l) >= Paged.cap;
+    }
+    return countText(sum, plus: plus);
+  }
+
+  bool get isEmpty => LoanList.values.every((l) => count(l) == 0);
 
   /// Sorts [loans] into their lists as of [now]. [paidToday] is what
   /// came in today on each loan, by its id; [stray] is what came in on
@@ -520,28 +573,69 @@ class MoneyRepo {
     }
   }
 
+  /// The officer to keep to: nobody when every officer's loans are
+  /// asked for, else the signed-in person.
+  static Future<String?> _officer(bool everyone) async {
+    if (everyone) return null;
+    final me = await _me();
+    if (me == null) throw StateError('nobody is signed in');
+    return me;
+  }
+
+  /// The day's book without the loans themselves. The server counts
+  /// each list; only the loans due today are read whole, because their
+  /// installments are summed, and (for a person's own) the few newly
+  /// overdue that Home speaks of.
   static Future<LoanBook> _book(bool everyone) async {
     final now = fxNow();
-    final List<aw.Row> rows;
-    if (everyone) {
-      rows = await FxData.loansOn(now);
-    } else {
-      final me = await _me();
-      if (me == null) throw StateError('nobody is signed in');
-      rows = await FxData.loansOf(me);
+    final officer = await _officer(everyone);
+    final table = Fx.tableOrNull(Fx.loans);
+    if (table == null) throw StateError('table not mapped');
+
+    Future<List<Loan>> read(List<String>? where, {int? limit}) async {
+      if (where == null) return const [];
+      final queries = [...where, Query.select(FxData.loanSelect())];
+      final rows = limit == null
+          ? await FxData.all(table, queries)
+          : (await Core.instance.tablesDB.listRows(
+              databaseId: Core.instance.db,
+              tableId: table.$id,
+              queries: [...queries, Query.limit(limit)],
+              total: false,
+            )).rows;
+      return [for (final r in rows) _loan(r)];
     }
-    final loans = [for (final r in rows) _loan(r)];
+
+    final dueKey = FxData.l('dueDate');
+    final reading = (
+      read(FxData.listWhere(LoanList.due, now, officer: officer)),
+      Future.wait([
+        for (final l in LoanList.values) _count(table, l, now, officer),
+      ]),
+      // Home's notices are a person's own, and only the last few days'.
+      officer == null || dueKey == null
+          ? Future.value(const <Loan>[])
+          : read(
+              FxData.freshWhere(now, officer),
+              limit: 100,
+            ).catchError((_) => const <Loan>[]),
+    ).wait;
+    final (due, sums, fresh) = await reading;
+    final counts = {for (final (i, l) in LoanList.values.indexed) l: sums[i]};
 
     Map<String, int>? paid;
     var stray = 0;
     try {
       final rows = await FxData.paidOn(now);
-      final byId = {for (final l in loans) l.id: l};
+      final byId = {for (final l in due) l.id: l};
+      // What came in on loans that are not due today, by the loan.
+      final others = <String, int>{};
       paid = {};
       for (final r in rows) {
         final on = FxCalc.wall(r.data[FxData.i('datePaid')]);
         if (on == null || !FxCalc.sameDay(on, now)) continue;
-        final loan = byId[FxData.id(r.data[FxData.i('loan')])];
+        final id = FxData.id(r.data[FxData.i('loan')]);
+        final loan = byId[id];
         final sum = FxCalc.collected(
           amountPaid: FxData.amount(r.data[FxData.i('amountPaid')]),
           paid: r.data[FxData.i('paid')] == true,
@@ -549,16 +643,212 @@ class MoneyRepo {
         );
         if (loan != null) {
           paid[loan.id] = (paid[loan.id] ?? 0) + sum;
-        } else if (everyone) {
-          // A loan on no list: cleared by today's payment, or paid
-          // ahead of its day.
-          stray += sum;
+        } else if (id != null) {
+          others[id] = (others[id] ?? 0) + sum;
         }
+      }
+      if (officer == null) {
+        // A loan paid ahead of its day, or cleared by today's payment.
+        stray = others.values.fold(0, (a, b) => a + b);
+      } else if (others.isNotEmpty) {
+        // Only this officer's count; whose each loan is has to be asked.
+        // Should that fail, what came in on today's loans still stands:
+        // the sum is then short of the strays, not unknown.
+        try {
+          final mine = await FxData.loansAmong(others.keys.toList(), officer);
+          for (final id in mine.keys) {
+            stray += others[id] ?? 0;
+          }
+        } catch (_) {}
       }
     } catch (_) {
       paid = null;
     }
-    return LoanBook.build(loans, now, paidToday: paid, stray: stray);
+    return LoanBook.counted(
+      counts: counts,
+      due: due,
+      fresh: fresh,
+      delinquentAccounts: await _delinquent(
+        table,
+        now,
+        officer,
+        counts[LoanList.delinquent] ?? 0,
+      ),
+      paidToday: paid,
+      stray: stray,
+    );
+  }
+
+  static Future<int> _count(
+    DBTable table,
+    LoanList? list,
+    DateTime now,
+    String? officer,
+  ) async {
+    final where = FxData.listWhere(list, now, officer: officer);
+    return where == null ? 0 : PagedRows.count(table.$id, where);
+  }
+
+  /// How many accounts the delinquent loans belong to. Read as bare
+  /// links, a few hundred at most; with more than that, or when it
+  /// cannot be read, the number of loans stands in.
+  static Future<int> _delinquent(
+    DBTable table,
+    DateTime now,
+    String? officer,
+    int loans,
+  ) async {
+    const most = 500;
+    final account = FxData.l('account');
+    final where = FxData.listWhere(LoanList.delinquent, now, officer: officer);
+    if (loans == 0 || loans > most || account == null || where == null) {
+      return loans;
+    }
+    try {
+      final res = await Core.instance.tablesDB.listRows(
+        databaseId: Core.instance.db,
+        tableId: table.$id,
+        queries: [
+          ...where,
+          Query.select([r'$id', account]),
+          Query.limit(most),
+        ],
+        total: false,
+      );
+      return {
+        for (final r in res.rows) FxData.id(r.data[account]) ?? r.$id,
+      }.length;
+    } catch (_) {
+      return loans;
+    }
+  }
+
+  // ── a list of loans, a page at a time ──────────────────────────
+
+  /// What a search of the loans looks in, from the indexes the tables
+  /// have: the loans' own columns, and through the account to whoever
+  /// borrowed. The status is left out (the lists are the way to it),
+  /// as are the vault and the officer.
+  static SearchPlan get loanSearch {
+    if (kDemo) return const SearchPlan([SearchProbe('borrower', own: false)]);
+    final table = Fx.tableOrNull(Fx.loans);
+    if (table == null) return const SearchPlan([]);
+    return SearchPlan.of(
+      table,
+      Cells.table,
+      skip: {?FxData.l('status')},
+      links: {?FxData.l('account')},
+      hidden: Cells.hidden,
+    );
+  }
+
+  /// Whether the loans' status column has an index, so that counting a
+  /// list is cheap enough to do for every chip.
+  static bool get countsCheap {
+    if (kDemo) return true;
+    final status = FxData.l('status');
+    final table = Fx.tableOrNull(Fx.loans);
+    if (status == null || table == null) return false;
+    return table.indexes.any((i) => i.columns.contains(status));
+  }
+
+  /// Word of the loans table's kept count changing. It is never the
+  /// total of a list here (every list is part of the table); a change
+  /// only says it is time to count the list again.
+  static LiveCount? get loansLive {
+    if (kDemo) return DemoFinaxt.live;
+    final table = Fx.tableOrNull(Fx.loans);
+    return table == null ? null : PagedRows.live(table.$id);
+  }
+
+  /// One page of [list] (every loan that is not over, for null), or
+  /// what a search of them all finds.
+  static Future<PageOf<Loan>> loans(
+    PageAsk ask, {
+    required LoanList? list,
+    required bool everyone,
+    required bool total,
+  }) async {
+    if (kDemo) return DemoFinaxt.loans(ask, list: list, everyone: everyone);
+    final now = fxNow();
+    final officer = await _officer(everyone);
+    final table = Fx.tableOrNull(Fx.loans);
+    if (table == null) throw StateError('table not mapped');
+    PageOf<Loan> shown(PageOf<aw.Row> page) => PageOf(
+      [for (final r in page.rows) _loan(r)],
+      total: page.total,
+      unpaged: page.unpaged,
+      capped: page.capped,
+    );
+    if (!ask.searching) {
+      final where = FxData.listWhere(list, now, officer: officer);
+      if (where == null) return const PageOf([], total: 0);
+      return shown(
+        await PagedRows.page(
+          table.$id,
+          ask,
+          where: where,
+          select: FxData.loanSelect(),
+          order: FxData.listOrder(list, now),
+          total: total,
+        ),
+      );
+    }
+    // A search looks through every list at once: whoever looks a
+    // borrower up does not know which one they are on.
+    final where = FxData.listWhere(null, now, officer: officer)!;
+    final plan = loanSearch;
+    if (plan.paged) {
+      return shown(
+        await PagedRows.page(
+          table.$id,
+          ask,
+          where: [plan.probes.single.query(ask.search), ...where],
+          select: FxData.loanSelect(),
+          order: FxData.listOrder(null, now),
+          total: total,
+        ),
+      );
+    }
+    return shown(
+      await PagedRows.search(
+        table.$id,
+        plan,
+        ask.search,
+        where: where,
+        select: FxData.loanSelect(),
+      ),
+    );
+  }
+
+  /// How many loans [list] holds; null when that could not be counted.
+  /// With [search], how many loans of every list it finds instead, as
+  /// [loans] looks: null where the search is a short list of matches
+  /// with no count to compare.
+  static Future<int?> loanCount(
+    LoanList? list, {
+    required bool everyone,
+    String search = '',
+  }) {
+    final plan = search.isEmpty ? null : loanSearch;
+    if (plan != null && !plan.paged) return Future.value();
+    if (kDemo) {
+      return DemoFinaxt.count(
+        list,
+        everyone: everyone,
+      ).then<int?>((n) => n, onError: (_) => null);
+    }
+    return () async {
+      final table = Fx.tableOrNull(Fx.loans);
+      if (table == null) return null;
+      final now = fxNow();
+      final officer = await _officer(everyone);
+      if (plan == null) return _count(table, list, now, officer);
+      return PagedRows.count(table.$id, [
+        plan.probes.single.query(search),
+        ...FxData.listWhere(null, now, officer: officer)!,
+      ]);
+    }().then<int?>((n) => n, onError: (_) => null);
   }
 
   /// The vaults, each with how many of its loans are being repaid.

@@ -39,7 +39,6 @@ class Iconsax {
   static const people_bold = IconData(0xfd6f, fontFamily: 'Iconsax');
   static const magic_star_outline = IconData(0xed90, fontFamily: 'Iconsax');
   static const magic_star_bold = IconData(0xfcf0, fontFamily: 'Iconsax');
-  static const clock_outline = IconData(0xec69, fontFamily: 'Iconsax');
   static const clock_bold = IconData(0xfbcb, fontFamily: 'Iconsax');
   static const camera_outline = IconData(0xec44, fontFamily: 'Iconsax');
   static const camera_bold = IconData(0xfba6, fontFamily: 'Iconsax');
@@ -57,8 +56,6 @@ class Iconsax {
   static const timer_1_bold = IconData(0xfe3e, fontFamily: 'Iconsax');
   static const message_outline = IconData(0xeda5, fontFamily: 'Iconsax');
   static const message_bold = IconData(0xfd05, fontFamily: 'Iconsax');
-  static const add_square_outline = IconData(0xebae, fontFamily: 'Iconsax');
-  static const add_square_bold = IconData(0xfb10, fontFamily: 'Iconsax');
   static const translate_outline = IconData(0xeee6, fontFamily: 'Iconsax');
   static const translate_bold = IconData(0xfe47, fontFamily: 'Iconsax');
   static const sun_1_outline = IconData(0xeec0, fontFamily: 'Iconsax');
@@ -68,7 +65,6 @@ class Iconsax {
   static const info_circle_outline = IconData(0xed62, fontFamily: 'Iconsax');
   static const info_circle_bold = IconData(0xfcc2, fontFamily: 'Iconsax');
   static const profile_circle_outline = IconData(0xee20, fontFamily: 'Iconsax');
-  static const profile_circle_bold = IconData(0xfd81, fontFamily: 'Iconsax');
   static const moon_outline = IconData(0xedd9, fontFamily: 'Iconsax');
   static const login_outline = IconData(0xed8a, fontFamily: 'Iconsax');
   static const call_outline = IconData(0xec3b, fontFamily: 'Iconsax');
@@ -145,8 +141,9 @@ class Iconsax {
   static const note_2_bold = IconData(0xfd54, fontFamily: 'Iconsax');
   static const eye_outline = IconData(0xecea, fontFamily: 'Iconsax');
   static const eye_slash_outline = IconData(0xeceb, fontFamily: 'Iconsax');
-  static const wallet_3_outline = IconData(0xef19, fontFamily: 'Iconsax');
-  static const wallet_3_bold = IconData(0xfe7d, fontFamily: 'Iconsax');
+  static const wallet_1_outline = IconData(0xef17, fontFamily: 'Iconsax');
+  // The same drawing, filled; the plugin files it under wallet.
+  static const wallet_1_bold = IconData(0xfe7a, fontFamily: 'Iconsax');
   static const strongbox_outline = IconData(0xeebc, fontFamily: 'Iconsax');
   static const card_send_outline = IconData(0xec52, fontFamily: 'Iconsax');
   static const danger_outline = IconData(0xec99, fontFamily: 'Iconsax');
@@ -157,7 +154,12 @@ class Iconsax {
   static const dislike_bold = IconData(0xfc19, fontFamily: 'Iconsax');
   static const arrow_up_3_outline = IconData(0xebe4, fontFamily: 'Iconsax');
   static const rotate_left_outline = IconData(0xee53, fontFamily: 'Iconsax');
+  static const filter_outline = IconData(0xecee, fontFamily: 'Iconsax');
+  static const setting_4_outline = IconData(0xee83, fontFamily: 'Iconsax');
   static const monitor_outline = IconData(0xedd6, fontFamily: 'Iconsax');
   static const receipt_item_outline = IconData(0xee3c, fontFamily: 'Iconsax');
   static const personalcard_outline = IconData(0xee11, fontFamily: 'Iconsax');
+  // The font has no outline of this one: UserSquareOutline in parts.dart
+  // is drawn to pair with it.
+  static const user_square_bold = IconData(0xfe5e, fontFamily: 'Iconsax');
 }

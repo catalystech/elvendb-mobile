@@ -304,12 +304,6 @@ abstract class S {
   /// **'Workspace'**
   String get workspace;
 
-  /// No description provided for @admin.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin'**
-  String get admin;
-
   /// No description provided for @version.
   ///
   /// In en, this message translates to:
@@ -562,12 +556,6 @@ abstract class S {
   /// **'No leave types are set up yet.'**
   String get noLeaveTypes;
 
-  /// No description provided for @newThing.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get newThing;
-
   /// No description provided for @chooseLeaveType.
   ///
   /// In en, this message translates to:
@@ -603,18 +591,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'About ElvenDB'**
   String get aboutElven;
-
-  /// No description provided for @appsInstalledCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No apps installed} =1{1 app installed} other{{count} apps installed}}'**
-  String appsInstalledCount(int count);
-
-  /// No description provided for @member.
-  ///
-  /// In en, this message translates to:
-  /// **'Member'**
-  String get member;
 
   /// No description provided for @work.
   ///
@@ -3555,6 +3531,204 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Copy {text}'**
   String hrCopy(String text);
+
+  /// No description provided for @dayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocked out'**
+  String get dayDone;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{days} day left} other{{days} days left}}'**
+  String daysLeft(String days, num count);
+
+  /// No description provided for @remoteShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in off site'**
+  String get remoteShort;
+
+  /// No description provided for @loadFailedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load'**
+  String get loadFailedShort;
+
+  /// No description provided for @pgRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} of {total}'**
+  String pgRange(String from, String to, String total);
+
+  /// No description provided for @pgRangeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to}'**
+  String pgRangeOnly(String from, String to);
+
+  /// No description provided for @pgPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of {pages}'**
+  String pgPageOf(String n, String pages);
+
+  /// No description provided for @pgPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n}'**
+  String pgPage(String n);
+
+  /// No description provided for @pgPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get pgPrev;
+
+  /// No description provided for @pgNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get pgNext;
+
+  /// No description provided for @pgGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page'**
+  String get pgGoTo;
+
+  /// No description provided for @pgFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get pgFirst;
+
+  /// No description provided for @pgLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get pgLast;
+
+  /// No description provided for @pgGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get pgGo;
+
+  /// No description provided for @pgPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Page 1–{pages}'**
+  String pgPageHint(String pages);
+
+  /// No description provided for @pgPageHintOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Page number'**
+  String get pgPageHintOpen;
+
+  /// No description provided for @pgPagesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages run from 1 to {pages}.'**
+  String pgPagesTo(String pages);
+
+  /// No description provided for @pgNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New records'**
+  String get pgNew;
+
+  /// No description provided for @pgChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This list has changed'**
+  String get pgChanged;
+
+  /// No description provided for @pgRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get pgRefresh;
+
+  /// No description provided for @pgKeepTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep typing to search.'**
+  String get pgKeepTyping;
+
+  /// No description provided for @pgFirstMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {n} matches. Narrow your search.'**
+  String pgFirstMatches(int n);
+
+  /// No description provided for @pgMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{shown} matches}}'**
+  String pgMatches(String shown, num count);
+
+  /// No description provided for @pgFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get pgFilters;
+
+  /// No description provided for @pgAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get pgAll;
+
+  /// No description provided for @pgClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get pgClear;
+
+  /// No description provided for @pgSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The search could not be run'**
+  String get pgSearchFailed;
+
+  /// No description provided for @pgNoMatchesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Try other words, or clear the search.'**
+  String get pgNoMatchesSub;
+
+  /// No description provided for @pgFilterBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by {name}'**
+  String pgFilterBy(String name);
+
+  /// No description provided for @finSearchLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Search borrower or account'**
+  String get finSearchLoans;
+
+  /// No description provided for @finNoLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans here'**
+  String get finNoLoans;
+
+  /// No description provided for @noPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody here yet'**
+  String get noPeople;
+
+  /// No description provided for @recordsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{shown} records}}'**
+  String recordsShown(String shown, num count);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

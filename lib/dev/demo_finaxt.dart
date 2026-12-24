@@ -1,9 +1,18 @@
-// The demo's lending book: a small lender with two vaults in CNY and a
-// handful of loans at every stage, written around 23 December 2026.
-// Nothing here is reachable in a normal build.
+// The demo's lending book: a small lender with two vaults in CNY, a
+// handful of loans written out at every stage, and a few hundred more
+// made up by rule so the lists are as long as a real lender's. All of
+// it is set around 23 December 2026. Nothing here is reachable in a
+// normal build.
+import 'dart:async';
+
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
+import 'package:elvendb/dev/demo_lists.dart';
 import 'package:elvendb/models/db.dart';
+import 'package:elvendb/ui/paged.dart';
+
+/// How many vaults the demo's lender has.
+enum DemoShelf { one, two, many }
 
 class DemoFinaxt {
   DemoFinaxt._();
@@ -29,6 +38,81 @@ class DemoFinaxt {
     (id: 'v2', name: '宁波营业部', bank: '宁波银行', number: '6231 5500 7613 9082'),
   ];
 
+  /// How many vaults the lender is shown with: the two of the book,
+  /// the first alone, or those and seven more that try the cards (a
+  /// long name, a very large sum, an empty one, one whose lending this
+  /// role is not shown). Switched from Me.
+  static DemoShelf shelf = DemoShelf.two;
+
+  static void setShelf(DemoShelf to) {
+    shelf = to;
+    // The Money page reads again.
+    MoneyRepo.changes.value++;
+  }
+
+  static final _more = [
+    Vault(
+      id: 'v3',
+      name: '上海自贸区临港新片区小微企业普惠金融服务中心',
+      code: 'CNY',
+      balance: 8888888888888,
+      outstanding: 1250000000000,
+      activeLoans: 1284,
+      bank: '中国工商银行',
+      accountNumber: '6222 0210 0112 3364',
+    ),
+    Vault(
+      id: 'v4',
+      name: '杭州营业部',
+      code: 'CNY',
+      balance: 23618000,
+      outstanding: 61240000,
+      activeLoans: 9,
+      bank: '杭州银行',
+      accountNumber: '6230 9100 4471 2206',
+    ),
+    // As a role sees it that may not read what is lent from it.
+    Vault(id: 'v5', name: '备用金', code: 'CNY', balance: 5000000),
+    Vault(
+      id: 'v6',
+      name: 'Shenzhen Qianhai Cross-border Settlement Reserve',
+      code: 'CNY',
+      balance: 304512075,
+      outstanding: 48090000,
+      activeLoans: 3,
+      bank: 'Ping An Bank',
+      accountNumber: '6230 5800 0093 7741',
+    ),
+    Vault(
+      id: 'v7',
+      name: '苏州营业部',
+      code: 'CNY',
+      balance: 0,
+      outstanding: 0,
+      activeLoans: 0,
+      bank: '苏州银行',
+      accountNumber: '6231 3300 5820 1179',
+    ),
+    Vault(
+      id: 'v8',
+      name: '南京营业部',
+      code: 'CNY',
+      balance: 76420900,
+      outstanding: 19875000,
+      activeLoans: 4,
+      bank: '南京银行',
+      accountNumber: '6217 5600 8842 3015',
+    ),
+    Vault(
+      id: 'v9',
+      name: '员工周转金',
+      code: 'CNY',
+      balance: 1860000,
+      outstanding: 940000,
+      activeLoans: 1,
+    ),
+  ];
+
   /// Cash in each vault, in minor units.
   static var _cash = {..._opening};
   static const _opening = {'v1': 128640000, 'v2': 41275050};
@@ -41,7 +125,286 @@ class DemoFinaxt {
     _all = _seeds();
   }
 
-  static List<_Seed> _seeds() => [
+  static List<_Seed> _seeds() => [..._written(), ..._grown()];
+
+  /// How many loans the book holds when the demo starts.
+  static const bookSize = 312;
+
+  static const _family =
+      '王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈'
+      '姚卢姜崔钟谭陆汪范金石廖贾夏韦付方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严武戴莫孔向汤';
+  static const _given = [
+    '伟',
+    '芳',
+    '娜',
+    '敏',
+    '静',
+    '丽',
+    '强',
+    '磊',
+    '军',
+    '洋',
+    '勇',
+    '艳',
+    '杰',
+    '娟',
+    '涛',
+    '明',
+    '超',
+    '霞',
+    '平',
+    '刚',
+    '秀英',
+    '建华',
+    '志强',
+    '海燕',
+    '雪梅',
+    '建国',
+    '玉兰',
+    '晓东',
+    '丽娟',
+    '国强',
+    '秀兰',
+    '志明',
+    '红梅',
+    '俊杰',
+    '子涵',
+    '欣怡',
+    '浩然',
+    '雨桐',
+    '一鸣',
+    '思远',
+    '梓萱',
+    '宇航',
+    '嘉怡',
+    '天佑',
+    '佳琪',
+    '明轩',
+    '诗涵',
+    '子豪',
+  ];
+  static const _latin = [
+    ('Daniel', 'Brooks'),
+    ('Sofia', 'Rossi'),
+    ('Marco', 'Bianchi'),
+    ('Aisha', 'Okafor'),
+    ('James', 'Schmidt'),
+    ('Elena', 'Kowalski'),
+    ('Lucas', 'Silva'),
+    ('Priya', 'Mehta'),
+    ('Hannah', 'Larsen'),
+    ('Omar', 'Haddad'),
+    ('Grace', 'Nguyen'),
+    ('Kenji', 'Tanaka'),
+  ];
+  static const _cities = ['上海', '宁波', '杭州', '苏州', '南京', '无锡', '绍兴', '嘉兴'];
+  static const _houses = ['恒通', '锦程', '明远', '瑞丰', '华盛', '天成', '鑫源', '宏达', '永利'];
+  static const _trades = ['贸易', '物流', '纺织', '电器', '建材', '食品', '机械', '包装'];
+  static const _products = ['个人经营贷', '消费贷', '周转贷', '车辆抵押贷'];
+  static const _officers = [me, '陈伟', '赵敏', '刘洋', '孙悦'];
+  static const _sums = [
+    5000, 8000, 10000, 12000, 15000, 20000, 24000, 30000, 36000, 45000, //
+    50000, 60000, 80000, 100000, 150000,
+  ];
+  static const _rates = [.12, .14, .15, .16, .18, .2, .22];
+  static const _terms = [6, 9, 12, 12, 18, 24];
+  static const _dials = [138, 139, 136, 137, 158, 186, 177, 150, 133, 189];
+
+  /// One more loan, the [n]th made up: the same one every time for the
+  /// same [n]. [late] is how many days its next installment is behind
+  /// (before today when above nought, still to come when below), and
+  /// null for a loan approved but not yet paid out.
+  static _Seed _made(int n, int? late, {bool mine = true}) {
+    // A small generator of its own, so the book is the same on every
+    // run and on every machine.
+    var x = 20261223 + n * 7919;
+    int pick(int of) {
+      x = (x * 1103515245 + 12345) & 0x7fffffff;
+      return (x >> 8) % of;
+    }
+
+    final kind = pick(100);
+    final firm = kind < 6;
+    final western = !firm && kind < 16;
+    final name = western ? _latin[pick(_latin.length)] : null;
+    final count = _terms[pick(_terms.length)];
+    final paid = late == null ? 0 : pick(count - 1);
+    var officer = _officers[pick(_officers.length)];
+    // The demo person's own stay off Home: nothing of theirs made up
+    // here falls due today or went overdue this week.
+    if (officer == me && (!mine || (late != null && late >= 0 && late <= 8))) {
+      officer = _officers[1 + pick(_officers.length - 1)];
+    }
+    DateTime? issued;
+    if (late != null) {
+      var due = _today.subtract(Duration(days: late));
+      // Kept clear of the month's end, so counting months back and on
+      // again lands on the same day.
+      while (due.day > 28) {
+        due = due.add(Duration(days: late > 0 ? -1 : 1));
+      }
+      issued = DateTime(due.year, due.month - paid - 1, due.day);
+    }
+    final half = late == 0 && pick(3) == 0;
+    final sum = firm
+        ? _sums[pick(_sums.length)] * 5
+        : _sums[pick(_sums.length)];
+    final seed = _Seed(
+      id: 'g${n.toString().padLeft(3, '0')}',
+      last: firm ? '' : name?.$2 ?? _family[pick(_family.length)],
+      first: firm ? '' : name?.$1 ?? _given[pick(_given.length)],
+      firm: firm
+          ? '${_cities[pick(_cities.length)]}${_houses[pick(_houses.length)]}'
+                '${_trades[pick(_trades.length)]}有限公司'
+          : '',
+      account: firm
+          ? '流动资金贷 ${(100 + pick(900)).toString().padLeft(4, '0')}'
+          : '${_products[pick(_products.length)]} ${1000 + pick(9000)}',
+      mobile: firm
+          ? null
+          : '${_dials[pick(_dials.length)]} ${1000 + pick(9000)} '
+                '${1000 + pick(9000)}',
+      principal: sum,
+      rate: _rates[pick(_rates.length)],
+      term: count,
+      count: count,
+      status: late == null
+          ? 'approved'
+          : late > 0
+          ? 'overdue'
+          : 'ongoing',
+      officer: officer,
+      vault: pick(3) == 0 ? 'v2' : 'v1',
+      issued: issued,
+      paidCount: paid,
+      processingPaid: late == null,
+      updated: late == null
+          ? _today.subtract(Duration(days: pick(9), hours: -9 - pick(8)))
+          : null,
+    );
+    if (half) {
+      // Part of today's installment has already come in.
+      final leg = seed.next!;
+      leg.paid = leg.amount ~/ 2;
+      leg.on = _today.add(Duration(hours: 9 + pick(3), minutes: pick(60)));
+      seed.today = leg.paid;
+      seed.updated = leg.on;
+    }
+    return seed;
+  }
+
+  /// The loans made up by rule: how many of each kind, and how far
+  /// behind each kind runs. With the fourteen written out they come to
+  /// [bookSize].
+  static List<_Seed> _grown() {
+    // How many, then the fewest and the most days late (below nought:
+    // days until the next installment); no days at all for approved.
+    const kinds = [
+      (9, 0, 0),
+      (146, -27, -1),
+      (61, 1, 29),
+      (40, 30, 90),
+      (22, 91, 180),
+      (11, 181, 320),
+    ];
+    final out = <_Seed>[];
+    var n = 0;
+    for (final (many, from, to) in kinds) {
+      for (var k = 0; k < many; k++, n++) {
+        // Spread evenly over the kind's span of days.
+        final late = from + (to - from) * k ~/ (many > 1 ? many - 1 : 1);
+        out.add(_made(n, late, mine: late != 0));
+      }
+    }
+    for (var k = 0; k < 9; k++, n++) {
+      out.add(_made(n, null));
+    }
+    return out;
+  }
+
+  /// One page of a list as the server would give it, or what a search
+  /// of every list finds: by borrower, account or phone.
+  static Future<PageOf<Loan>> loans(
+    PageAsk ask, {
+    required LoanList? list,
+    required bool everyone,
+  }) async {
+    await DemoLists.reach();
+    final now = fxNow();
+    final all = [
+      for (final s in _all)
+        if (everyone || s.officer == me) s.loan,
+    ];
+    if (ask.searching) {
+      String bare(String text) => text.toLowerCase().replaceAll(' ', '');
+      final q = bare(ask.search);
+      final open = LoanWindow.of(null, now);
+      final found = [
+        for (final l in all)
+          if (open.admits(l.status, l.due) &&
+              [
+                l.borrower,
+                l.account,
+                l.mobile ?? '',
+              ].any((v) => bare(v).contains(q)))
+            l,
+      ];
+      return PageOf(
+        found.take(ask.size).toList(),
+        unpaged: true,
+        capped: found.length >= ask.size,
+      );
+    }
+    final window = LoanWindow.of(list, now);
+    final on = [
+      for (final l in all)
+        if (window.admits(l.status, l.due)) l,
+    ];
+    final far = DateTime(9999);
+    on.sort((a, b) {
+      final order = window.byDue
+          ? (a.due ?? far).compareTo(b.due ?? far)
+          : (b.updated ?? DateTime(0)).compareTo(a.updated ?? DateTime(0));
+      return order != 0 ? order : a.id.compareTo(b.id);
+    });
+    return PageOf(
+      on.skip(ask.offset).take(ask.size).toList(),
+      total: on.length,
+    );
+  }
+
+  static Future<int?> count(LoanList? list, {required bool everyone}) async {
+    await DemoLists.reach(120);
+    final window = LoanWindow.of(list, fxNow());
+    return _all
+        .where((s) => everyone || s.officer == me)
+        .map((s) => s.loan)
+        .where((l) => window.admits(l.status, l.due))
+        .length;
+  }
+
+  static var _arrivals = 0;
+
+  /// The loans table's count, and word of it changing: a little while
+  /// after a list is opened a new loan arrives, due today, so the
+  /// list's notice of new records can be seen.
+  static LiveCount get live => LiveCount(
+    read: () async => _all.length,
+    watch: () {
+      Timer? soon;
+      late final StreamController<int?> out;
+      out = StreamController<int?>(
+        onListen: () => soon = Timer(const Duration(seconds: 14), () {
+          _all.add(_made(900 + _arrivals++, 0, mine: true)..officer = me);
+          out.add(_all.length);
+        }),
+        onCancel: () => soon?.cancel(),
+      );
+      return out.stream;
+    },
+  );
+
+  static List<_Seed> _written() => [
     // Due today.
     _Seed(
       id: 'l1',
@@ -299,11 +662,18 @@ class DemoFinaxt {
             if (s.today > 0) s.id: s.today,
         },
       ),
-      vaults: [for (final v in _vaults) _vault(v.id)],
+      vaults: switch (shelf) {
+        DemoShelf.one => [_vault('v1')],
+        DemoShelf.two => [for (final v in _vaults) _vault(v.id)],
+        DemoShelf.many => [for (final v in _vaults) _vault(v.id), ..._more],
+      },
     );
   }
 
   static Vault _vault(String id) {
+    for (final v in _more) {
+      if (v.id == id) return v;
+    }
     final v = _vaults.firstWhere((v) => v.id == id);
     final active = [
       for (final s in _all)
@@ -474,11 +844,46 @@ class DemoFinaxt {
 
   static VaultDetail vault(String id) => VaultDetail(
     vault: _vault(id),
-    flow: [
-      for (var m = 0; m < 12; m++)
-        FlowMonth(DateTime(2026, m + 1), _in[id]![m] * 100, _out[id]![m] * 100),
-    ],
+    flow: _in.containsKey(id)
+        ? [
+            for (var m = 0; m < 12; m++)
+              FlowMonth(
+                DateTime(2026, m + 1),
+                _in[id]![m] * 100,
+                _out[id]![m] * 100,
+              ),
+          ]
+        // The spare cash keeps no months, as for a role that may not
+        // see them: its page ends with what it holds.
+        : id == 'v5'
+        ? null
+        : _months(_more.indexWhere((v) => v.id == id)),
   );
+
+  // How a year's repayments and lending rise and fall, month by month,
+  // against a vault's usual month.
+  static const _tide = [82, 95, 74, 108, 97, 116, 102, 88, 121, 105, 93, 112];
+  static const _lumps = [130, 50, 90, 30, 160, 70, 110, 40, 80, 140, 60, 35];
+
+  /// A year for one of the vaults added to try the cards, sized to what
+  /// it holds and has lent, each beginning at its own point in the tide.
+  static List<FlowMonth> _months(int at) {
+    final v = _more[at];
+    final sum = (v.balance ?? 0) + (v.outstanding ?? 0);
+    // The emptied vault was busy in spring and wound down by autumn.
+    final spent = sum == 0;
+    final usual = spent ? 3600000 : sum ~/ 24;
+    // Whole hundreds of yuan, as such sums tend to be.
+    int part(int share) => usual * share ~/ 100 ~/ 10000 * 10000;
+    return [
+      for (var m = 0; m < 12; m++)
+        FlowMonth(
+          DateTime(2026, m + 1),
+          spent && m > 5 ? 0 : part(_tide[(m + at * 5) % 12]),
+          spent && m > 7 ? 0 : part(_lumps[(m + at * 7) % 12]),
+        ),
+    ];
+  }
 }
 
 /// One installment as the demo keeps it: what it comes to, and what
@@ -550,7 +955,8 @@ class _Seed {
     }
   }
 
-  final String id, first, last, firm, account, officer, vault;
+  final String id, first, last, firm, account, vault;
+  String officer;
   final String unit, measure;
   final String? mobile;
   String status;

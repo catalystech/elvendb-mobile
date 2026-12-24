@@ -16,6 +16,8 @@ import 'package:elvendb/apps/hr/request_leave_page.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/paged.dart';
+import 'package:elvendb/ui/paged_parts.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
@@ -99,12 +101,86 @@ class PeoplePageState extends State<PeoplePage> {
   People? people;
   bool failed = false;
   bool clocking = false;
-  String find = '';
+
+  /// Everyone who works here, a page at a time, by name.
+  late final _directory = PagedController<Person>(
+    initial: const PageAsk(),
+    load: PeopleRepo.directory,
+    // The table also holds those who have left, so its count is only
+    // word of a change; the total is asked for.
+    live: PeopleRepo.directoryLive,
+    count: PeopleRepo.directoryCount,
+  );
 
   @override
   void initState() {
     super.initState();
+    PeopleRepo.latest.addListener(_adopt);
+    _directory.addListener(_redraw);
+    _directory.start();
     load();
+  }
+
+  void _redraw() {
+    if (!mounted) return;
+    setState(() {});
+    // The list is a different height now.
+    _lookSoon();
+  }
+
+  bool _looking = false;
+
+  /// Looks once the frame is laid out: word of a scroll comes before
+  /// the rows have moved.
+  void _lookSoon() {
+    if (_looking) return;
+    _looking = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _looking = false;
+      _look();
+    });
+  }
+
+  final _list = GlobalKey();
+
+  /// The directory is on screen, so its pager is too. The page holds
+  /// more than the directory, and a pager over the rest of it would
+  /// turn pages nobody is looking at.
+  bool _listed = false;
+
+  void _look() {
+    if (!mounted) return;
+    final port = context.findRenderObject() as RenderBox?;
+    final box = _list.currentContext?.findRenderObject() as RenderBox?;
+    var seen = false;
+    if (port != null && box != null && box.attached) {
+      final top = box.localToGlobal(Offset.zero, ancestor: port).dy;
+      // A couple of rows in from either end.
+      seen = top < port.size.height - 220 && top + box.size.height > 160;
+    }
+    if (seen != _listed) setState(() => _listed = seen);
+  }
+
+  /// A pull reads everything on the page again, the directory too.
+  Future<void> _refresh() {
+    PeopleRepo.directoryAgain();
+    return Future.wait([load(), _directory.refresh()]);
+  }
+
+  @override
+  void dispose() {
+    _directory.dispose();
+    PeopleRepo.latest.removeListener(_adopt);
+    super.dispose();
+  }
+
+  /// A read made elsewhere (clocking in from Me, Home reading again)
+  /// is shown here too.
+  void _adopt() {
+    final got = PeopleRepo.latest.value;
+    if (mounted && got != null && !identical(got, people)) {
+      setState(() => people = got);
+    }
   }
 
   Future<void> load() async {
@@ -141,265 +217,297 @@ class PeoplePageState extends State<PeoplePage> {
     final s = S.of(context);
     final p = people;
     final lang = Localizations.localeOf(context).languageCode;
-    final term = find.trim().toLowerCase();
+    final known = {for (final e in p?.everyone ?? const <Person>[]) e.id: e};
 
     return SafeArea(
       bottom: false,
-      child: DeckRefresh(
-        color: d.accent,
-        backgroundColor: d.card,
-        onRefresh: load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-          children: [
-            Semantics(
-              header: true,
-              child: Text(s.people, style: DeckText.headline(d)),
-            ),
-            if (p == null)
-              Padding(
-                padding: const EdgeInsets.only(top: 140),
-                child: failed
-                    ? Center(
-                        child: Text(s.couldNotLoad, style: DeckText.small(d)),
-                      )
-                    : const DeckLoading(),
-              )
-            else ...[
-              const SizedBox(height: 18),
-              if (!p.linked)
-                Text(
-                  s.notLinkedMsg,
-                  style: DeckText.body(d).copyWith(color: d.muted),
-                ),
-              if (p.everyone.isNotEmpty)
-                PresenceTray(people: p, busy: clocking, onClock: _clock),
-              if (p.kinds.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _LeaveCard(
-                  kinds: p.kinds,
-                  onRequest: () => openRequestLeave(context),
-                ),
-              ],
-              // A role that may not read payslips is not offered them:
-              // the profile then takes the row to itself.
-              if (p.linked && !SelfRepo.access.payslips) ...[
-                const SizedBox(height: 12),
+      child: PagedFloat<Person>(
+        controller: _directory,
+        show: _listed,
+        // The tab bar is under the page, not over it.
+        bottom: 12,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (_) {
+            _lookSoon();
+            return false;
+          },
+          child: DeckRefresh(
+            color: d.accent,
+            backgroundColor: d.card,
+            onRefresh: _refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                20,
+                24,
+                // The last people scroll clear of the pager.
+                24 + (PagedFloat.paging(_directory) ? PagedFloat.room : 0),
+              ),
+              children: [
                 Semantics(
-                  button: true,
-                  child: Tap(
-                    onTap: () => openMyProfile(context),
-                    child: Tray(
-                      radius: 18,
-                      padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-                      child: Row(
-                        children: [
-                          PersonDisc(
-                            name: Core.instance.current?.displayName ?? '',
-                            size: 44,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  s.hrMyProfile,
-                                  style: DeckText.strong(
-                                    d,
-                                  ).copyWith(fontSize: 16),
+                  header: true,
+                  child: Text(s.people, style: DeckText.headline(d)),
+                ),
+                if (p == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 140),
+                    child: failed
+                        ? Center(
+                            child: Text(
+                              s.couldNotLoad,
+                              style: DeckText.small(d),
+                            ),
+                          )
+                        : const DeckLoading(),
+                  )
+                else ...[
+                  const SizedBox(height: 18),
+                  if (!p.linked)
+                    Text(
+                      s.notLinkedMsg,
+                      style: DeckText.body(d).copyWith(color: d.muted),
+                    ),
+                  if (p.everyone.isNotEmpty)
+                    PresenceTray(people: p, busy: clocking, onClock: _clock),
+                  if (p.kinds.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _LeaveCard(
+                      kinds: p.kinds,
+                      onRequest: () => openRequestLeave(context),
+                    ),
+                  ],
+                  // A role that may not read payslips is not offered them:
+                  // the profile then takes the row to itself.
+                  if (p.linked && !SelfRepo.access.payslips) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      button: true,
+                      child: Tap(
+                        onTap: () => openMyProfile(context),
+                        child: Tray(
+                          radius: 18,
+                          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                          child: Row(
+                            children: [
+                              PersonDisc(
+                                name: Core.instance.current?.displayName ?? '',
+                                size: 44,
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      s.hrMyProfile,
+                                      style: DeckText.strong(
+                                        d,
+                                      ).copyWith(fontSize: 16),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      s.hrProfileSub,
+                                      style: DeckText.small(d),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 2),
-                                Text(s.hrProfileSub, style: DeckText.small(d)),
-                              ],
+                              ),
+                              Icon(
+                                Iconsax.arrow_right_3_outline,
+                                size: 18,
+                                color: d.muted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else if (p.linked) ...[
+                    const SizedBox(height: 12),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _MineTile(
+                              lead: PersonDisc(
+                                name: Core.instance.current?.displayName ?? '',
+                                size: 44,
+                              ),
+                              title: s.hrMyProfile,
+                              sub: s.hrProfileSub,
+                              onTap: () => openMyProfile(context),
                             ),
                           ),
-                          Icon(
-                            Iconsax.arrow_right_3_outline,
-                            size: 18,
-                            color: d.muted,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _MineTile(
+                              lead: HueTile(
+                                hue: d.accent,
+                                icon: Iconsax.receipt_item_outline,
+                              ),
+                              title: s.hrMyPayslips,
+                              sub: s.hrPayslipsSub,
+                              onTap: () => openMyPayslips(context),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ] else if (p.linked) ...[
-                const SizedBox(height: 12),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _MineTile(
-                          lead: PersonDisc(
-                            name: Core.instance.current?.displayName ?? '',
-                            size: 44,
-                          ),
-                          title: s.hrMyProfile,
-                          sub: s.hrProfileSub,
-                          onTap: () => openMyProfile(context),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _MineTile(
-                          lead: HueTile(
-                            hue: d.accent,
-                            icon: Iconsax.receipt_item_outline,
-                          ),
-                          title: s.hrMyPayslips,
-                          sub: s.hrPayslipsSub,
-                          onTap: () => openMyPayslips(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              if (p.linked && CheckIn.canAsk) ...[
-                const SizedBox(height: 12),
-                Tap(
-                  onTap: () => openRemote(context),
-                  child: Tray(
-                    radius: 18,
-                    padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-                    child: Row(
-                      children: [
-                        HueTile(hue: d.accent, icon: Iconsax.location_outline),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                s.remoteWork,
-                                style: DeckText.strong(
-                                  d,
-                                ).copyWith(fontSize: 16),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(s.remoteWorkSub, style: DeckText.small(d)),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Iconsax.arrow_right_3_outline,
-                          size: 18,
-                          color: d.muted,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              DeckSection(
-                s.awayToday,
-                trailing: p.away.isEmpty ? null : '${p.away.length}',
-              ),
-              if (p.away.isEmpty)
-                Text(
-                  s.everyoneIn,
-                  style: DeckText.body(d).copyWith(color: d.muted),
-                )
-              else
-                SizedBox(
-                  height: 96,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    itemCount: p.away.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 18),
-                    itemBuilder: (context, i) {
-                      final a = p.away[i];
-                      return GestureDetector(
-                        onTap: () => _show(a),
-                        child: Column(
+                  ],
+                  if (p.linked && CheckIn.canAsk) ...[
+                    const SizedBox(height: 12),
+                    Tap(
+                      onTap: () => openRemote(context),
+                      child: Tray(
+                        radius: 18,
+                        padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                        child: Row(
                           children: [
-                            PersonDisc(name: a.name, size: 52),
-                            const SizedBox(height: 6),
-                            Text(
-                              a.name,
-                              style: DeckText.strong(d).copyWith(fontSize: 13),
+                            HueTile(
+                              hue: d.accent,
+                              icon: Iconsax.location_outline,
                             ),
-                            Text(
-                              s.untilDay(
-                                DateFormat('EEE', lang).format(a.awayUntil!),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.remoteWork,
+                                    style: DeckText.strong(
+                                      d,
+                                    ).copyWith(fontSize: 16),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    s.remoteWorkSub,
+                                    style: DeckText.small(d),
+                                  ),
+                                ],
                               ),
-                              style: DeckText.small(d).copyWith(fontSize: 12),
+                            ),
+                            Icon(
+                              Iconsax.arrow_right_3_outline,
+                              size: 18,
+                              color: d.muted,
                             ),
                           ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-              DeckSection(s.directory, trailing: '${p.everyone.length}'),
-              Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: d.sunk,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Iconsax.search_normal_1_outline,
-                      size: 20,
-                      color: d.muted,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: DeckField(
-                        onChanged: (v) => setState(() => find = v),
-                        style: TextStyle(fontSize: 15, color: d.ink),
-                        hint: s.searchPeople,
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 6),
-              for (final e in p.everyone)
-                if (term.isEmpty ||
-                    [
-                      e.name,
-                      e.role,
-                      e.department,
-                      e.email,
-                    ].any((v) => v.toLowerCase().contains(term)))
-                  DeckRow(
-                    leading: PersonDisc(name: e.name, size: 44),
-                    title: e.name,
-                    subtitle: [
-                      e.role,
-                      e.department,
-                    ].where((x) => x.isNotEmpty).join(' · '),
-                    trailing: e.awayUntil == null
-                        ? null
-                        : Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: d.sunk,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              s.away,
-                              style: DeckText.small(d).copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                    onTap: () => _show(e),
+                  DeckSection(
+                    s.awayToday,
+                    trailing: p.away.isEmpty ? null : '${p.away.length}',
                   ),
-            ],
-          ],
+                  if (p.away.isEmpty)
+                    Text(
+                      s.everyoneIn,
+                      style: DeckText.body(d).copyWith(color: d.muted),
+                    )
+                  else
+                    SizedBox(
+                      height: 96,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
+                        itemCount: p.away.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 18),
+                        itemBuilder: (context, i) {
+                          final a = p.away[i];
+                          return GestureDetector(
+                            onTap: () => _show(a),
+                            child: Column(
+                              children: [
+                                PersonDisc(name: a.name, size: 52),
+                                const SizedBox(height: 6),
+                                Text(
+                                  a.name,
+                                  style: DeckText.strong(
+                                    d,
+                                  ).copyWith(fontSize: 13),
+                                ),
+                                Text(
+                                  s.untilDay(
+                                    DateFormat(
+                                      'EEE',
+                                      lang,
+                                    ).format(a.awayUntil!),
+                                  ),
+                                  style: DeckText.small(
+                                    d,
+                                  ).copyWith(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  DeckSection(
+                    s.directory,
+                    // The directory's own count once it has one; a search
+                    // says how many it found under its field instead.
+                    trailing: switch (_directory.ask.searching
+                        ? null
+                        : _directory.span.total) {
+                      final n? => countText(n, plus: _directory.span.plus),
+                      null => null,
+                    },
+                  ),
+                  PagedSection<Person>(
+                    key: _list,
+                    controller: _directory,
+                    inset: 0,
+                    // A turned page comes to rest under its heading.
+                    lead: 44,
+                    searchHint: PeopleRepo.searchable ? s.searchPeople : null,
+                    empty: DeckEmpty(
+                      icon: Iconsax.people_outline,
+                      title: s.noPeople,
+                      top: 40,
+                    ),
+                    itemBuilder: (context, listed) {
+                      // Who is away or in today comes from the read at the
+                      // top of the page, laid over the directory's row.
+                      final e = known[listed.id] ?? listed;
+                      return DeckRow(
+                        key: ValueKey(e.id),
+                        leading: PersonDisc(name: e.name, size: 44),
+                        title: e.name,
+                        subtitle: [
+                          e.role,
+                          e.department,
+                        ].where((x) => x.isNotEmpty).join(' · '),
+                        trailing: e.awayUntil == null
+                            ? null
+                            : Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: d.sunk,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  s.away,
+                                  style: DeckText.small(d).copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                        onTap: () => _show(e),
+                      );
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );

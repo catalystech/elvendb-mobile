@@ -126,6 +126,127 @@ class FxCalc {
   }
 }
 
+/// Which loans a list holds, as one rule the server is asked with and
+/// the phone can apply itself: the same loans [FxCalc.tier] and
+/// [FxCalc.dueToday] sort a loan onto, said as bounds on its due date.
+class LoanWindow {
+  const LoanWindow({
+    this.statuses = const [],
+    this.from,
+    this.to,
+    this.after,
+    this.upTo,
+    this.undated = false,
+  });
+
+  /// The loans on [list] as of [now]; every loan that is not over when
+  /// [list] is null.
+  factory LoanWindow.of(LoanList? list, DateTime now) {
+    // Whole days late are counted in 24 hours, so "30 days or more" is
+    // "due no later than 30 days ago", to the second.
+    DateTime ago(int days) => now.subtract(Duration(days: days));
+    const late = ['overdue'];
+    return switch (list) {
+      null => const LoanWindow(),
+      LoanList.due => LoanWindow(
+        statuses: Fx.active,
+        from: DateTime(now.year, now.month, now.day),
+        to: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+      LoanList.overdue => LoanWindow(
+        statuses: late,
+        after: ago(FxCalc.highRiskFrom),
+        undated: true,
+      ),
+      LoanList.highRisk => LoanWindow(
+        statuses: late,
+        upTo: ago(FxCalc.highRiskFrom),
+        after: ago(FxCalc.defaultedOver + 1),
+      ),
+      LoanList.defaulted => LoanWindow(
+        statuses: late,
+        upTo: ago(FxCalc.defaultedOver + 1),
+        after: ago(FxCalc.delinquentOver + 1),
+      ),
+      LoanList.delinquent => LoanWindow(
+        statuses: late,
+        upTo: ago(FxCalc.delinquentOver + 1),
+      ),
+      LoanList.approved => const LoanWindow(statuses: ['approved']),
+      LoanList.pending => const LoanWindow(statuses: ['pending']),
+    };
+  }
+
+  /// The statuses on the list; empty for every status but the ones
+  /// that say a loan is over ([Fx.hidden]).
+  final List<String> statuses;
+
+  /// Due within these two, both counted in.
+  final DateTime? from, to;
+
+  /// Due later than this.
+  final DateTime? after;
+
+  /// Due no later than this.
+  final DateTime? upTo;
+
+  /// A loan with no due date is on the list all the same.
+  final bool undated;
+
+  bool get _dated =>
+      from != null || to != null || after != null || upTo != null;
+
+  /// Whether a loan with this [status] and [due] date is on the list.
+  bool admits(String? status, DateTime? due) {
+    if (statuses.isEmpty) return !Fx.hidden.contains(status);
+    if (!statuses.contains(status)) return false;
+    if (!_dated) return true;
+    if (due == null) return undated;
+    return (from == null || !due.isBefore(from!)) &&
+        (to == null || !due.isAfter(to!)) &&
+        (after == null || due.isAfter(after!)) &&
+        (upTo == null || !due.isAfter(upTo!));
+  }
+
+  /// The list as queries on the client's own [status] and [due]
+  /// columns. Null when nothing can be on it: a list that goes by the
+  /// due date, in a workspace that has not mapped one.
+  List<String>? where({required String status, required String? due}) {
+    final out = [
+      if (statuses.isEmpty)
+        // As the desktop's own list of loans asks it.
+        Query.notContains(status, Fx.hidden)
+      else
+        Query.equal(status, statuses.length == 1 ? statuses.single : statuses),
+    ];
+    if (!_dated) return out;
+    if (due == null) return undated ? out : null;
+    // The time on the wall with no zone, as the desktop writes dates.
+    String wall(DateTime at) => at.toIso8601String();
+    final range = [
+      if (from != null && to != null)
+        Query.between(due, wall(from!), wall(to!)),
+      if (after != null) Query.greaterThan(due, wall(after!)),
+      if (upTo != null) Query.lessThanEqual(due, wall(upTo!)),
+    ];
+    if (undated) {
+      out.add(
+        Query.or([
+          Query.isNull(due),
+          range.length == 1 ? range.single : Query.and(range),
+        ]),
+      );
+    } else {
+      out.addAll(range);
+    }
+    return out;
+  }
+
+  /// Whether the list reads longest overdue first; the others read
+  /// latest changed first.
+  bool get byDue => statuses.isNotEmpty && _dated;
+}
+
 /// The length a loan's term and the gap between its installments are
 /// counted in.
 enum LoanPeriod {
@@ -626,43 +747,98 @@ class FxData {
     ];
   }
 
-  /// One officer's loans on the phone's lists: being repaid, or waiting
-  /// to be approved or paid out (desktop: elements/collections.dart
-  /// 99-321, both of its reads in one).
-  static Future<List<aw.Row>> loansOf(String officer) {
+  /// What puts a loan on [list] (every loan that is not over, for
+  /// null), for one [officer] or for all of them. Null when nothing can
+  /// be on it.
+  static List<String>? listWhere(
+    LoanList? list,
+    DateTime now, {
+    String? officer,
+  }) {
     final status = l('status');
-    final by = l('officer');
     if (status == null) throw StateError('status not mapped');
+    final where = LoanWindow.of(
+      list,
+      now,
+    ).where(status: status, due: l('dueDate'));
+    if (where == null || officer == null) return where;
+    final by = l('officer');
     if (by == null) throw StateError('officer not mapped');
-    return all(Fx.tableOrNull(Fx.loans), [
-      Query.equal(by, officer),
-      Query.equal(status, Fx.listed),
-      Query.select(loanSelect()),
-    ]);
+    return [Query.equal(by, officer), ...where];
   }
 
-  /// Every officer's loans that are on a list on [day]. A loan being
-  /// repaid on time is on none unless it falls due that day, and there
-  /// can be thousands of those, so the rest are left on the server.
-  static Future<List<aw.Row>> loansOn(DateTime day) {
+  /// One [officer]'s loans that went overdue in the last few days, the
+  /// latest first, for Home to speak of. One with no due date counts as
+  /// new, as it does on the overdue list.
+  static List<String> freshWhere(DateTime now, String officer) {
     final status = l('status');
+    final by = l('officer');
     final due = l('dueDate');
-    if (status == null) throw StateError('status not mapped');
-    const waiting = ['overdue', 'approved', 'pending'];
-    final (from, to) = dayBounds(day);
-    return all(Fx.tableOrNull(Fx.loans), [
-      if (due == null)
-        Query.equal(status, waiting)
+    if (status == null || by == null || due == null) {
+      throw StateError('not mapped');
+    }
+    return [Query.equal(by, officer), ...freshQueries(status, due, now)];
+  }
+
+  /// [freshWhere] on the client's own [status] and [due] columns.
+  static List<String> freshQueries(String status, String due, DateTime now) => [
+    Query.equal(status, 'overdue'),
+    Query.or([
+      Query.isNull(due),
+      Query.greaterThan(
+        due,
+        now
+            .subtract(const Duration(days: FxCalc.freshDays + 1))
+            .toIso8601String(),
+      ),
+    ]),
+    // The read stops at a hundred: the newest are the ones to keep.
+    Query.orderDesc(due),
+  ];
+
+  /// The order a list is read in: the longest overdue first where the
+  /// list goes by the due date, else the latest changed first.
+  static List<String> listOrder(LoanList? list, DateTime now) {
+    final due = l('dueDate');
+    return [
+      if (LoanWindow.of(list, now).byDue && due != null)
+        Query.orderAsc(due)
       else
-        Query.or([
-          Query.equal(status, waiting),
-          Query.and([
-            Query.equal(status, 'ongoing'),
-            Query.between(due, from, to),
-          ]),
-        ]),
-      Query.select(loanSelect()),
+        Query.orderDesc(r'$updatedAt'),
+    ];
+  }
+
+  /// Which of [ids] are loans of [officer]'s, each with its installment
+  /// (null where that is empty or not mapped).
+  static Future<Map<String, int?>> loansAmong(
+    List<String> ids,
+    String officer,
+  ) async {
+    final by = l('officer');
+    final table = Fx.tableOrNull(Fx.loans);
+    if (by == null || table == null) throw StateError('not mapped');
+    final sum = l('installment');
+    // The server takes so many values to a query; the requests go
+    // side by side.
+    final answers = await Future.wait([
+      for (var i = 0; i < ids.length; i += 100)
+        Core.instance.tablesDB.listRows(
+          databaseId: Core.instance.db,
+          tableId: table.$id,
+          queries: [
+            Query.equal(r'$id', ids.sublist(i, min(i + 100, ids.length))),
+            Query.equal(by, officer),
+            Query.select([r'$id', ?sum]),
+            Query.limit(100),
+          ],
+          total: false,
+        ),
     ]);
+    return {
+      for (final res in answers)
+        for (final r in res.rows)
+          r.$id: sum == null ? null : amount(r.data[sum]),
+    };
   }
 
   /// The first and last moment of [day] as the desktop writes them: the

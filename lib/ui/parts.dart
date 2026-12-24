@@ -1180,6 +1180,67 @@ class _MarkPainter extends CustomPainter {
       old.mark != mark || old.color != color;
 }
 
+/// A person in a rounded square, in outline. The icon font carries only
+/// the filled one (Iconsax.user_square_bold), so its pair is drawn here
+/// on the same 24 grid and with the same 1.5 line as the font's outlines,
+/// and takes the place of an [Icon] of the same size.
+class UserSquareOutline extends StatelessWidget {
+  const UserSquareOutline({super.key, required this.color, this.size = 24});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _UserSquarePainter(color));
+}
+
+class _UserSquarePainter extends CustomPainter {
+  _UserSquarePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final frame = Path()
+      ..moveTo(9, 22)
+      ..lineTo(15, 22)
+      ..cubicTo(20, 22, 22, 20, 22, 15)
+      ..lineTo(22, 9)
+      ..cubicTo(22, 4, 20, 2, 15, 2)
+      ..lineTo(9, 2)
+      ..cubicTo(4, 2, 2, 4, 2, 9)
+      ..lineTo(2, 15)
+      ..cubicTo(2, 20, 4, 22, 9, 22)
+      ..close();
+    // The head and shoulders are drawn inside the filled glyph's own,
+    // edge on edge, so the person does not move or change size when
+    // the tab is chosen. The shoulders run into the frame and are kept
+    // inside it.
+    final shoulders = Path()
+      ..moveTo(6.62, 22)
+      ..cubicTo(6.82, 19.62, 9.2, 17.72, 12, 17.72)
+      ..cubicTo(14.8, 17.72, 17.18, 19.62, 17.38, 22);
+    canvas
+      ..drawPath(frame, pen)
+      ..drawCircle(const Offset(12, 11.58), 2.83, pen)
+      ..save()
+      ..clipPath(frame)
+      ..drawPath(shoulders, pen)
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_UserSquarePainter old) => old.color != color;
+}
+
 /// A round button that does one thing: filled when it is the main one.
 class RoundAction extends StatelessWidget {
   const RoundAction({
@@ -1347,6 +1408,8 @@ class DeckSearch extends StatelessWidget {
     this.controller,
     this.onSubmitted,
     this.busy = false,
+    this.onClear,
+    this.note,
   });
 
   final String hint;
@@ -1354,6 +1417,15 @@ class DeckSearch extends StatelessWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onSubmitted;
   final bool busy;
+
+  /// A quiet word at the field's end about what was typed: how many
+  /// were found, or that more is needed. Said inside the field so that
+  /// nothing under it moves as it comes and goes.
+  final String? note;
+
+  /// Empties the field. Given only while there is something in it, and
+  /// then a cross to tap stands at the field's end.
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -1384,6 +1456,44 @@ class DeckSearch extends StatelessWidget {
               width: 16,
               height: 16,
               child: DeckRing(strokeWidth: 2),
+            )
+          else if (note != null)
+            Padding(
+              padding: EdgeInsets.only(left: 8, right: onClear == null ? 4 : 0),
+              child: Text(
+                note!,
+                maxLines: 1,
+                style: DeckText.small(
+                  d,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+          if (onClear != null)
+            Semantics(
+              button: true,
+              label: S.of(context).pgClear,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onClear,
+                // A small disc, tapped through the field's full height.
+                child: SizedBox(
+                  width: 36,
+                  height: 48,
+                  child: Center(
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: d.muted.withValues(alpha: .22),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: MarkIcon(Mark.cross, color: d.ink, size: 10),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
         ],
       ),

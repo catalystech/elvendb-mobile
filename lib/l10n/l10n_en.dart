@@ -138,9 +138,6 @@ class SEn extends S {
   String get workspace => 'Workspace';
 
   @override
-  String get admin => 'Admin';
-
-  @override
   String version(String v) {
     return 'Version $v';
   }
@@ -306,9 +303,6 @@ class SEn extends S {
   String get noLeaveTypes => 'No leave types are set up yet.';
 
   @override
-  String get newThing => 'New';
-
-  @override
   String get chooseLeaveType => 'Leave type';
 
   @override
@@ -325,21 +319,6 @@ class SEn extends S {
 
   @override
   String get aboutElven => 'About ElvenDB';
-
-  @override
-  String appsInstalledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count apps installed',
-      one: '1 app installed',
-      zero: 'No apps installed',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get member => 'Member';
 
   @override
   String get work => 'Work';
@@ -1085,10 +1064,15 @@ class SEn extends S {
 
   @override
   String finActiveLoans(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n active loans',
+      other: '$nString active loans',
       one: '1 active loan',
       zero: 'No active loans',
     );
@@ -2181,5 +2165,144 @@ class SEn extends S {
   @override
   String hrCopy(String text) {
     return 'Copy $text';
+  }
+
+  @override
+  String get dayDone => 'Clocked out';
+
+  @override
+  String daysLeft(String days, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days days left',
+      one: '$days day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remoteShort => 'Check in off site';
+
+  @override
+  String get loadFailedShort => 'Couldn\'t load';
+
+  @override
+  String pgRange(String from, String to, String total) {
+    return '$from–$to of $total';
+  }
+
+  @override
+  String pgRangeOnly(String from, String to) {
+    return '$from–$to';
+  }
+
+  @override
+  String pgPageOf(String n, String pages) {
+    return 'Page $n of $pages';
+  }
+
+  @override
+  String pgPage(String n) {
+    return 'Page $n';
+  }
+
+  @override
+  String get pgPrev => 'Previous page';
+
+  @override
+  String get pgNext => 'Next page';
+
+  @override
+  String get pgGoTo => 'Go to page';
+
+  @override
+  String get pgFirst => 'First page';
+
+  @override
+  String get pgLast => 'Last page';
+
+  @override
+  String get pgGo => 'Go';
+
+  @override
+  String pgPageHint(String pages) {
+    return 'Page 1–$pages';
+  }
+
+  @override
+  String get pgPageHintOpen => 'Page number';
+
+  @override
+  String pgPagesTo(String pages) {
+    return 'Pages run from 1 to $pages.';
+  }
+
+  @override
+  String get pgNew => 'New records';
+
+  @override
+  String get pgChanged => 'This list has changed';
+
+  @override
+  String get pgRefresh => 'Refresh';
+
+  @override
+  String get pgKeepTyping => 'Keep typing to search.';
+
+  @override
+  String pgFirstMatches(int n) {
+    return 'Showing the first $n matches. Narrow your search.';
+  }
+
+  @override
+  String pgMatches(String shown, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown matches',
+      one: '1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pgFilters => 'Filters';
+
+  @override
+  String get pgAll => 'All';
+
+  @override
+  String get pgClear => 'Clear search';
+
+  @override
+  String get pgSearchFailed => 'The search could not be run';
+
+  @override
+  String get pgNoMatchesSub => 'Try other words, or clear the search.';
+
+  @override
+  String pgFilterBy(String name) {
+    return 'Filter by $name';
+  }
+
+  @override
+  String get finSearchLoans => 'Search borrower or account';
+
+  @override
+  String get finNoLoans => 'No loans here';
+
+  @override
+  String get noPeople => 'Nobody here yet';
+
+  @override
+  String recordsShown(String shown, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown records',
+      one: '1 record',
+    );
+    return '$_temp0';
   }
 }

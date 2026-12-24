@@ -7,6 +7,7 @@ import 'package:elvendb/apps/hr/leave_repo.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
 import 'package:elvendb/apps/hr/self.dart';
 import 'package:elvendb/apps/hr/self_repo.dart';
+import 'package:elvendb/dev/demo_lists.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:intl/intl.dart';
 
@@ -138,6 +139,22 @@ class DemoHr {
     ),
   };
 
+  /// What the payroll knows of [id]: written out above for the seven,
+  /// and worked out from their number for the rest of the company
+  /// (DemoLists.staff), so every person in the directory opens.
+  static _Staff? _of(String id) {
+    final known = _staff[id];
+    if (known != null) return known;
+    final n = int.tryParse(id.substring(1));
+    if (n == null || n < 8 || n > DemoLists.headcount) return null;
+    return _Staff(
+      number: 'LT-${(100 + n).toString().padLeft(4, '0')}',
+      basic: 650000 + (n * 37 % 14) * 50000,
+      hired: DateTime(2019 + n % 7, 1 + n * 5 % 12, 1 + n * 3 % 27),
+      annualUsed: (n % 9).toDouble(),
+    );
+  }
+
   // ── payslips ─────────────────────────────────────────────────────────
 
   static const _months = [7, 8, 9, 10, 11, 12];
@@ -267,7 +284,7 @@ class DemoHr {
 
   /// Everything the payroll holds for one person, drafts included.
   static List<Payslip> _all(String employee) {
-    final p = _staff[employee];
+    final p = _of(employee);
     if (p == null) return const [];
     return [
       for (final m in _months)
@@ -310,7 +327,7 @@ class DemoHr {
 
   static List<PayLine> lines(String slipId) {
     final cut = slipId.indexOf('-');
-    final p = _staff[slipId.substring(0, cut)];
+    final p = _of(slipId.substring(0, cut));
     if (p == null) return const [];
     final month = int.tryParse(slipId.substring(cut + 1));
     return month == null ? _bonusLines(p) : _lines(p, month);
@@ -324,8 +341,10 @@ class DemoHr {
 
   // ── people ───────────────────────────────────────────────────────────
 
-  static Person _listed(String id) =>
-      Demo.people().everyone.firstWhere((p) => p.id == id);
+  static Person _listed(String id) => [
+    ...Demo.people().everyone,
+    ...DemoLists.staff,
+  ].firstWhere((p) => p.id == id);
 
   /// This month so far: the working days up to today, with a late
   /// morning or a day away here and there.
@@ -354,7 +373,7 @@ class DemoHr {
         status = 'late';
       } else if ((d + seed * 3) % 23 == 0) {
         status = 'leave';
-      } else if (_staff[id]?.mode == 'remote') {
+      } else if (_of(id)?.mode == 'remote') {
         status = 'remote';
       }
       out.add(
@@ -374,7 +393,7 @@ class DemoHr {
 
   static Profile? person([String? id]) {
     final who = id ?? me;
-    final p = _staff[who];
+    final p = _of(who);
     if (p == null) return null;
     final listed = _listed(who);
     final own = who == me;

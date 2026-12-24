@@ -41,9 +41,10 @@ class Fx {
   /// A loan that has been paid out and is still being repaid.
   static const active = ['ongoing', 'overdue'];
 
-  /// Everything the phone lists: what is being repaid, and what waits
-  /// to be approved or paid out.
-  static const listed = ['ongoing', 'overdue', 'approved', 'pending'];
+  /// Loans that are over, one way or another. The desktop's list of
+  /// loans leaves them out (elements/loans.dart 27-38), and so do the
+  /// phone's.
+  static const hidden = ['cleared', 'rejected', 'terminated', 'archived'];
 
   static DBTable table(String key) =>
       AppAccessHelper.instance.getTable(key, appId);

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 //   flutter run --dart-define=ELVEN_DEMO=true
 // Nothing here is reachable in a normal build.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/config/apps.dart';
 import 'package:elvendb/apps/hr/checkin.dart';
 import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/leave_repo.dart';
@@ -24,8 +25,9 @@ const kDemoBase = bool.fromEnvironment('ELVEN_BASE');
 
 /// Whether the workspace has the app [id]; the demo has them all unless
 /// it was built without.
-bool hasApp(String id) =>
-    kDemo ? !Demo.base : Core.instance.central.appInstalled(id);
+bool hasApp(String id) => kDemo
+    ? !Demo.base && (!Demo.solo || id == ElvenApps.HR_APP)
+    : Core.instance.central.appInstalled(id);
 
 class Demo {
   Demo._();
@@ -40,6 +42,16 @@ class Demo {
 
   static void setBase(bool on) {
     base = on;
+    flips.value++;
+  }
+
+  /// The demo workspace has Human Resources and nothing else: the bar
+  /// with three tabs, and Home with one app to speak for. Switched
+  /// from Me.
+  static bool solo = false;
+
+  static void setSolo(bool on) {
+    solo = on;
     flips.value++;
   }
 
@@ -82,9 +94,11 @@ class Demo {
   }
 
   static HomeFeed feed() => HomeFeed(
-    money: DemoFinaxt.money(false),
-    loans: HomeFeed.notes(DemoFinaxt.money(false), DateTime(2026, 12, 23, 12)),
-    approvals: DemoFinaxt.pending(),
+    money: solo ? null : DemoFinaxt.money(false),
+    loans: solo
+        ? const []
+        : HomeFeed.notes(DemoFinaxt.money(false), DateTime(2026, 12, 23, 12)),
+    approvals: solo ? const [] : DemoFinaxt.pending(),
     payslip: DemoHr.fresh(),
     asks: [
       LeaveAsk(
@@ -114,23 +128,35 @@ class Demo {
         reason: 'Client site in Ningbo',
         remote: true,
       ),
+      // One more than Home lists at first, so See all has work to do.
+      LeaveAsk(
+        id: 'd',
+        person: '孙悦',
+        days: .5,
+        type: 'Annual leave',
+        from: DateTime(2026, 12, 30),
+        to: DateTime(2026, 12, 30),
+        reason: 'Dentist in the afternoon.',
+      ),
     ],
     due: [
-      DueTask(
-        id: '1',
-        title: 'Site survey report',
-        project: 'Pudong Warehouse',
-        late: false,
-        stepsDone: 3,
-        steps: 5,
-      ),
-      DueTask(
-        id: '2',
-        title: 'Compare supplier quotes',
-        project: 'Office Move',
-        late: true,
-        steps: 3,
-      ),
+      if (!solo) ...[
+        DueTask(
+          id: '1',
+          title: 'Site survey report',
+          project: 'Pudong Warehouse',
+          late: false,
+          stepsDone: 3,
+          steps: 5,
+        ),
+        DueTask(
+          id: '2',
+          title: 'Compare supplier quotes',
+          project: 'Office Move',
+          late: true,
+          steps: 3,
+        ),
+      ],
     ],
   );
 

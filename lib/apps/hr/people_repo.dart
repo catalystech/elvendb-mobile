@@ -1,12 +1,17 @@
 // People, as the phone shows them: who works here, who is away today,
 // and the signed-in person's own day (clocking in and out).
+import 'package:appwrite/appwrite.dart' show Query;
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/leave_repo.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/checkin.dart';
 import 'package:elvendb/apps/hr/settings.dart';
+import 'package:elvendb/base/paged_rows.dart';
 import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/dev/demo_lists.dart';
+import 'package:elvendb/ui/paged.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 
 class Person {
   Person({
@@ -79,7 +84,42 @@ class PeopleRepo {
 
   static String? _c(String column) => Hr.col('attendance', column);
 
+  /// The people as last read. Home, People and Me each show the
+  /// signed-in person's day, so a read made for one reaches them all.
+  static final latest = ValueNotifier<People?>(null);
+
+  /// Counts the reads: one begun before a clock-in may come back after
+  /// the one begun since, and must not put the old day back.
+  static int _asked = 0;
+  static Future<People>? _reading;
+
   static Future<People> load() async {
+    final asked = ++_asked;
+    final reading = _read();
+    _reading = reading;
+    try {
+      final got = await reading;
+      if (asked == _asked) latest.value = got;
+      return got;
+    } finally {
+      if (asked == _asked) _reading = null;
+    }
+  }
+
+  /// For a page that only wants the people there: waits on a read
+  /// already under way rather than making the same one beside it.
+  static Future<People> ready() => _reading ?? load();
+
+  /// Whoever signs in next starts with nothing read, and a read still
+  /// out for the last person is not taken.
+  static void forget() {
+    _asked++;
+    _reading = null;
+    _departments = null;
+    latest.value = null;
+  }
+
+  static Future<People> _read() async {
     if (kDemo) return Demo.people();
     final today = HrCalc.day(DateTime.now());
     final tomorrow = DateTime(today.year, today.month, today.day + 1);
@@ -146,6 +186,99 @@ class PeopleRepo {
       ],
     );
   }
+
+  static Map<String, String>? _departments;
+
+  /// The columns a name is kept in, as far as this workspace maps them.
+  static List<String> get _names => [
+    for (final key in const ['fullname', 'firstname', 'lastname'])
+      ?HrData.emp(key),
+  ];
+
+  /// How a typed name is asked of the server: by what any of the name
+  /// columns contains, as the desktop's people pages ask it. A
+  /// full-text index is not used even where there is one: it matches
+  /// whole words, so part of a name, or a one-character family name,
+  /// would find nobody.
+  static String nameQuery(String text, {required List<String> names}) {
+    final any = [for (final c in names) Query.contains(c, text)];
+    return any.length == 1 ? any.single : Query.or(any);
+  }
+
+  /// What puts someone in the directory, and in what [ask] searches.
+  static List<String> _listed(PageAsk ask) {
+    final status = HrData.emp('status');
+    final names = _names;
+    return [
+      // Working here now: active, or with no status set.
+      if (status != null)
+        Query.or([Query.isNull(status), Query.equal(status, 'active')]),
+      if (ask.searching && names.isNotEmpty)
+        nameQuery(ask.search, names: names),
+    ];
+  }
+
+  /// One page of everyone who works here now, by name, with how many
+  /// there are; [ask]'s search narrows it to the names that match.
+  /// Who is away or in today is not read here: the page lays that over
+  /// from what it already holds.
+  static Future<PageOf<Person>> directory(
+    PageAsk ask, {
+    required bool total,
+  }) async {
+    if (kDemo) return DemoLists.directory(ask);
+    final table = HrData.employees;
+    if (table == null) return const PageOf([], total: 0);
+    final name = HrData.emp('fullname');
+    final page = await PagedRows.page(
+      table.$id,
+      ask,
+      where: _listed(ask),
+      // Every column, as the directory has always read them.
+      select: const ['*'],
+      order: [if (name != null) Query.orderAsc(name)],
+      total: total,
+    );
+    try {
+      _departments ??= await HrData.departmentNames();
+    } catch (_) {}
+    String text(aw.Row r, String key) =>
+        '${r.data[HrData.emp(key)] ?? ''}'.trim();
+    return PageOf([
+      for (final r in page.rows)
+        Person(
+          id: r.$id,
+          name: HrData.nameOf(r),
+          role: text(r, 'position'),
+          department:
+              _departments?[Hr.idOf(r.data[HrData.emp('department')])] ?? '',
+          email: text(r, 'email'),
+          mobile: text(r, 'mobile'),
+        ),
+    ], total: page.total);
+  }
+
+  /// The directory is about to be read afresh: the departments' names,
+  /// kept from page to page, are read again with it.
+  static void directoryAgain() => _departments = null;
+
+  /// How many people [ask] lists, without reading them; null when that
+  /// could not be counted.
+  static Future<int?> directoryCount(PageAsk ask) async {
+    if (kDemo) return (await DemoLists.directory(ask.at(0))).total;
+    final table = HrData.employees;
+    if (table == null) return null;
+    return PagedRows.count(table.$id, _listed(ask));
+  }
+
+  /// Whether the directory can be searched: a name column is mapped.
+  static bool get searchable => kDemo || _names.isNotEmpty;
+
+  /// The employees table's kept count is of everyone ever employed, so
+  /// it is only word that the list may have changed, never its total.
+  static LiveCount? get directoryLive => kDemo || HrData.employees == null
+      ? null
+      : PagedRows.live(HrData.employees!.$id);
 
   /// Clocks the signed-in person in, or out when they are in; saved the
   /// way the desktop's attendance page saves it.

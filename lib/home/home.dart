@@ -66,6 +66,16 @@ class _HomePageState extends State<HomePage> {
     // says about loans.
     MoneyRepo.changes.addListener(_load);
     SelfRepo.changes.addListener(_payslipNews);
+    PeopleRepo.latest.addListener(_adopt);
+  }
+
+  /// A read of the people made elsewhere (clocking in from Me) moves
+  /// the day shown here too.
+  void _adopt() {
+    final got = PeopleRepo.latest.value;
+    if (mounted && got != null && _feed != null && !identical(got, _people)) {
+      setState(() => _people = got);
+    }
   }
 
   /// A payslip that has been opened is no longer news: the bell and
@@ -83,6 +93,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     MoneyRepo.changes.removeListener(_load);
     SelfRepo.changes.removeListener(_payslipNews);
+    PeopleRepo.latest.removeListener(_adopt);
     super.dispose();
   }
 
@@ -263,17 +274,15 @@ class _HomePageState extends State<HomePage> {
     // a clock they are one more tile.
     final book = feed?.money?.book;
     final slab = people != null && people.everyone.isNotEmpty;
+    const lateLists = [
+      LoanList.overdue,
+      LoanList.highRisk,
+      LoanList.defaulted,
+      LoanList.delinquent,
+    ];
     final lateLoans = book == null
         ? 0
-        : [
-            LoanList.overdue,
-            LoanList.highRisk,
-            LoanList.defaulted,
-            LoanList.delinquent,
-          ].fold<int>(0, (n, l) => n + book.of(l).length);
-    final waitingLoans = book == null
-        ? 0
-        : book.of(LoanList.approved).length + book.of(LoanList.pending).length;
+        : lateLists.fold<int>(0, (n, l) => n + book.count(l));
     final stats = (work != null ? 1 : 0) + (kinds.isNotEmpty ? 1 : 0);
     void toMoney() => widget.onTab?.call('money');
     final fxHue = Deck.appHue(Fx.appId, Deck.brightnessOf(context));
@@ -441,7 +450,7 @@ class _HomePageState extends State<HomePage> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: _Stat(
-                                icon: Iconsax.wallet_3_outline,
+                                icon: Iconsax.wallet_1_outline,
                                 hue: fxHue,
                                 figure: fxMoney(book.amountDue),
                                 label: s.finDueFromLoans,
@@ -458,7 +467,7 @@ class _HomePageState extends State<HomePage> {
                               child: _Stat(
                                 icon: Iconsax.danger_outline,
                                 hue: fxHue,
-                                figure: '$lateLoans',
+                                figure: book.said(lateLists),
                                 label: s.finLateLoans,
                                 onTap: toMoney,
                               ),
@@ -471,7 +480,10 @@ class _HomePageState extends State<HomePage> {
                                   // here as on the Money page.
                                   icon: Iconsax.timer_outline,
                                   hue: fxHue,
-                                  figure: '$waitingLoans',
+                                  figure: book.said(const [
+                                    LoanList.approved,
+                                    LoanList.pending,
+                                  ]),
                                   label: s.finWaiting,
                                   onTap: toMoney,
                                 ),
@@ -508,15 +520,20 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                               Container(
-                                width: 26,
+                                // A disc for a figure or two; "100+"
+                                // draws it out into a pill.
+                                constraints: const BoxConstraints(minWidth: 26),
                                 height: 26,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: feed.waiting.length > 2 ? 9 : 0,
+                                ),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: d.ink,
-                                  shape: BoxShape.circle,
+                                  borderRadius: BorderRadius.circular(13),
                                 ),
                                 child: Text(
-                                  '${feed.asks.length + feed.approvals.length}',
+                                  feed.waiting,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -1131,7 +1148,7 @@ class _MoneyRow extends StatelessWidget {
           child: Row(
             children: [
               HueDisc(
-                icon: Iconsax.wallet_3_outline,
+                icon: Iconsax.wallet_1_outline,
                 hue: Deck.appHue(Fx.appId, Deck.brightnessOf(context)),
               ),
               const SizedBox(width: 14),

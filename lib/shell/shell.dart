@@ -26,6 +26,14 @@ import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 
+/// A tab's icon in a colour: a glyph of the font, or one that is drawn.
+typedef _Glyph = Widget Function(Color color);
+
+const _glyph = 26.0;
+
+_Glyph _font(IconData icon) =>
+    (color) => Icon(icon, size: _glyph, color: color);
+
 class Shell extends StatefulWidget {
   const Shell({super.key});
 
@@ -35,7 +43,6 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   String _tab = 'home';
-  final _people = GlobalKey<PeoplePageState>();
 
   void _flipped() => setState(() {});
 
@@ -43,6 +50,8 @@ class _ShellState extends State<Shell> {
   void initState() {
     super.initState();
     if (kDemo) Demo.flips.addListener(_flipped);
+    // Nothing read for whoever was signed in before is carried over.
+    PeopleRepo.forget();
     TaskTimer.restore();
   }
 
@@ -50,50 +59,6 @@ class _ShellState extends State<Shell> {
   void dispose() {
     if (kDemo) Demo.flips.removeListener(_flipped);
     super.dispose();
-  }
-
-  /// The things to start from anywhere: what the installed apps let a
-  /// person capture on the go.
-  Future<void> _new() async {
-    final s = S.of(context);
-    final d = Deck.of(context);
-    ClockDay? clock;
-    if (kDemo) {
-      clock = Demo.clockDay;
-    } else {
-      clock = _people.currentState?.people?.clock;
-    }
-    final pick = await deckSheet<String>(
-      context,
-      (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-            child: Text(
-              s.newThing,
-              style: DeckText.small(d).copyWith(fontSize: 14),
-            ),
-          ),
-          DeckRow(
-            icon: Iconsax.calendar_1_outline,
-            title: s.requestLeave,
-            onTap: () => Navigator.pop(context, 'leave'),
-          ),
-          if (clock != null && clock.left == null)
-            DeckRow(
-              icon: Iconsax.clock_outline,
-              title: clock.cameIn == null ? s.clockIn : s.clockOut,
-              onTap: () => Navigator.pop(context, 'clock'),
-            ),
-        ],
-      ),
-    );
-    if (!mounted || pick == null) return;
-    if (pick == 'leave') return openRequestLeave(context);
-    await clockNow(context, clock!);
-    _people.currentState?.load();
   }
 
   @override
@@ -108,14 +73,15 @@ class _ShellState extends State<Shell> {
     // what the phone is for, so they take the bar.
     final base = !hr && !pm && !fx;
 
-    final pages = <(String, String, IconData, IconData, Widget)>[
+    final pages = <(String, String, _Glyph, _Glyph, Widget)>[
       (
         'home',
         s.home,
-        Iconsax.home_2_outline,
-        Iconsax.home_2_bold,
+        _font(Iconsax.home_2_outline),
+        _font(Iconsax.home_2_bold),
         HomePage(
-          key: ValueKey(base),
+          // Read afresh when the demo changes which apps there are.
+          key: ValueKey((base, Demo.solo)),
           onTab: (tab) => setState(() => _tab = tab),
         ),
       ),
@@ -123,15 +89,15 @@ class _ShellState extends State<Shell> {
         (
           'tables',
           s.tables,
-          Iconsax.grid_1_outline,
-          Iconsax.grid_1_bold,
+          _font(Iconsax.grid_1_outline),
+          _font(Iconsax.grid_1_bold),
           const TablesPage(),
         ),
         (
           'files',
           s.files,
-          Iconsax.folder_2_outline,
-          Iconsax.folder_2_bold,
+          _font(Iconsax.folder_2_outline),
+          _font(Iconsax.folder_2_bold),
           const FilesPage(),
         ),
       ],
@@ -139,82 +105,72 @@ class _ShellState extends State<Shell> {
         (
           'work',
           s.work,
-          Iconsax.note_2_outline,
-          Iconsax.note_2_bold,
+          _font(Iconsax.note_2_outline),
+          _font(Iconsax.note_2_bold),
           const WorkPage(),
         ),
       if (fx)
         (
           'money',
           s.money,
-          Iconsax.wallet_3_outline,
-          Iconsax.wallet_3_bold,
+          _font(Iconsax.wallet_1_outline),
+          _font(Iconsax.wallet_1_bold),
           const MoneyPage(),
         ),
       if (hr)
         (
           'people',
           s.people,
-          Iconsax.profile_2user_outline,
-          Iconsax.profile_2user_bold,
-          PeoplePage(key: _people),
+          _font(Iconsax.profile_2user_outline),
+          _font(Iconsax.profile_2user_bold),
+          const PeoplePage(),
         ),
       (
         'me',
         s.me,
-        Iconsax.profile_circle_outline,
-        Iconsax.profile_circle_bold,
+        // The font has this one filled only, so its outline is drawn.
+        (color) => UserSquareOutline(size: _glyph, color: color),
+        _font(Iconsax.user_square_bold),
         // The demo's switches live on Me and redraw the whole frame.
         MePage(key: ValueKey(Demo.flips.value)),
       ),
     ];
     if (!pages.any((p) => p.$1 == _tab)) _tab = 'home';
 
-    Widget item(String label, IconData icon, bool active, VoidCallback onTap) =>
-        Expanded(
-          child: Semantics(
-            button: true,
-            selected: active,
-            label: label,
-            child: Tap(
-              radius: 30,
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap();
-              },
-              child: SizedBox(
-                height: 56,
-                child: AnimatedScale(
-                  scale: active ? 1.08 : 1,
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOutBack,
-                  child: Icon(
-                    icon,
-                    size: 26,
-                    color: active ? d.ink : d.muted.withValues(alpha: .7),
-                  ),
+    Widget item(String key, String label, _Glyph off, _Glyph on) {
+      final active = _tab == key;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: active,
+          label: label,
+          child: Tap(
+            radius: 30,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _tab = key);
+            },
+            child: SizedBox(
+              height: 56,
+              child: AnimatedScale(
+                scale: active ? 1.08 : 1,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutBack,
+                child: Center(
+                  child: active
+                      ? on(d.ink)
+                      : off(d.muted.withValues(alpha: .7)),
                 ),
               ),
             ),
           ),
-        );
-
-    final items = [
-      for (final (key, label, off, on, _) in pages)
-        item(
-          label,
-          _tab == key ? on : off,
-          _tab == key,
-          () => setState(() => _tab = key),
         ),
-    ];
-    // What can be started from here sits in the middle of the bar.
-    if (hr) {
-      items.insert(
-        (items.length / 2).ceil(),
-        item(s.newThing, Iconsax.add_square_outline, false, _new),
       );
     }
+
+    final items = [
+      for (final (key, label, off, on, _) in pages) item(key, label, off, on),
+    ];
 
     return DeckPage(
       body: Stack(
@@ -248,7 +204,14 @@ class _ShellState extends State<Shell> {
               if (pm) const _TimerPill(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                child: Row(children: items),
+                // Few tabs are kept from drifting apart: each has at
+                // most a little over the room it has among four.
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 104.0 * items.length),
+                    child: Row(children: items),
+                  ),
+                ),
               ),
             ],
           ),

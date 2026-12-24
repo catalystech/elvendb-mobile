@@ -166,6 +166,129 @@ class HueDisc extends StatelessWidget {
   );
 }
 
+/// The colours a vault's card is cut from, top left to bottom right:
+/// deep cuts of the hues the app already uses.
+const _tones = [
+  (Color(0xFF4F46E5), Color(0xFF312E81)),
+  (Color(0xFF0E7490), Color(0xFF164E63)),
+  (Color(0xFFA8500B), Color(0xFF74300F)),
+  (Color(0xFF475569), Color(0xFF1E293B)),
+  (Color(0xFF9D1D5A), Color(0xFF6A1140)),
+  (Color(0xFF15803D), Color(0xFF14532D)),
+];
+
+/// The tone each vault wears, by its id. A vault keeps the tone its id
+/// gives it wherever it comes in the list and whoever is looking; only
+/// one that would match the card before it takes the next tone along.
+Map<String, int> vaultTones(List<Vault> vaults) {
+  final tones = <String, int>{};
+  int? last;
+  for (final v in vaults) {
+    // Not hashCode, which need not be the same from run to run.
+    var tone = v.id.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
+    tone %= _tones.length;
+    if (tone == last) tone = (tone + 1) % _tones.length;
+    tones[v.id] = last = tone;
+  }
+  return tones;
+}
+
+/// Where a vault's money is kept, as a card says it: the bank and the
+/// last four of the account.
+String vaultWhere(Vault vault) {
+  final digits = vault.accountNumber.replaceAll(RegExp(r'\s'), '');
+  return [
+    vault.bank,
+    if (digits.length > 4)
+      '•••• ${digits.substring(digits.length - 4)}'
+    else
+      digits,
+  ].where((x) => x.isNotEmpty).join('  ');
+}
+
+/// The face of a vault's card: its tone, with the rings of a safe's
+/// dial let faintly into one corner. The same face leads the vault's
+/// own page, so the card that was tapped is the one that opens.
+class VaultFace extends StatelessWidget {
+  const VaultFace({
+    super.key,
+    required this.tone,
+    required this.child,
+    this.radius = 24,
+    this.raised = false,
+  });
+
+  /// Which of the tones: the vault's, from [vaultTones].
+  final int tone;
+  final Widget child;
+  final double radius;
+
+  /// Throws a soft shadow of its own colour (light mode only).
+  final bool raised;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final (from, to) = _tones[tone % _tones.length];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: raised && !d.isDark
+            ? [
+                BoxShadow(
+                  color: to.withValues(alpha: .26),
+                  blurRadius: 22,
+                  spreadRadius: -6,
+                  offset: const Offset(0, 14),
+                ),
+              ]
+            : null,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: CustomPaint(painter: _FacePainter(from, to), child: child),
+      ),
+    );
+  }
+}
+
+class _FacePainter extends CustomPainter {
+  _FacePainter(this.from, this.to);
+
+  final Color from, to;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = Offset.zero & size;
+    canvas.drawRect(
+      all,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [from, to],
+        ).createShader(all),
+    );
+    // The dial: rings about a point just past the top right corner,
+    // fading as they widen. The first is wide enough to pass clear of
+    // the currency pill that sits in that corner.
+    final hub = Offset(size.width - 26, -18);
+    for (var i = 0; i < 6; i++) {
+      canvas.drawCircle(
+        hub,
+        92.0 + i * 34,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = _white.withValues(alpha: .13 - i * .018),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FacePainter old) => old.from != from || old.to != to;
+}
+
 /// Who a loan is to: a person by their initials, a company by a sign.
 class BorrowerDisc extends StatelessWidget {
   const BorrowerDisc({super.key, required this.loan, this.size = 44});
@@ -304,7 +427,7 @@ class MoneyHero extends StatelessWidget {
                 children: [
                   cell(s.finCollectedToday, fxMoney(book.collected)),
                   const SizedBox(width: 12),
-                  cell(s.finLoansDueLabel, '${book.of(LoanList.due).length}'),
+                  cell(s.finLoansDueLabel, book.said([LoanList.due])),
                 ],
               ),
             ],

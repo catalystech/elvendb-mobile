@@ -94,7 +94,19 @@ class HomeFeed {
     this.money,
     this.payslip,
     this.failed = false,
+    this.capped = false,
   });
+
+  /// The most one read of things waiting brings back.
+  static const most = 100;
+
+  /// A read of what waits on this person came back full, so there may
+  /// be more waiting than are listed here.
+  final bool capped;
+
+  /// How many things wait on this person, as a badge says it: with a
+  /// plus when the reads behind it stopped at their limit.
+  String get waiting => '${asks.length + approvals.length}${capped ? '+' : ''}';
 
   final List<LeaveAsk> asks;
   final List<DueTask> due;
@@ -120,6 +132,7 @@ class HomeFeed {
     money: money,
     payslip: slip,
     failed: failed,
+    capped: capped,
   );
 
   /// The feed with [ask] answered and gone.
@@ -134,6 +147,7 @@ class HomeFeed {
     money: money,
     payslip: payslip,
     failed: failed,
+    capped: capped,
   );
 
   /// The loans Home and the inbox speak up about: those due today and
@@ -168,6 +182,7 @@ class HomeFeed {
 
   static Future<HomeFeed> load() async {
     var failed = false;
+    var capped = false;
     var asks = <LeaveAsk>[];
     var due = <DueTask>[];
     Money? money;
@@ -180,12 +195,16 @@ class HomeFeed {
     final news = central.appInstalled(Hr.appId) ? SelfRepo.fresh() : null;
     if (central.appInstalled(Hr.appId)) {
       try {
-        asks = await _leaveAsks();
+        final (found, full) = await _leaveAsks();
+        asks = found;
+        capped |= full;
       } catch (_) {
         failed = true;
       }
       try {
-        asks = [...asks, ...await _remoteAsks()];
+        final (found, full) = await _remoteAsks();
+        asks = [...asks, ...found];
+        capped |= full;
       } catch (_) {
         failed = true;
       }
@@ -206,6 +225,7 @@ class HomeFeed {
       }
       try {
         approvals = await MoneyRepo.pending();
+        capped |= approvals.length >= most;
       } catch (_) {
         failed = true;
       }
@@ -219,18 +239,21 @@ class HomeFeed {
       money: money,
       payslip: payslip,
       failed: failed,
+      capped: capped,
     );
   }
 
-  static Future<List<LeaveAsk>> _leaveAsks() async {
+  /// The leave requests waiting for an answer, and whether the read
+  /// came back full.
+  static Future<(List<LeaveAsk>, bool)> _leaveAsks() async {
     if (!AppAccessHelper.instance.canExecuteAction(Hr.approveLeave)) {
-      return const [];
+      return (const <LeaveAsk>[], false);
     }
-    final rows = await HrData.leave('pending');
+    final rows = await HrData.leave('pending', limit: most);
     final me = await Hr.myEmployeeId();
     final admin = Core.instance.current?.isAdmin == true;
     final reason = Hr.col('leaveRequests', 'reason');
-    return [
+    final asks = [
       for (final r in rows)
         // Nobody decides their own request, except the workspace's admin.
         if (admin || me == null || HrData.leaveEmployee(r) != me)
@@ -245,27 +268,29 @@ class HomeFeed {
             row: r,
           ),
     ];
+    return (asks, rows.length >= most);
   }
 
-  /// Requests to check in away from the site that wait for an answer.
-  static Future<List<LeaveAsk>> _remoteAsks() async {
+  /// Requests to check in away from the site that wait for an answer,
+  /// and whether the read came back full.
+  static Future<(List<LeaveAsk>, bool)> _remoteAsks() async {
     const key = Geofence.remoteRequests;
     final table = Hr.tableOrNull(key);
     final status = Hr.col(key, 'status');
-    if (table == null || status == null) return const [];
+    if (table == null || status == null) return (const <LeaveAsk>[], false);
     if (!AppAccessHelper.instance.canExecuteAction(Hr.approveLeave)) {
-      return const [];
+      return (const <LeaveAsk>[], false);
     }
     final rows = await HrData.list(table, [
       Query.equal(status, 'pending'),
       if (Hr.col(key, 'employee') case final person?)
         Query.select(['*', '$person.*']),
       Query.orderDesc(r'$createdAt'),
-      Query.limit(100),
+      Query.limit(most),
     ]);
     final me = await Hr.myEmployeeId();
     final admin = Core.instance.current?.isAdmin == true;
-    return [
+    final asks = [
       for (final r in rows)
         if (RemoteAsk.fromRow(r) case final ask?)
           if (admin ||
@@ -283,6 +308,7 @@ class HomeFeed {
               remote: true,
             ),
     ];
+    return (asks, rows.length >= most);
   }
 
   static Future<List<DueTask>> _dueTasks() async {

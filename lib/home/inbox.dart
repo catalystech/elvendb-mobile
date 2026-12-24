@@ -86,7 +86,7 @@ class InboxPage extends StatelessWidget {
               ),
             for (final l in feed.approvals)
               DeckRow(
-                leading: mark(Iconsax.wallet_3_outline, Fx.appId),
+                leading: mark(Iconsax.wallet_1_outline, Fx.appId),
                 title: s.finAsksApproval(l.borrower),
                 subtitle: [
                   if (l.principal ?? l.amount case final sum?) fxMoney(sum),
@@ -118,7 +118,7 @@ class InboxPage extends StatelessWidget {
               ),
             for (final l in feed.loans)
               DeckRow(
-                leading: mark(Iconsax.wallet_3_outline, Fx.appId),
+                leading: mark(Iconsax.wallet_1_outline, Fx.appId),
                 title: l.late
                     ? s.finLoanOverdue(l.borrower)
                     : s.finRepayDue(l.borrower),

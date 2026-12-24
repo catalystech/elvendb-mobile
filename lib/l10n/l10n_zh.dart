@@ -136,9 +136,6 @@ class SZh extends S {
   String get workspace => '工作区';
 
   @override
-  String get admin => '管理员';
-
-  @override
   String version(String v) {
     return '版本 $v';
   }
@@ -301,9 +298,6 @@ class SZh extends S {
   String get noLeaveTypes => '尚未设置请假类型。';
 
   @override
-  String get newThing => '新建';
-
-  @override
   String get chooseLeaveType => '请假类型';
 
   @override
@@ -320,20 +314,6 @@ class SZh extends S {
 
   @override
   String get aboutElven => '关于 ElvenDB';
-
-  @override
-  String appsInstalledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已安装 $count 个应用',
-      zero: '未安装应用',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get member => '成员';
 
   @override
   String get work => '工作';
@@ -1032,10 +1012,15 @@ class SZh extends S {
 
   @override
   String finActiveLoans(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n 笔在贷',
+      other: '$nString 笔在贷',
       zero: '没有在贷',
     );
     return '$_temp0';
@@ -2038,5 +2023,126 @@ class SZh extends S {
   @override
   String hrCopy(String text) {
     return '复制 $text';
+  }
+
+  @override
+  String get dayDone => '已下班';
+
+  @override
+  String daysLeft(String days, num count) {
+    return '还剩 $days 天';
+  }
+
+  @override
+  String get remoteShort => '异地打卡';
+
+  @override
+  String get loadFailedShort => '加载失败';
+
+  @override
+  String pgRange(String from, String to, String total) {
+    return '第 $from–$to 条，共 $total 条';
+  }
+
+  @override
+  String pgRangeOnly(String from, String to) {
+    return '第 $from–$to 条';
+  }
+
+  @override
+  String pgPageOf(String n, String pages) {
+    return '第 $n / $pages 页';
+  }
+
+  @override
+  String pgPage(String n) {
+    return '第 $n 页';
+  }
+
+  @override
+  String get pgPrev => '上一页';
+
+  @override
+  String get pgNext => '下一页';
+
+  @override
+  String get pgGoTo => '跳转到指定页';
+
+  @override
+  String get pgFirst => '第一页';
+
+  @override
+  String get pgLast => '最后一页';
+
+  @override
+  String get pgGo => '前往';
+
+  @override
+  String pgPageHint(String pages) {
+    return '页码 1–$pages';
+  }
+
+  @override
+  String get pgPageHintOpen => '页码';
+
+  @override
+  String pgPagesTo(String pages) {
+    return '页码只能是 1–$pages。';
+  }
+
+  @override
+  String get pgNew => '有新记录';
+
+  @override
+  String get pgChanged => '列表有变动';
+
+  @override
+  String get pgRefresh => '刷新';
+
+  @override
+  String get pgKeepTyping => '再多输入几个字即可搜索。';
+
+  @override
+  String pgFirstMatches(int n) {
+    return '仅显示前 $n 条结果，请缩小搜索范围。';
+  }
+
+  @override
+  String pgMatches(String shown, num count) {
+    return '$shown 条结果';
+  }
+
+  @override
+  String get pgFilters => '筛选';
+
+  @override
+  String get pgAll => '全部';
+
+  @override
+  String get pgClear => '清除搜索';
+
+  @override
+  String get pgSearchFailed => '搜索未能完成';
+
+  @override
+  String get pgNoMatchesSub => '换个关键词试试，或清除搜索。';
+
+  @override
+  String pgFilterBy(String name) {
+    return '按$name筛选';
+  }
+
+  @override
+  String get finSearchLoans => '搜索借款人或账户';
+
+  @override
+  String get finNoLoans => '这里没有贷款';
+
+  @override
+  String get noPeople => '还没有同事';
+
+  @override
+  String recordsShown(String shown, num count) {
+    return '$shown 条记录';
   }
 }

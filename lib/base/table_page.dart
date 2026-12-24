@@ -1,7 +1,6 @@
-// The records of one table: newest first, a page at a time, with search
-// and a choice of order.
-import 'dart:async';
-
+// The records of one table, a page at a time: newest first unless
+// another order is chosen, searched where the table's indexes allow,
+// and narrowed by the record's state where it has one.
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/row_form.dart';
@@ -10,6 +9,8 @@ import 'package:elvendb/base/tables_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/models/db.dart';
 import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/paged.dart';
+import 'package:elvendb/ui/paged_parts.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
@@ -24,121 +25,56 @@ class TablePage extends StatefulWidget {
 }
 
 class _TablePageState extends State<TablePage> {
-  final _scroll = ScrollController();
-  final _search = TextEditingController();
-  Timer? _typing;
-
-  List<aw.Row>? _rows;
-  List<aw.Row>? _found;
-  bool _more = true;
-  bool _loading = false;
-  bool _searching = false;
-  bool _failed = false;
-  bool _pageFailed = false;
-  int? _count;
-
-  /// Counts the reloads, so an answer to an older question is dropped.
-  int _gen = 0;
-
-  String _orderBy = r'$createdAt';
-  bool _ascending = false;
+  static const PageSort _newest = (column: r'$createdAt', ascending: false);
 
   DBTable get _t => widget.table;
+
+  late final _state = TablesRepo.stateColumn(_t);
+
+  /// How many records hold each state; empty until counted, and left
+  /// empty where counting would read the whole table.
+  Map<Object, int> _tally = const {};
+
+  late final _paged = PagedController<aw.Row>(
+    initial: const PageAsk(sort: _newest),
+    load: (ask, {required total}) => TablesRepo.page(_t, ask, total: total),
+    // With nothing searched or chosen the list is the whole table, and
+    // its total is the count the server keeps for it.
+    wholeTable: true,
+    live: TablesRepo.live(_t),
+    count: (ask) => TablesRepo.count(_t, ask),
+  );
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(() {
-      if (_scroll.position.extentAfter < 400) _next();
-    });
-    _reload();
+    _paged.addListener(_changed);
+    _paged.start();
+    _count();
   }
 
   @override
   void dispose() {
-    _typing?.cancel();
-    _scroll.dispose();
-    _search.dispose();
+    _paged.dispose();
     super.dispose();
   }
 
-  Future<void> _reload() async {
-    final gen = ++_gen;
-    _more = true;
-    _loading = false;
-    _pageFailed = false;
-    try {
-      final results = await Future.wait([
-        TablesRepo.rows(_t, orderBy: _orderBy, ascending: _ascending),
-        TablesRepo.counts(),
-      ]);
-      if (!mounted || gen != _gen) return;
-      final rows = results[0] as List<aw.Row>;
-      setState(() {
-        _rows = rows;
-        _failed = false;
-        _more = rows.length >= TablesRepo.pageSize;
-        _count = (results[1] as Map<String, int>)[_t.$id];
-      });
-    } catch (_) {
-      if (mounted && gen == _gen) setState(() => _failed = _rows == null);
-    }
-    if (mounted && gen == _gen && _search.text.trim().isNotEmpty) {
-      await _find(_search.text);
-    }
+  void _changed() {
+    if (mounted) setState(() {});
   }
 
-  Future<void> _next({bool retry = false}) async {
-    final rows = _rows;
-    if (rows == null || !_more || _loading || _found != null) return;
-    if (_pageFailed && !retry) return;
-    final gen = _gen;
-    _loading = true;
-    if (_pageFailed) setState(() => _pageFailed = false);
+  /// Counts the states for the chips, where the column has an index.
+  Future<void> _count() async {
+    final c = _state;
+    if (c == null || !TablesRepo.countable(_t, c.key)) return;
     try {
-      final page = await TablesRepo.rows(
-        _t,
-        offset: rows.length,
-        orderBy: _orderBy,
-        ascending: _ascending,
-      );
-      if (!mounted || gen != _gen) return;
-      final have = {for (final r in rows) r.$id};
-      setState(() {
-        rows.addAll(page.where((r) => !have.contains(r.$id)));
-        _more = page.length >= TablesRepo.pageSize;
-      });
-    } catch (_) {
-      if (!mounted || gen != _gen) return;
-      setState(() => _pageFailed = true);
-    }
-    if (gen == _gen) _loading = false;
+      final got = await TablesRepo.stateCounts(_t);
+      if (mounted) setState(() => _tally = got);
+    } catch (_) {}
   }
 
-  void _typed(String text) {
-    _typing?.cancel();
-    if (text.trim().isEmpty) {
-      setState(() {
-        _found = null;
-        _searching = false;
-      });
-      return;
-    }
-    setState(() => _searching = true);
-    _typing = Timer(const Duration(milliseconds: 450), () => _find(text));
-  }
-
-  Future<void> _find(String text) async {
-    try {
-      final found = await TablesRepo.search(_t, text);
-      if (!mounted || _search.text != text) return;
-      setState(() {
-        _found = found;
-        _searching = false;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _searching = false);
-    }
+  Future<void> _refresh() async {
+    await Future.wait([_paged.refresh(), _count()]);
   }
 
   Future<void> _sort() async {
@@ -157,7 +93,8 @@ class _TablePageState extends State<TablePage> {
         (c.key, false, s.descendingBy(c.label ?? c.key)),
       ],
     ];
-    final pick = await deckSheet<(String, bool)>(
+    final now = _paged.ask.sort ?? _newest;
+    final pick = await deckSheet<PageSort>(
       context,
       (context) => ConstrainedBox(
         constraints: BoxConstraints(
@@ -181,10 +118,11 @@ class _TablePageState extends State<TablePage> {
                   for (final (key, asc, label) in options)
                     DeckRow(
                       title: label,
-                      trailing: key == _orderBy && asc == _ascending
+                      trailing: key == now.column && asc == now.ascending
                           ? MarkIcon(Mark.check, color: d.accent)
                           : null,
-                      onTap: () => Navigator.pop(context, (key, asc)),
+                      onTap: () =>
+                          Navigator.pop(context, (column: key, ascending: asc)),
                     ),
                 ],
               ),
@@ -194,12 +132,7 @@ class _TablePageState extends State<TablePage> {
       ),
     );
     if (pick == null || !mounted) return;
-    setState(() {
-      _orderBy = pick.$1;
-      _ascending = pick.$2;
-      _rows = null;
-    });
-    _reload();
+    _paged.setSort(pick);
   }
 
   Future<void> _open(aw.Row row) async {
@@ -210,7 +143,7 @@ class _TablePageState extends State<TablePage> {
     );
     if (!mounted) return;
     // The record may have been changed or removed while it was open:
-    // read just that one again, and keep the place in the list.
+    // read just that one again, and keep the page and the place in it.
     aw.Row? fresh;
     var gone = false;
     try {
@@ -218,19 +151,9 @@ class _TablePageState extends State<TablePage> {
     } catch (e) {
       gone = TablesRepo.gone(e);
     }
-    if (!mounted) return;
-    setState(() {
-      for (final list in [?_rows, ?_found]) {
-        final i = list.indexWhere((r) => r.$id == row.$id);
-        if (i < 0) continue;
-        if (gone) {
-          list.removeAt(i);
-        } else if (fresh != null) {
-          list[i] = fresh;
-        }
-      }
-      if (gone && _count != null && _count! > 0) _count = _count! - 1;
-    });
+    if (!mounted || (fresh == null && !gone)) return;
+    _paged.patch((r) => r.$id == row.$id, fresh);
+    if (gone) _count();
   }
 
   Future<void> _new() async {
@@ -238,16 +161,26 @@ class _TablePageState extends State<TablePage> {
       deckRoute(fullscreenDialog: true, builder: (_) => RowForm(table: _t)),
     );
     if (made == null || !mounted) return;
-    _reload();
+    _refresh();
     _open(made);
+  }
+
+  /// "640 records" under the name: the whole table's count, or what
+  /// the chosen state holds.
+  String? _countLine(S s) {
+    if (_paged.ask.searching || _paged.unpaged) return null;
+    final span = _paged.span;
+    final total = span.total;
+    if (total == null) return null;
+    return s.recordsShown(countText(total, plus: span.plus), total);
   }
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final rows = _found ?? _rows;
-    final searchable = TablesRepo.searchable(_t);
+    final state = _state;
+    final line = _countLine(s);
 
     return DeckPage(
       body: SafeArea(
@@ -276,99 +209,73 @@ class _TablePageState extends State<TablePage> {
               ],
             ),
             Expanded(
-              child: DeckRefresh(
-                color: d.accent,
-                onRefresh: _reload,
-                child: ListView.builder(
-                  controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
-                  itemCount: 1 + (rows?.length ?? 0) + 1,
-                  itemBuilder: (context, i) {
-                    if (i == 0) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              _t.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: DeckText.headline(d),
-                            ),
-                          ),
-                          if (_count != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              s.recordsCount(_count!),
-                              style: DeckText.small(d).copyWith(fontSize: 14),
-                            ),
-                          ],
-                          if (searchable) ...[
-                            const SizedBox(height: 18),
-                            DeckSearch(
-                              controller: _search,
-                              hint: s.searchRecords,
-                              busy: _searching,
-                              onChanged: _typed,
-                            ),
-                          ],
-                          const SizedBox(height: 16),
-                        ],
-                      );
-                    }
-                    if (i == (rows?.length ?? 0) + 1) {
-                      if (rows == null) {
-                        return _failed
-                            ? DeckEmpty(
-                                icon: Iconsax.info_circle_outline,
-                                title: s.couldNotLoad,
-                                top: 72,
-                              )
-                            : const Padding(
-                                padding: EdgeInsets.only(top: 96),
-                                child: DeckLoading(),
-                              );
-                      }
-                      if (rows.isEmpty) {
-                        return DeckEmpty(
-                          icon: _found != null
-                              ? Iconsax.search_normal_1_outline
-                              : Iconsax.document_text_outline,
-                          title: _found != null ? s.noMatches : s.noRecords,
-                          top: 72,
-                        );
-                      }
-                      if (!_more || _found != null) return const SizedBox();
-                      if (_pageFailed) {
-                        return Tap(
-                          onTap: () => _next(retry: true),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 20),
-                            child: Text(
-                              s.tapToRetry,
-                              textAlign: TextAlign.center,
-                              style: DeckText.small(d).copyWith(fontSize: 14),
-                            ),
-                          ),
-                        );
-                      }
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20),
-                        child: DeckLoading(),
-                      );
-                    }
-                    final row = rows![i - 1];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: RowTile(
-                        table: _t,
-                        row: row,
-                        onTap: () => _open(row),
+              child: PagedDock<aw.Row>(
+                controller: _paged,
+                onRefresh: _refresh,
+                header: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          _t.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: DeckText.headline(d),
+                        ),
                       ),
-                    );
-                  },
+                      // Kept to its height while the count is on its
+                      // way, so the list does not step down under it.
+                      const SizedBox(height: 4),
+                      Text(
+                        line ?? '',
+                        style: DeckText.small(d).copyWith(
+                          fontSize: 14,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                section: PagedSection<aw.Row>(
+                  controller: _paged,
+                  gap: 10,
+                  searchHint: TablesRepo.plan(_t).any ? s.searchRecords : null,
+                  filters: state == null
+                      ? null
+                      : DeckChips<Object?>(
+                          title: s.pgFilterBy(state.label ?? state.key),
+                          value: _paged.ask.filters[TablesRepo.stateKey],
+                          onChanged: (value) =>
+                              _paged.setFilter(TablesRepo.stateKey, value),
+                          choices: [
+                            ChipChoice(null, s.pgAll),
+                            for (final (value, label) in Cells.choices(state))
+                              ChipChoice(
+                                value,
+                                label,
+                                count: switch (_tally[value]) {
+                                  final n? => cappedCount(n, Paged.cap),
+                                  null => null,
+                                },
+                              ),
+                          ],
+                        ),
+                  empty: DeckEmpty(
+                    icon: _paged.ask.filtered
+                        ? Iconsax.setting_4_outline
+                        : Iconsax.document_text_outline,
+                    title: _paged.ask.filtered ? s.noMatches : s.noRecords,
+                    top: 56,
+                  ),
+                  itemBuilder: (context, row) => RowTile(
+                    key: ValueKey(row.$id),
+                    table: _t,
+                    row: row,
+                    onTap: () => _open(row),
+                  ),
                 ),
               ),
             ),

@@ -15,10 +15,13 @@ import 'package:intl/intl.dart';
 const _white = Color(0xFFFFFFFF);
 
 class VaultPage extends StatefulWidget {
-  const VaultPage({super.key, required this.vault});
+  const VaultPage({super.key, required this.vault, required this.tone});
 
   /// The vault as the list had it, shown until it has been read again.
   final Vault vault;
+
+  /// The tone of the card it was opened from (see vaultTones).
+  final int tone;
 
   @override
   State<VaultPage> createState() => _VaultPageState();
@@ -57,7 +60,7 @@ class _VaultPageState extends State<VaultPage> {
     final detail = _detail;
     final vault = detail?.vault ?? widget.vault;
     final flow = detail?.flow;
-    final quiet = _white.withValues(alpha: .66);
+    final quiet = _white.withValues(alpha: .72);
     final where = [
       vault.bank,
       vault.accountNumber,
@@ -121,59 +124,65 @@ class _VaultPageState extends State<VaultPage> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(22, 20, 20, 20),
-                      decoration: BoxDecoration(
-                        color: d.slab,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  s.finBalance,
-                                  style: TextStyle(fontSize: 14, color: quiet),
+                    VaultFace(
+                      tone: widget.tone,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 20, 20, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    s.finBalance,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: quiet,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              if (vault.code.isNotEmpty)
-                                DeckPill(
-                                  vault.code,
-                                  color: _white.withValues(alpha: .14),
-                                  onColor: _white,
+                                if (vault.code.isNotEmpty)
+                                  DeckPill(
+                                    vault.code,
+                                    color: _white.withValues(alpha: .14),
+                                    onColor: _white,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Figure(
+                              fxMoney(vault.balance),
+                              size: 40,
+                              color: _white,
+                            ),
+                            const SizedBox(height: 20),
+                            Container(
+                              height: 1,
+                              color: _white.withValues(alpha: .1),
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                cell(
+                                  s.finOutstanding,
+                                  fxMoney(vault.outstanding),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Figure(
-                            fxMoney(vault.balance),
-                            size: 40,
-                            color: _white,
-                          ),
-                          const SizedBox(height: 20),
-                          Container(
-                            height: 1,
-                            color: _white.withValues(alpha: .1),
-                          ),
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              cell(
-                                s.finOutstanding,
-                                fxMoney(vault.outstanding),
-                              ),
-                              const SizedBox(width: 12),
-                              cell(
-                                s.finActiveLoansLabel,
-                                vault.activeLoans == null
-                                    ? '–'
-                                    : '${vault.activeLoans}',
-                              ),
-                            ],
-                          ),
-                        ],
+                                const SizedBox(width: 12),
+                                cell(
+                                  s.finActiveLoansLabel,
+                                  vault.activeLoans == null
+                                      ? '–'
+                                      : NumberFormat.decimalPattern(
+                                          Localizations.localeOf(
+                                            context,
+                                          ).toString(),
+                                        ).format(vault.activeLoans),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     if (detail == null)
