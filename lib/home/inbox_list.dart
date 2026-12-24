@@ -1,6 +1,8 @@
-// How the notifications are put in order: each one dated, sorted the
-// newest first, gathered by day, and many of a kind on one day folded
-// into a single line. Nothing here draws; inbox.dart does.
+// How the notifications are put in order: by what the person has to do
+// about them (answer, catch up, do today, read), the most pressing
+// first, and many about one subject folded into a single line. The day
+// a thing happened is a detail of its row, not the order of the page.
+// Nothing here draws; inbox.dart does.
 import 'package:elvendb/home/feed.dart';
 import 'package:elvendb/home/needs.dart';
 import 'package:elvendb/ui/paged.dart';
@@ -20,6 +22,17 @@ enum NoteKind {
 
   /// The filter chip it is found under.
   final NoteTopic topic;
+
+  /// What it asks of the person. Anything that is only news, a kind
+  /// added later too, is for reading.
+  NoteSection get section => switch (this) {
+    NoteKind.leave ||
+    NoteKind.remote ||
+    NoteKind.approval => NoteSection.waiting,
+    NoteKind.taskLate || NoteKind.loanLate => NoteSection.overdue,
+    NoteKind.taskToday || NoteKind.loanDue => NoteSection.today,
+    NoteKind.payslip => NoteSection.news,
+  };
 
   /// The list of things waiting that a notification of this kind is
   /// about; null for one that waits on nobody's answer.
@@ -45,65 +58,61 @@ class Note {
   final String id;
 }
 
-/// A line of the inbox: one notification, or several of a kind from
-/// one day folded together.
-class InboxEntry {
-  const InboxEntry(this.notes);
+/// What a notification asks of the person; the page's sections, in the
+/// order they stand.
+enum NoteSection { waiting, overdue, today, news }
 
-  /// Never empty; the newest first.
+/// A line of the inbox: one notification, or several about one subject
+/// folded together.
+class InboxEntry {
+  const InboxEntry(this.notes, {this.folded = false});
+
+  /// Never empty; the most pressing first.
   final List<Note> notes;
 
+  /// Several, said as one line that counts them.
+  final bool folded;
+
   NoteKind get kind => notes.first.kind;
+  NoteSection get section => kind.section;
   DateTime get at => notes.first.at;
-  bool get bunch => notes.length > 1;
 
-  /// Tells one line from another while the list is on screen.
-  String get key => '${kind.name} ${notes.first.id} ${notes.length}';
-}
+  /// The project a fold of tasks shares; empty for any other line.
+  String get project => folded && kind.topic == NoteTopic.tasks
+      ? InboxList.projectOf(notes.first)
+      : '';
 
-enum DayName { today, yesterday, week, date }
-
-/// The heading a day's notifications stand under.
-class InboxDay {
-  const InboxDay(this.name, this.date);
-
-  final DayName name;
-
-  /// The day itself for [DayName.date]; the week's Monday for
-  /// [DayName.week], whose days share one heading.
-  final DateTime date;
-
-  @override
-  bool operator ==(Object other) =>
-      other is InboxDay && other.name == name && other.date == date;
-
-  @override
-  int get hashCode => Object.hash(name, date);
+  /// Tells one line from another while the list is on screen. A fold
+  /// keeps its key as its members come and go, so it stays open.
+  String get key =>
+      folded ? 'fold ${kind.name} $project' : '${kind.name} ${notes.first.id}';
 }
 
 class InboxList {
   InboxList._();
 
-  /// This many of a kind on one day are said in one line.
+  /// This many requests of a kind, or repayments, are said in one line.
   static const bunchFrom = 3;
+
+  /// This many tasks of one project are: two already read as a pair.
+  static const projectFrom = 2;
 
   static DateTime day(DateTime at) => DateTime(at.year, at.month, at.day);
 
-  /// Today, yesterday, earlier in this week (which begins on Monday),
-  /// or the date. Anything dated ahead counts as today.
-  static InboxDay dayOf(DateTime at, DateTime now) {
-    final today = day(now), on = day(at);
-    if (!on.isBefore(today)) return InboxDay(DayName.today, today);
-    final yesterday = DateTime(today.year, today.month, today.day - 1);
-    if (on == yesterday) return InboxDay(DayName.yesterday, yesterday);
-    final monday = DateTime(
-      today.year,
-      today.month,
-      today.day - (today.weekday - 1),
-    );
-    if (!on.isBefore(monday)) return InboxDay(DayName.week, monday);
-    return InboxDay(DayName.date, on);
+  /// Whole days from the day of [at] to today; never less than none.
+  static int daysSince(DateTime at, DateTime now) {
+    final days = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
+    return days < 0 ? 0 : days;
   }
+
+  /// The project a task's notification belongs to; empty for one with
+  /// no project and for anything that is not a task.
+  static String projectOf(Note n) =>
+      n.item is DueTask ? (n.item as DueTask).project.trim() : '';
 
   /// Every notification the feed gives rise to, the newest first.
   /// Nothing is dated later than [now]: a payslip with its pay day
@@ -157,37 +166,91 @@ class InboxList {
     return out;
   }
 
+  /// How many notifications each section holds under [topic]; a
+  /// section with none is not there.
+  static Map<NoteSection, int> sections(List<Note> notes, {NoteTopic? topic}) {
+    final out = <NoteSection, int>{};
+    for (final n in notes) {
+      if (topic != null && n.kind.topic != topic) continue;
+      out[n.kind.section] = (out[n.kind.section] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  /// What a notification is folded with: its kind for a request or a
+  /// repayment, its project for a task. Null for one that always
+  /// stands alone.
+  static (NoteKind, String)? _subject(Note n) {
+    if (n.kind.topic == NoteTopic.tasks) {
+      final project = projectOf(n);
+      return project.isEmpty ? null : (n.kind, project);
+    }
+    return n.kind == NoteKind.payslip ? null : (n.kind, '');
+  }
+
   /// The lines of the inbox from [notes], which are the newest first.
-  /// With no [topic] chosen, [bunchFrom] or more of one kind on one
-  /// day become a single line, where the newest of them stood. With a
-  /// topic chosen its notifications are listed one by one: whoever
-  /// picked it is looking for them.
+  /// They stand section by section; within the two that press, the one
+  /// that has waited or been late the longest comes first. With no
+  /// [topic] chosen, those about one subject become a single line where
+  /// the most pressing of them stood, whatever days they are from:
+  /// [bunchFrom] requests of a kind or repayments, [projectFrom] tasks
+  /// of a project. With a topic chosen its notifications are listed one
+  /// by one: whoever picked it is looking for them.
   static List<InboxEntry> entries(
     List<Note> notes, {
     NoteTopic? topic,
     int bunchFrom = InboxList.bunchFrom,
+    int projectFrom = InboxList.projectFrom,
   }) {
-    if (topic != null) {
-      return [
-        for (final n in notes)
-          if (n.kind.topic == topic) InboxEntry([n]),
-      ];
-    }
-    final groups = <(DateTime, NoteKind), List<Note>>{};
-    for (final n in notes) {
-      groups.putIfAbsent((day(n.at), n.kind), () => []).add(n);
-    }
     final out = <InboxEntry>[];
-    for (final n in notes) {
-      final group = groups[(day(n.at), n.kind)]!;
-      if (group.length < bunchFrom) {
-        out.add(InboxEntry([n]));
-      } else if (identical(group.first, n)) {
-        out.add(InboxEntry(group));
+    for (final section in NoteSection.values) {
+      final own = [
+        for (final n in notes)
+          if (n.kind.section == section &&
+              (topic == null || n.kind.topic == topic))
+            n,
+      ];
+      if (section == NoteSection.waiting || section == NoteSection.overdue) {
+        // The oldest first; those of one moment keep the feed's order.
+        final placed = own.indexed.toList()
+          ..sort((a, b) {
+            final order = a.$2.at.compareTo(b.$2.at);
+            return order != 0 ? order : a.$1.compareTo(b.$1);
+          });
+        own
+          ..clear()
+          ..addAll([for (final (_, n) in placed) n]);
+      }
+      if (topic != null) {
+        out.addAll([
+          for (final n in own) InboxEntry([n]),
+        ]);
+        continue;
+      }
+      final groups = <(NoteKind, String), List<Note>>{};
+      for (final n in own) {
+        if (_subject(n) case final subject?) {
+          groups.putIfAbsent(subject, () => []).add(n);
+        }
+      }
+      for (final n in own) {
+        final group = groups[_subject(n)];
+        final from = n.kind.topic == NoteTopic.tasks ? projectFrom : bunchFrom;
+        if (group == null || group.length < from) {
+          out.add(InboxEntry([n]));
+        } else if (identical(group.first, n)) {
+          out.add(InboxEntry(group, folded: true));
+        }
       }
     }
     return out;
   }
+
+  /// Whether the line at [i] of a page's [rows] stands under a heading:
+  /// the first of each section, and the first of every page, so a page
+  /// that begins partway through a section still says which it is.
+  static bool heads(List<InboxEntry> rows, int i) =>
+      i <= 0 || rows[i - 1].section != rows[i].section;
 
   /// One page of [all]. The notifications are worked out on the phone
   /// from reads that each stop at a limit, so their pages are cut here

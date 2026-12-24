@@ -88,8 +88,8 @@ class DemoInbox {
   ];
 
   /// How many days ago each of the busy inbox's requests was asked:
-  /// several today and yesterday, so they gather into one line, and
-  /// one or two a day further back.
+  /// from today back over two weeks and more, so the folded lines have
+  /// an oldest to speak of and the lists by kind have ages to run down.
   static const _ago = [
     0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 5, 5, 6, //
     7, 8, 8, 9, 12, 12, 13, 14, 15, 16, 0, 1, 2, 2, 6, 9, //
@@ -165,31 +165,24 @@ class DemoInbox {
   }
 
   /// More tasks due and late, for the busy inbox: tasks of the demo's
-  /// board, so each still opens, said to be due sooner than it is.
+  /// board, so each still opens, said to be due sooner than it is. Two
+  /// projects have several late, one of them several due today too,
+  /// and one task is late on its own, so each way of folding shows.
   static List<DueTask> due() => [
     if (busy)
-      for (final (i, (id, title, project)) in const [
-        ('3', 'Book the electrician', 'Pudong Warehouse'),
-        ('4', 'Racking layout sign-off', 'Pudong Warehouse'),
-        ('5', 'Order safety signage', 'Pudong Warehouse'),
-        ('8', 'Draft the seating plan', 'Office Move'),
-        ('9', 'Pack the server room', 'Office Move'),
-      ].indexed)
+      for (final (id, title, project, ago) in const [
+        ('3', 'Book the electrician', 'Pudong Warehouse', 0),
+        ('4', 'Racking layout sign-off', 'Pudong Warehouse', 3),
+        ('5', 'Order safety signage', 'Pudong Warehouse', 6),
+        ('8', 'Draft the seating plan', 'Office Move', 4),
+        ('9', 'Pack the server room', 'Annual Stocktake', 2),
+      ])
         DueTask(
           id: id,
           title: title,
           project: project,
-          late: i > 0,
-          dueOn: DateTime(
-            2026,
-            12,
-            23 -
-                (i > 3
-                    ? 2
-                    : i > 0
-                    ? 1
-                    : 0),
-          ),
+          late: ago > 0,
+          dueOn: DateTime(2026, 12, 23 - ago),
         ),
   ];
 

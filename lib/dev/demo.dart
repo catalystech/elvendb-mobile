@@ -134,7 +134,11 @@ class Demo {
                 DateTime(2026, 12, 23, 12),
               ),
               ...DemoInbox.loans(),
-            ],
+              // One of them may be the person's own, said already.
+            ].fold<List<LoanNote>>([], (seen, l) {
+              if (!seen.any((x) => x.id == l.id)) seen.add(l);
+              return seen;
+            }),
       approvals: approvals,
       counts: counts,
       payslip: DemoHr.fresh(),

@@ -760,18 +760,6 @@ abstract class S {
   /// **'Nothing new.'**
   String get nothingNew;
 
-  /// No description provided for @isOverdue.
-  ///
-  /// In en, this message translates to:
-  /// **'{task} is overdue'**
-  String isOverdue(String task);
-
-  /// No description provided for @isDueToday.
-  ///
-  /// In en, this message translates to:
-  /// **'{task} is due today'**
-  String isDueToday(String task);
-
   /// No description provided for @clockedIn.
   ///
   /// In en, this message translates to:
@@ -4042,18 +4030,6 @@ abstract class S {
   /// **'Requests and approvals show up here.'**
   String get needsNoneSub;
 
-  /// No description provided for @inboxYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get inboxYesterday;
-
-  /// No description provided for @inboxThisWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Earlier this week'**
-  String get inboxThisWeek;
-
   /// No description provided for @inboxShowAll.
   ///
   /// In en, this message translates to:
@@ -4066,48 +4042,6 @@ abstract class S {
   /// **'Hide them'**
   String get inboxHide;
 
-  /// No description provided for @inboxLeaveMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} leave requests waiting'**
-  String inboxLeaveMany(int count);
-
-  /// No description provided for @inboxRemoteMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} remote-work requests waiting'**
-  String inboxRemoteMany(int count);
-
-  /// No description provided for @inboxApprovalsMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} loans waiting for approval'**
-  String inboxApprovalsMany(int count);
-
-  /// No description provided for @inboxTasksLateMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} tasks are overdue'**
-  String inboxTasksLateMany(int count);
-
-  /// No description provided for @inboxTasksTodayMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} tasks are due today'**
-  String inboxTasksTodayMany(int count);
-
-  /// No description provided for @inboxLoansLateMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} loans went overdue'**
-  String inboxLoansLateMany(int count);
-
-  /// No description provided for @inboxLoansDueMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} repayments are due today'**
-  String inboxLoansDueMany(int count);
-
   /// No description provided for @inboxAndMore.
   ///
   /// In en, this message translates to:
@@ -4119,6 +4053,84 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loading;
+
+  /// No description provided for @inboxWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on you'**
+  String get inboxWaiting;
+
+  /// No description provided for @inboxOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get inboxOverdue;
+
+  /// No description provided for @inboxDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get inboxDueToday;
+
+  /// No description provided for @inboxForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get inboxForYou;
+
+  /// No description provided for @inboxLeaveFold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} leave requests'**
+  String inboxLeaveFold(int count);
+
+  /// No description provided for @inboxRemoteFold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} remote-work requests'**
+  String inboxRemoteFold(int count);
+
+  /// No description provided for @inboxApprovalFold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} loans to approve'**
+  String inboxApprovalFold(int count);
+
+  /// No description provided for @inboxTasksFold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks · {project}'**
+  String inboxTasksFold(int count, String project);
+
+  /// No description provided for @inboxLoansLateFold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} repayments overdue'**
+  String inboxLoansLateFold(int count);
+
+  /// No description provided for @inboxLoansDueFold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} repayments due today'**
+  String inboxLoansDueFold(int count);
+
+  /// No description provided for @inboxAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{today} =1{yesterday} other{{n} days ago}}'**
+  String inboxAgo(int n);
+
+  /// No description provided for @inboxOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{oldest yesterday} other{oldest {n} days}}'**
+  String inboxOldest(int n);
+
+  /// No description provided for @inboxUpToLate.
+  ///
+  /// In en, this message translates to:
+  /// **'up to {n} days'**
+  String inboxUpToLate(int n);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -1,7 +1,8 @@
 // Notifications. They are worked out from what is waiting and what is
 // due, each time the page opens; nothing is stored or pushed. Gathered
-// by day, with many of a kind on one day said in one line, and paged
-// on the phone: the reads behind them each stop at a limit, so there
+// by what there is to do about them, with many about one subject said
+// in one line and their age a quiet word on each row, and paged on the
+// phone: the reads behind them each stop at a limit, so there
 // is no longer list on the server to ask a page of.
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/loan_page.dart';
@@ -26,7 +27,6 @@ import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:intl/intl.dart';
 
 class InboxPage extends StatefulWidget {
   const InboxPage({super.key, required this.feed});
@@ -43,7 +43,7 @@ class _InboxPageState extends State<InboxPage> {
   late HomeFeed _feed = widget.feed;
   late List<Note> _notes = InboxList.gather(_feed, fxNow());
 
-  /// The bunches opened in place, by their keys.
+  /// The folded lines opened in place, by their keys.
   final _open = <String>{};
 
   static const _key = 'topic';
@@ -185,10 +185,8 @@ class _InboxPageState extends State<InboxPage> {
           payWhen(context, slip),
         );
       case final DueTask t:
-        return (
-          t.late ? s.isOverdue(t.title) : s.isDueToday(t.title),
-          t.project,
-        );
+        // Its section says whether it is late or due today.
+        return (t.title, t.project);
       case final LoanNote l:
         return (
           l.late ? s.finLoanOverdue(l.borrower) : s.finRepayDue(l.borrower),
@@ -198,61 +196,115 @@ class _InboxPageState extends State<InboxPage> {
     return ('', '');
   }
 
-  String _bunchTitle(S s, InboxEntry e) {
+  String _foldTitle(S s, InboxEntry e) {
     final n = e.notes.length;
     return switch (e.kind) {
-      NoteKind.leave => s.inboxLeaveMany(n),
-      NoteKind.remote => s.inboxRemoteMany(n),
-      NoteKind.approval => s.inboxApprovalsMany(n),
-      NoteKind.taskLate => s.inboxTasksLateMany(n),
-      NoteKind.taskToday => s.inboxTasksTodayMany(n),
-      NoteKind.loanLate => s.inboxLoansLateMany(n),
-      NoteKind.loanDue => s.inboxLoansDueMany(n),
+      NoteKind.leave => s.inboxLeaveFold(n),
+      NoteKind.remote => s.inboxRemoteFold(n),
+      NoteKind.approval => s.inboxApprovalFold(n),
+      // Their section says whether they are late or due today.
+      NoteKind.taskLate || NoteKind.taskToday => s.inboxTasksFold(n, e.project),
+      NoteKind.loanLate => s.inboxLoansLateFold(n),
+      NoteKind.loanDue => s.inboxLoansDueFold(n),
       NoteKind.payslip => s.hrPayslips,
     };
   }
 
-  /// The first two it is about, and how many more there are.
-  String _bunchSub(BuildContext context, InboxEntry e) {
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
-    // Two loans of one borrower are named once.
-    final who = {for (final n in e.notes) _who(n)}.take(2);
-    return S
-        .of(context)
-        .inboxAndMore(who.join(zh ? '、' : ', '), e.notes.length - who.length);
+  /// What a folded line holds: the tasks by name, the people by name
+  /// with the first two said and the rest counted, and for repayments
+  /// what they come to.
+  String _foldSub(BuildContext context, InboxEntry e) {
+    final s = S.of(context);
+    final comma = Localizations.localeOf(context).languageCode == 'zh'
+        ? '、'
+        : ', ';
+    if (e.kind.topic == NoteTopic.tasks) {
+      return [for (final n in e.notes) _who(n)].join(comma);
+    }
+    // Someone with several is named once, with how many.
+    final times = <String, int>{};
+    for (final n in e.notes) {
+      times[_who(n)] = (times[_who(n)] ?? 0) + 1;
+    }
+    final said = [
+      for (final MapEntry(key: name, value: count) in times.entries.take(2))
+        count > 1 ? '$name ×$count' : name,
+    ].join(comma);
+    final more = times.length - 2;
+    final names = more > 0 ? s.inboxAndMore(said, more) : said;
+    if (e.kind.need != null) return names;
+    final sums = [
+      for (final n in e.notes)
+        if (n.item case LoanNote(:final amount?)) amount,
+    ];
+    return [
+      if (sums.isNotEmpty) fxMoney(sums.reduce((a, b) => a + b)),
+      names,
+    ].join(' · ');
   }
 
-  String _dayName(BuildContext context, InboxDay day) {
-    final s = S.of(context);
-    final lang = Localizations.localeOf(context).languageCode;
-    return switch (day.name) {
-      DayName.today => s.today,
-      DayName.yesterday => s.inboxYesterday,
-      DayName.week => s.inboxThisWeek,
-      DayName.date => DateFormat(
-        lang == 'zh' ? 'M月d日 EEEE' : 'EEEE, d MMMM',
-        lang,
-      ).format(day.date),
+  /// How long a notification has waited or been late, in a word or
+  /// two. Nothing for what is due today, which its heading says, nor
+  /// for a payslip, which says its own day.
+  String _age(S s, Note n) {
+    final days = InboxList.daysSince(n.at, fxNow());
+    return switch (n.kind.section) {
+      NoteSection.waiting => s.inboxAgo(days),
+      NoteSection.overdue => s.pmDaysLate(days < 1 ? 1 : days),
+      NoteSection.today || NoteSection.news => '',
     };
   }
 
-  Widget _disc(NoteKind kind, {Widget? child}) {
+  /// The same for a folded line: how far back its oldest goes.
+  String _foldAge(S s, InboxEntry e) {
+    final now = fxNow();
+    final most = InboxList.daysSince(e.notes.first.at, now);
+    final least = InboxList.daysSince(e.notes.last.at, now);
+    return switch (e.section) {
+      NoteSection.waiting => most == 0 ? s.inboxAgo(0) : s.inboxOldest(most),
+      NoteSection.overdue =>
+        most == least ? _age(s, e.notes.first) : s.inboxUpToLate(most),
+      NoteSection.today || NoteSection.news => '',
+    };
+  }
+
+  String _sectionName(S s, NoteSection section) => switch (section) {
+    NoteSection.waiting => s.inboxWaiting,
+    NoteSection.overdue => s.inboxOverdue,
+    NoteSection.today => s.inboxDueToday,
+    NoteSection.news => s.inboxForYou,
+  };
+
+  /// A row's mark. One [within] an opened fold is smaller, in the same
+  /// place, so its rows read as the fold's own and not as its
+  /// neighbours.
+  Widget _disc(NoteKind kind, {Widget? child, bool within = false}) {
     final b = Deck.brightnessOf(context);
     final (icon, app) = _mark(kind);
     final hue = Deck.appHue(app, b);
-    return Container(
+    final size = within ? 30.0 : FlatRow.tile;
+    return SizedBox(
       width: FlatRow.tile,
       height: FlatRow.tile,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: hue.withValues(alpha: .12),
-        shape: BoxShape.circle,
+      child: Center(
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: hue.withValues(alpha: .12),
+            shape: BoxShape.circle,
+          ),
+          child: child ?? Icon(icon, size: within ? 16 : 22, color: hue),
+        ),
       ),
-      child: child ?? Icon(icon, size: 22, color: hue),
     );
   }
 
-  Widget _text(String title, String sub) {
+  /// A row's words. [age] keeps to the right of the second line, so
+  /// the ages run down the page as one quiet column and the title has
+  /// the whole width.
+  Widget _text(String title, String sub, {String age = '', bool late = false}) {
     final d = Deck.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,46 +315,75 @@ class _InboxPageState extends State<InboxPage> {
           overflow: TextOverflow.ellipsis,
           style: FlatText.title(d),
         ),
-        if (sub.isNotEmpty)
-          Text(
-            sub,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: FlatText.sub(d),
+        if (sub.isNotEmpty || age.isNotEmpty)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FlatText.sub(d),
+                ),
+              ),
+              if (age.isNotEmpty) ...[
+                const SizedBox(width: 12),
+                Text(
+                  age,
+                  maxLines: 1,
+                  // What is late is said in the warm note, like
+                  // anything late elsewhere.
+                  style: FlatText.sub(
+                    d,
+                  ).copyWith(color: late ? d.warm : d.muted),
+                ),
+              ],
+            ],
           ),
       ],
     );
   }
 
-  Widget _noteRow(Note n, {required bool rule}) {
+  Widget _noteRow(Note n, {required bool rule, bool within = false}) {
     final (title, sub) = _words(context, n);
     return FlatRow(
       key: ValueKey('${n.kind.name} ${n.id}'),
       rule: rule,
-      leading: _disc(n.kind),
+      leading: _disc(n.kind, within: within),
       trailing: const FlatChevron(),
       onTap: () => _tap(n),
-      child: _text(title, sub),
+      child: _text(
+        title,
+        sub,
+        age: _age(S.of(context), n),
+        late: n.kind.section == NoteSection.overdue,
+      ),
     );
   }
 
   Widget _entry(BuildContext context, InboxEntry e) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final now = fxNow();
-    final rows = _paged.rows ?? const [];
-    final i = rows.indexOf(e);
-    final day = InboxList.dayOf(e.at, now);
-    // A heading where the day changes, and at the top of each page.
-    final head = i <= 0 || InboxList.dayOf(rows[i - 1].at, now) != day;
-    final open = e.bunch && _open.contains(e.key);
+    final rows = _paged.rows ?? const <InboxEntry>[];
+    // A heading where the section changes, and at the top of each page.
+    final head = InboxList.heads(rows, rows.indexOf(e));
+    final open = e.folded && _open.contains(e.key);
     final hue = Deck.appHue(_mark(e.kind).$2, Deck.brightnessOf(context));
     return Column(
       key: ValueKey(e.key),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (head) DeckSection(_dayName(context, day)),
-        if (!e.bunch)
+        if (head)
+          // With how many it holds in all, on whichever page.
+          DeckSection(
+            _sectionName(s, e.section),
+            trailing: countText(
+              InboxList.sections(_notes, topic: _topic)[e.section] ?? 0,
+            ),
+          ),
+        if (!e.folded)
           _noteRow(e.notes.single, rule: !head)
         else
           FlatRow(
@@ -334,9 +415,14 @@ class _InboxPageState extends State<InboxPage> {
                     ),
                   ),
             onTap: () => _tapBunch(e),
-            child: _text(_bunchTitle(s, e), _bunchSub(context, e)),
+            child: _text(
+              _foldTitle(s, e),
+              _foldSub(context, e),
+              age: _foldAge(s, e),
+              late: e.section == NoteSection.overdue,
+            ),
           ),
-        if (e.bunch)
+        if (e.folded)
           AnimatedSize(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
@@ -345,7 +431,8 @@ class _InboxPageState extends State<InboxPage> {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final n in e.notes) _noteRow(n, rule: true),
+                      for (final n in e.notes)
+                        _noteRow(n, rule: true, within: true),
                     ],
                   )
                 : const SizedBox(width: double.infinity),

@@ -410,16 +410,6 @@ class SZh extends S {
   String get nothingNew => '没有新通知。';
 
   @override
-  String isOverdue(String task) {
-    return '$task 已逾期';
-  }
-
-  @override
-  String isDueToday(String task) {
-    return '$task 今天到期';
-  }
-
-  @override
   String clockedIn(String time) {
     return '$time 已上班打卡';
   }
@@ -2338,51 +2328,10 @@ class SZh extends S {
   String get needsNoneSub => '有申请和审批时会出现在这里。';
 
   @override
-  String get inboxYesterday => '昨天';
-
-  @override
-  String get inboxThisWeek => '本周早些时候';
-
-  @override
   String get inboxShowAll => '展开';
 
   @override
   String get inboxHide => '收起';
-
-  @override
-  String inboxLeaveMany(int count) {
-    return '$count 个休假申请待你处理';
-  }
-
-  @override
-  String inboxRemoteMany(int count) {
-    return '$count 个远程办公申请待你处理';
-  }
-
-  @override
-  String inboxApprovalsMany(int count) {
-    return '$count 笔贷款等待审批';
-  }
-
-  @override
-  String inboxTasksLateMany(int count) {
-    return '$count 个任务已逾期';
-  }
-
-  @override
-  String inboxTasksTodayMany(int count) {
-    return '$count 个任务今天到期';
-  }
-
-  @override
-  String inboxLoansLateMany(int count) {
-    return '$count 笔贷款已逾期';
-  }
-
-  @override
-  String inboxLoansDueMany(int count) {
-    return '$count 笔还款今天到期';
-  }
 
   @override
   String inboxAndMore(String names, int count) {
@@ -2391,4 +2340,74 @@ class SZh extends S {
 
   @override
   String get loading => '正在加载';
+
+  @override
+  String get inboxWaiting => '等你处理';
+
+  @override
+  String get inboxOverdue => '已逾期';
+
+  @override
+  String get inboxDueToday => '今天到期';
+
+  @override
+  String get inboxForYou => '给你的消息';
+
+  @override
+  String inboxLeaveFold(int count) {
+    return '$count 个休假申请';
+  }
+
+  @override
+  String inboxRemoteFold(int count) {
+    return '$count 个远程办公申请';
+  }
+
+  @override
+  String inboxApprovalFold(int count) {
+    return '$count 笔贷款待审批';
+  }
+
+  @override
+  String inboxTasksFold(int count, String project) {
+    return '$count 个任务 · $project';
+  }
+
+  @override
+  String inboxLoansLateFold(int count) {
+    return '$count 笔还款逾期';
+  }
+
+  @override
+  String inboxLoansDueFold(int count) {
+    return '$count 笔还款今天到期';
+  }
+
+  @override
+  String inboxAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 天前',
+      one: '昨天',
+      zero: '今天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inboxOldest(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '最早 $n 天前',
+      one: '最早昨天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inboxUpToLate(int n) {
+    return '最长 $n 天';
+  }
 }

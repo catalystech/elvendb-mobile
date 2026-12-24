@@ -416,16 +416,6 @@ class SEn extends S {
   String get nothingNew => 'Nothing new.';
 
   @override
-  String isOverdue(String task) {
-    return '$task is overdue';
-  }
-
-  @override
-  String isDueToday(String task) {
-    return '$task is due today';
-  }
-
-  @override
   String clockedIn(String time) {
     return 'Clocked in at $time';
   }
@@ -2508,51 +2498,10 @@ class SEn extends S {
   String get needsNoneSub => 'Requests and approvals show up here.';
 
   @override
-  String get inboxYesterday => 'Yesterday';
-
-  @override
-  String get inboxThisWeek => 'Earlier this week';
-
-  @override
   String get inboxShowAll => 'Show them';
 
   @override
   String get inboxHide => 'Hide them';
-
-  @override
-  String inboxLeaveMany(int count) {
-    return '$count leave requests waiting';
-  }
-
-  @override
-  String inboxRemoteMany(int count) {
-    return '$count remote-work requests waiting';
-  }
-
-  @override
-  String inboxApprovalsMany(int count) {
-    return '$count loans waiting for approval';
-  }
-
-  @override
-  String inboxTasksLateMany(int count) {
-    return '$count tasks are overdue';
-  }
-
-  @override
-  String inboxTasksTodayMany(int count) {
-    return '$count tasks are due today';
-  }
-
-  @override
-  String inboxLoansLateMany(int count) {
-    return '$count loans went overdue';
-  }
-
-  @override
-  String inboxLoansDueMany(int count) {
-    return '$count repayments are due today';
-  }
 
   @override
   String inboxAndMore(String names, int count) {
@@ -2561,4 +2510,74 @@ class SEn extends S {
 
   @override
   String get loading => 'Loading';
+
+  @override
+  String get inboxWaiting => 'Waiting on you';
+
+  @override
+  String get inboxOverdue => 'Overdue';
+
+  @override
+  String get inboxDueToday => 'Due today';
+
+  @override
+  String get inboxForYou => 'For you';
+
+  @override
+  String inboxLeaveFold(int count) {
+    return '$count leave requests';
+  }
+
+  @override
+  String inboxRemoteFold(int count) {
+    return '$count remote-work requests';
+  }
+
+  @override
+  String inboxApprovalFold(int count) {
+    return '$count loans to approve';
+  }
+
+  @override
+  String inboxTasksFold(int count, String project) {
+    return '$count tasks · $project';
+  }
+
+  @override
+  String inboxLoansLateFold(int count) {
+    return '$count repayments overdue';
+  }
+
+  @override
+  String inboxLoansDueFold(int count) {
+    return '$count repayments due today';
+  }
+
+  @override
+  String inboxAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days ago',
+      one: 'yesterday',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inboxOldest(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'oldest $n days',
+      one: 'oldest yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inboxUpToLate(int n) {
+    return 'up to $n days';
+  }
 }

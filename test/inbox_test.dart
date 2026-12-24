@@ -1,6 +1,7 @@
 // What waits on a person and their notifications: the true total on
-// Home's badge, where a page of every kind falls, grouping by day,
-// folding many of a kind, and the pages cut on the phone.
+// Home's badge, where a page of every kind falls, the sections by what
+// there is to do, folding many about one subject, and the pages cut on
+// the phone.
 import 'package:elvendb/home/feed.dart';
 import 'package:elvendb/home/inbox_list.dart';
 import 'package:elvendb/home/needs.dart';
@@ -81,36 +82,12 @@ void main() {
     });
   });
 
-  group('the day a notification stands under', () {
-    InboxDay of(DateTime at) => InboxList.dayOf(at, now);
-
-    test('today, yesterday, earlier this week, then the date', () {
-      expect(of(DateTime(2026, 12, 23, 0, 1)).name, DayName.today);
-      expect(of(DateTime(2026, 12, 22, 23, 59)).name, DayName.yesterday);
-      // Monday of the same week.
-      expect(of(DateTime(2026, 12, 21, 9)).name, DayName.week);
-      // The Sunday before is last week.
-      final sunday = of(DateTime(2026, 12, 20, 9));
-      expect(
-        (sunday.name, sunday.date),
-        (DayName.date, DateTime(2026, 12, 20)),
-      );
-    });
-
-    test('on a Monday there is no "earlier this week"', () {
-      final monday = DateTime(2026, 12, 21, 12);
-      expect(
-        InboxList.dayOf(DateTime(2026, 12, 20), monday).name,
-        DayName.yesterday,
-      );
-      expect(
-        InboxList.dayOf(DateTime(2026, 12, 19), monday).name,
-        DayName.date,
-      );
-    });
-
-    test('what is dated ahead is today\'s', () {
-      expect(of(DateTime(2026, 12, 25)).name, DayName.today);
+  group('how long ago', () {
+    test('whole days by the calendar, never less than none', () {
+      expect(InboxList.daysSince(DateTime(2026, 12, 23, 0, 1), now), 0);
+      expect(InboxList.daysSince(DateTime(2026, 12, 22, 23, 59), now), 1);
+      expect(InboxList.daysSince(DateTime(2026, 12, 9), now), 14);
+      expect(InboxList.daysSince(DateTime(2026, 12, 25), now), 0);
     });
   });
 
@@ -140,48 +117,187 @@ void main() {
     });
   });
 
-  group('folding many of a kind', () {
-    Note note(NoteKind kind, int day, int n) => Note(
+  // Notes as gather hands them on: the newest first.
+  var made = 0;
+  Note note(NoteKind kind, int day, {String project = ''}) {
+    final id = '${kind.name}${made++}';
+    return Note(
       kind,
-      DateTime(2026, 12, day, 23 - n),
-      '$n',
-      '${kind.name}$day-$n',
+      DateTime(2026, 12, day, 9),
+      kind.topic == NoteTopic.tasks
+          ? DueTask(
+              id: id,
+              title: id,
+              project: project,
+              late: kind == NoteKind.taskLate,
+            )
+          : id,
+      id,
     );
+  }
 
-    final notes = [
-      note(NoteKind.loanLate, 23, 0),
-      note(NoteKind.leave, 23, 1),
-      note(NoteKind.loanLate, 23, 2),
-      note(NoteKind.leave, 23, 3),
-      note(NoteKind.loanLate, 23, 4),
-      note(NoteKind.loanLate, 22, 0),
-      note(NoteKind.loanLate, 22, 1),
-      note(NoteKind.remote, 22, 2),
-    ];
+  List<Note> newestFirst(List<Note> notes) =>
+      notes..sort((a, b) => b.at.compareTo(a.at));
 
-    test('three of a kind on one day become one line', () {
-      final lines = InboxList.entries(notes);
+  group('sections by what there is to do', () {
+    test('each kind has its section', () {
       expect(
-        [for (final e in lines) (e.kind, e.notes.length)],
-        [
-          // Where the newest of the three stood.
-          (NoteKind.loanLate, 3),
-          (NoteKind.leave, 1),
-          (NoteKind.leave, 1),
-          // Two on a day stay two; the fold does not cross days.
-          (NoteKind.loanLate, 1),
-          (NoteKind.loanLate, 1),
-          (NoteKind.remote, 1),
-        ],
+        {for (final k in NoteKind.values) k: k.section},
+        {
+          NoteKind.leave: NoteSection.waiting,
+          NoteKind.remote: NoteSection.waiting,
+          NoteKind.approval: NoteSection.waiting,
+          NoteKind.taskLate: NoteSection.overdue,
+          NoteKind.loanLate: NoteSection.overdue,
+          NoteKind.taskToday: NoteSection.today,
+          NoteKind.loanDue: NoteSection.today,
+          NoteKind.payslip: NoteSection.news,
+        },
       );
-      expect(lines.first.bunch, isTrue);
-      expect(lines.first.at, notes.first.at);
     });
 
-    test('a chosen topic lists its own one by one', () {
-      final lines = InboxList.entries(notes, topic: NoteTopic.loans);
-      expect(lines.length, 5);
-      expect(lines.any((e) => e.bunch), isFalse);
+    final notes = newestFirst([
+      note(NoteKind.payslip, 23),
+      note(NoteKind.taskToday, 23),
+      note(NoteKind.loanLate, 21),
+      note(NoteKind.leave, 22),
+      note(NoteKind.taskLate, 19),
+      note(NoteKind.approval, 15),
+      note(NoteKind.loanDue, 23),
+    ]);
+
+    test('waiting, overdue, due today, then news; the oldest first', () {
+      expect(
+        [for (final e in InboxList.entries(notes)) e.kind],
+        [
+          NoteKind.approval,
+          NoteKind.leave,
+          NoteKind.taskLate,
+          NoteKind.loanLate,
+          // Those of one moment keep the feed's order.
+          NoteKind.taskToday,
+          NoteKind.loanDue,
+          NoteKind.payslip,
+        ],
+      );
+    });
+
+    test('a section counts its notifications, and only those there', () {
+      expect(InboxList.sections(notes), {
+        NoteSection.waiting: 2,
+        NoteSection.overdue: 2,
+        NoteSection.today: 2,
+        NoteSection.news: 1,
+      });
+      expect(InboxList.sections(notes, topic: NoteTopic.loans), {
+        NoteSection.waiting: 1,
+        NoteSection.overdue: 1,
+        NoteSection.today: 1,
+      });
+    });
+  });
+
+  group('folding many about one subject', () {
+    List<(NoteKind, int, String)> said(List<InboxEntry> lines) => [
+      for (final e in lines) (e.kind, e.notes.length, e.project),
+    ];
+
+    test('three requests of a kind fold, across days; two do not', () {
+      final lines = InboxList.entries(
+        newestFirst([
+          note(NoteKind.leave, 23),
+          note(NoteKind.leave, 20),
+          note(NoteKind.leave, 12),
+          note(NoteKind.remote, 22),
+          note(NoteKind.remote, 10),
+          note(NoteKind.approval, 21),
+        ]),
+      );
+      expect(said(lines), [
+        // Where its oldest stands: after the remote request of the 10th.
+        (NoteKind.remote, 1, ''),
+        (NoteKind.leave, 3, ''),
+        (NoteKind.approval, 1, ''),
+        (NoteKind.remote, 1, ''),
+      ]);
+      final fold = lines[1];
+      expect(fold.folded, isTrue);
+      // The longest waiting leads it.
+      expect([for (final n in fold.notes) n.at.day], [12, 20, 23]);
+    });
+
+    test('tasks fold by project from two, and never across sections', () {
+      final lines = InboxList.entries(
+        newestFirst([
+          note(NoteKind.taskLate, 22, project: 'Pudong'),
+          note(NoteKind.taskLate, 17, project: 'Pudong'),
+          note(NoteKind.taskLate, 20, project: 'Office'),
+          note(NoteKind.taskLate, 19),
+          note(NoteKind.taskLate, 18),
+          note(NoteKind.taskToday, 23, project: 'Pudong'),
+          note(NoteKind.taskToday, 23, project: 'Office'),
+          note(NoteKind.taskToday, 23, project: 'Office'),
+        ]),
+      );
+      expect(said(lines), [
+        (NoteKind.taskLate, 2, 'Pudong'),
+        // Tasks of no project are not one subject.
+        (NoteKind.taskLate, 1, ''),
+        (NoteKind.taskLate, 1, ''),
+        (NoteKind.taskLate, 1, ''),
+        (NoteKind.taskToday, 1, ''),
+        (NoteKind.taskToday, 2, 'Office'),
+      ]);
+      expect(lines.first.key, isNot(lines.last.key));
+    });
+
+    test('repayments fold by kind from three', () {
+      final lines = InboxList.entries(
+        newestFirst([
+          for (final day in [22, 21, 19, 18]) note(NoteKind.loanLate, day),
+          note(NoteKind.loanDue, 23),
+          note(NoteKind.loanDue, 23),
+        ]),
+      );
+      expect(said(lines), [
+        (NoteKind.loanLate, 4, ''),
+        (NoteKind.loanDue, 1, ''),
+        (NoteKind.loanDue, 1, ''),
+      ]);
+    });
+
+    test('a fold keeps its key as its members change', () {
+      final three = [
+        for (final d in [22, 21, 19]) note(NoteKind.loanLate, d),
+      ];
+      final before = InboxList.entries(newestFirst(three)).single.key;
+      final after = InboxList.entries(
+        newestFirst([...three, note(NoteKind.loanLate, 16)]),
+      ).single.key;
+      expect(after, before);
+    });
+
+    test('a chosen topic lists its own one by one, still in sections', () {
+      final lines = InboxList.entries(
+        newestFirst([
+          for (final day in [22, 21, 19]) note(NoteKind.loanLate, day),
+          for (final day in [20, 18, 17]) note(NoteKind.approval, day),
+          note(NoteKind.leave, 1),
+        ]),
+        topic: NoteTopic.loans,
+      );
+      expect(lines.any((e) => e.folded), isFalse);
+      expect(
+        [for (final e in lines) (e.section, e.at.day)],
+        [
+          (NoteSection.waiting, 17),
+          (NoteSection.waiting, 18),
+          (NoteSection.waiting, 20),
+          (NoteSection.overdue, 19),
+          (NoteSection.overdue, 21),
+          (NoteSection.overdue, 22),
+        ],
+      );
     });
   });
 
@@ -213,6 +329,38 @@ void main() {
         total: page.total,
       );
       expect(span.single, isTrue);
+    });
+
+    test('a heading where the section changes, and atop every page', () {
+      final lines = InboxList.entries(
+        newestFirst([
+          for (var i = 0; i < 30; i++) note(NoteKind.leave, 1 + i % 20),
+          note(NoteKind.taskLate, 20),
+          note(NoteKind.taskLate, 21),
+        ]),
+        topic: null,
+        bunchFrom: 99,
+      );
+      final first = InboxList.page(lines, const PageAsk()).rows;
+      expect(
+        [for (var i = 0; i < first.length; i++) InboxList.heads(first, i)],
+        [true, ...List.filled(24, false)],
+      );
+      // The second page begins inside "waiting": its heading is said
+      // again, and the next where the late tasks begin.
+      final next = InboxList.page(lines, const PageAsk(page: 1)).rows;
+      expect(
+        [for (final e in next) e.section],
+        [
+          ...List.filled(5, NoteSection.waiting),
+          NoteSection.overdue,
+          NoteSection.overdue,
+        ],
+      );
+      expect(
+        [for (var i = 0; i < next.length; i++) InboxList.heads(next, i)],
+        [true, false, false, false, false, true, false],
+      );
     });
 
     test('past the end is empty, and the controller walks back', () async {
