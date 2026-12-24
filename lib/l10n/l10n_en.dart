@@ -2326,4 +2326,137 @@ class SEn extends S {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pmLogTime => 'Log time';
+
+  @override
+  String get pmHoursLabel => 'Hours';
+
+  @override
+  String get pmMinutesLabel => 'Minutes';
+
+  @override
+  String get pmYesterday => 'Yesterday';
+
+  @override
+  String get pmOtherDay => 'Another day';
+
+  @override
+  String get pmWorkedOn => 'What you worked on (optional)';
+
+  @override
+  String pmLogButton(String time) {
+    return 'Log $time';
+  }
+
+  @override
+  String pmRoundedTo(int n) {
+    return 'Time is rounded to $n min.';
+  }
+
+  @override
+  String get pmTimeLogged => 'Time logged';
+
+  @override
+  String pmOfEstimate(String used, String estimate) {
+    return '$used of $estimate';
+  }
+
+  @override
+  String get pmAttachments => 'Attachments';
+
+  @override
+  String get pmNoFiles => 'No files yet';
+
+  @override
+  String get pmRemoveFile => 'Remove';
+
+  @override
+  String get pmTasks => 'Tasks';
+
+  @override
+  String get pmMilestones => 'Milestones';
+
+  @override
+  String pmTasksDone(int done, int total) {
+    return '$done of $total tasks done';
+  }
+
+  @override
+  String pmCountDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get pmDue => 'Due';
+
+  @override
+  String pmDaysLate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pmBudget => 'Budget';
+
+  @override
+  String get pmNextMilestone => 'Next milestone';
+
+  @override
+  String get pmLedBy => 'Led by';
+
+  @override
+  String get pmOpenBoard => 'Open as board';
+
+  @override
+  String get pmOpenSeg => 'Open';
+
+  @override
+  String pmShowMore(int n) {
+    return 'Show $n more';
+  }
+
+  @override
+  String get pmNoTasks => 'No tasks here';
+
+  @override
+  String get pmPlanning => 'Planning';
+
+  @override
+  String get pmActive => 'Active';
+
+  @override
+  String get pmOnHold => 'On hold';
+
+  @override
+  String get pmCompleted => 'Completed';
+
+  @override
+  String get pmCancelled => 'Cancelled';
+
+  @override
+  String pmEstimated(String hours) {
+    return 'of $hours estimated';
+  }
+
+  @override
+  String pmMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String pmHr(int n) {
+    return '$n h';
+  }
+
+  @override
+  String pmHrMin(int h, int m) {
+    return '$h h $m min';
+  }
 }

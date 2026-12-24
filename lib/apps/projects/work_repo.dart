@@ -17,6 +17,9 @@ class WorkTask {
     this.assignee = '',
     this.stepsDone = 0,
     this.steps = 0,
+    this.logged = 0,
+    this.estimate = 0,
+    this.milestone,
     this.row,
   });
 
@@ -27,6 +30,12 @@ class WorkTask {
   final DateTime? due;
   final String assignee;
   final int stepsDone, steps;
+
+  /// Hours logged on it and hours it was given.
+  double logged, estimate;
+
+  /// The milestone it belongs to, by id.
+  String? milestone;
   final aw.Row? row;
 
   bool get open => status != 'done' && status != 'cancelled';
@@ -92,6 +101,9 @@ class WorkRepo {
     status: PmData.status(t) ?? 'todo',
     due: PmData.due(t)?.toLocal(),
     assignee: PmData.assignee(t),
+    logged: PmData.logged(t),
+    estimate: PmData.estimate(t),
+    milestone: PmData.milestoneId(t),
     row: t,
   );
 

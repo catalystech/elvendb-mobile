@@ -1573,13 +1573,49 @@
   "remoteShort": "Check in off site",
   "loadFailedShort": "Couldn't load",
   "pgRange": "{from}–{to} of {total}",
-  "@pgRange": { "placeholders": { "from": { "type": "String" }, "to": { "type": "String" }, "total": { "type": "String" } } },
+  "@pgRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "pgRangeOnly": "{from}–{to}",
-  "@pgRangeOnly": { "placeholders": { "from": { "type": "String" }, "to": { "type": "String" } } },
+  "@pgRangeOnly": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "pgPageOf": "Page {n} of {pages}",
-  "@pgPageOf": { "placeholders": { "n": { "type": "String" }, "pages": { "type": "String" } } },
+  "@pgPageOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
   "pgPage": "Page {n}",
-  "@pgPage": { "placeholders": { "n": { "type": "String" } } },
+  "@pgPage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "pgPrev": "Previous page",
   "pgNext": "Next page",
   "pgGoTo": "Go to page",
@@ -1587,32 +1623,213 @@
   "pgLast": "Last page",
   "pgGo": "Go",
   "pgPageHint": "Page 1–{pages}",
-  "@pgPageHint": { "placeholders": { "pages": { "type": "String" } } },
+  "@pgPageHint": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
   "pgPageHintOpen": "Page number",
   "pgPagesTo": "Pages run from 1 to {pages}.",
-  "@pgPagesTo": { "placeholders": { "pages": { "type": "String" } } },
+  "@pgPagesTo": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
   "pgNew": "New records",
   "pgChanged": "This list has changed",
   "pgRefresh": "Refresh",
   "pgKeepTyping": "Keep typing to search.",
   "pgFirstMatches": "Showing the first {n} matches. Narrow your search.",
-  "@pgFirstMatches": { "placeholders": { "n": { "type": "int" } } },
+  "@pgFirstMatches": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "pgMatches": "{count, plural, =1{1 match} other{{shown} matches}}",
-  "@pgMatches": { "placeholders": { "shown": { "type": "String" }, "count": { "type": "num" } } },
+  "@pgMatches": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "pgFilters": "Filters",
   "pgAll": "All",
   "pgClear": "Clear search",
   "pgSearchFailed": "The search could not be run",
   "pgNoMatchesSub": "Try other words, or clear the search.",
   "pgFilterBy": "Filter by {name}",
-  "@pgFilterBy": { "placeholders": { "name": { "type": "String" } } },
+  "@pgFilterBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "finSearchLoans": "Search borrower or account",
   "finNoLoans": "No loans here",
   "noPeople": "Nobody here yet",
   "recordsShown": "{count, plural, =1{1 record} other{{shown} records}}",
-  "@recordsShown": { "placeholders": { "shown": { "type": "String" }, "count": { "type": "num" } } },
+  "@recordsShown": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "finCardOf": "card {i} of {n}",
-  "@finCardOf": { "placeholders": { "i": { "type": "int" }, "n": { "type": "int" } } },
+  "@finCardOf": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "finVaultCount": "{n, plural, =1{1 vault} other{{n} vaults}}",
-  "@finVaultCount": { "placeholders": { "n": { "type": "int" } } }
+  "@finVaultCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pmLogTime": "Log time",
+  "pmHoursLabel": "Hours",
+  "pmMinutesLabel": "Minutes",
+  "pmYesterday": "Yesterday",
+  "pmOtherDay": "Another day",
+  "pmWorkedOn": "What you worked on (optional)",
+  "pmLogButton": "Log {time}",
+  "@pmLogButton": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pmRoundedTo": "Time is rounded to {n} min.",
+  "@pmRoundedTo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pmTimeLogged": "Time logged",
+  "pmOfEstimate": "{used} of {estimate}",
+  "@pmOfEstimate": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "estimate": {
+        "type": "String"
+      }
+    }
+  },
+  "pmAttachments": "Attachments",
+  "pmNoFiles": "No files yet",
+  "pmRemoveFile": "Remove",
+  "pmTasks": "Tasks",
+  "pmMilestones": "Milestones",
+  "pmTasksDone": "{done} of {total} tasks done",
+  "@pmTasksDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pmCountDone": "{done} of {total} done",
+  "@pmCountDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pmDue": "Due",
+  "pmDaysLate": "{n, plural, =1{1 day late} other{{n} days late}}",
+  "@pmDaysLate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pmBudget": "Budget",
+  "pmNextMilestone": "Next milestone",
+  "pmLedBy": "Led by",
+  "pmOpenBoard": "Open as board",
+  "pmOpenSeg": "Open",
+  "pmShowMore": "Show {n} more",
+  "@pmShowMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pmNoTasks": "No tasks here",
+  "pmPlanning": "Planning",
+  "pmActive": "Active",
+  "pmOnHold": "On hold",
+  "pmCompleted": "Completed",
+  "pmCancelled": "Cancelled",
+  "pmEstimated": "of {hours} estimated",
+  "@pmEstimated": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "pmMin": "{n} min",
+  "@pmMin": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pmHr": "{n} h",
+  "@pmHr": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pmHrMin": "{h} h {m} min",
+  "@pmHrMin": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  }
 }

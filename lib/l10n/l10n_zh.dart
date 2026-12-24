@@ -2165,4 +2165,131 @@ class SZh extends S {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pmLogTime => '记录工时';
+
+  @override
+  String get pmHoursLabel => '小时';
+
+  @override
+  String get pmMinutesLabel => '分钟';
+
+  @override
+  String get pmYesterday => '昨天';
+
+  @override
+  String get pmOtherDay => '其他日期';
+
+  @override
+  String get pmWorkedOn => '你做了什么（选填）';
+
+  @override
+  String pmLogButton(String time) {
+    return '记录 $time';
+  }
+
+  @override
+  String pmRoundedTo(int n) {
+    return '工时按 $n 分钟取整。';
+  }
+
+  @override
+  String get pmTimeLogged => '已记录工时';
+
+  @override
+  String pmOfEstimate(String used, String estimate) {
+    return '$used / 预计 $estimate';
+  }
+
+  @override
+  String get pmAttachments => '附件';
+
+  @override
+  String get pmNoFiles => '还没有文件';
+
+  @override
+  String get pmRemoveFile => '移除';
+
+  @override
+  String get pmTasks => '任务';
+
+  @override
+  String get pmMilestones => '里程碑';
+
+  @override
+  String pmTasksDone(int done, int total) {
+    return '已完成 $done/$total 个任务';
+  }
+
+  @override
+  String pmCountDone(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String get pmDue => '截止';
+
+  @override
+  String pmDaysLate(int n) {
+    return '已逾期 $n 天';
+  }
+
+  @override
+  String get pmBudget => '预算';
+
+  @override
+  String get pmNextMilestone => '下一个里程碑';
+
+  @override
+  String get pmLedBy => '负责人';
+
+  @override
+  String get pmOpenBoard => '打开看板';
+
+  @override
+  String get pmOpenSeg => '未完成';
+
+  @override
+  String pmShowMore(int n) {
+    return '再显示 $n 个';
+  }
+
+  @override
+  String get pmNoTasks => '这里没有任务';
+
+  @override
+  String get pmPlanning => '规划中';
+
+  @override
+  String get pmActive => '进行中';
+
+  @override
+  String get pmOnHold => '已暂停';
+
+  @override
+  String get pmCompleted => '已完成';
+
+  @override
+  String get pmCancelled => '已取消';
+
+  @override
+  String pmEstimated(String hours) {
+    return '预计 $hours';
+  }
+
+  @override
+  String pmMin(int n) {
+    return '$n 分钟';
+  }
+
+  @override
+  String pmHr(int n) {
+    return '$n 小时';
+  }
+
+  @override
+  String pmHrMin(int h, int m) {
+    return '$h 小时 $m 分钟';
+  }
 }

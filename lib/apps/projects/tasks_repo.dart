@@ -10,8 +10,14 @@ import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/helpers/access.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/projects/data.dart';
+import 'package:elvendb/apps/helpers/permission_resolver.dart';
 import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/settings.dart';
+import 'package:elvendb/base/files_repo.dart';
 import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/dev/demo_pm.dart';
+import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/models/roles.dart' as roles;
 import 'package:flutter/foundation.dart';
 
 class TaskStep {
@@ -36,6 +42,79 @@ class TaskComment {
   final String body;
 }
 
+/// Time someone logged on a task.
+class TimeEntry {
+  TimeEntry({required this.day, required this.hours, this.note = ''});
+
+  final DateTime day;
+  final double hours;
+  final String note;
+}
+
+/// Time typed in by hand, as the hours that get logged.
+class LogTime {
+  LogTime._();
+
+  /// The most one entry may hold, as on the desktop.
+  static const most = 24.0;
+
+  /// What was typed as hours and minutes, rounded to the workspace's
+  /// step; null when it is not a time, is nothing, or is over a day.
+  /// Hours may carry a fraction ("1.5", "1,5"); minutes are whole.
+  static double? hours(String hours, String minutes, PmSettings set) {
+    final h = hours.trim().replaceAll(',', '.');
+    final m = minutes.trim();
+    if (h.isEmpty && m.isEmpty) return null;
+    final whole = h.isEmpty ? 0.0 : double.tryParse(h);
+    final part = m.isEmpty ? 0 : int.tryParse(m);
+    if (whole == null || part == null) return null;
+    if (whole < 0 || part < 0 || part > 59) return null;
+    final typed = whole + part / 60;
+    if (typed <= 0 || typed > most) return null;
+    final rounded = set.rounded(Duration(seconds: (typed * 3600).round()));
+    return rounded > most ? most : rounded;
+  }
+
+  /// 45 min, 2 h, 1 h 30 min.
+  static String text(double hours, S s) {
+    final m = (hours * 60).round();
+    if (m < 60) return s.pmMin(m);
+    return m % 60 == 0 ? s.pmHr(m ~/ 60) : s.pmHrMin(m ~/ 60, m % 60);
+  }
+
+  /// The day as it is stored: midnight on the phone's own clock, written
+  /// with no zone. The desktop writes it the same way, so the two agree.
+  static DateTime day(DateTime picked) => PmData.day(picked);
+
+  /// The day a stored entry is shown on, read back the desktop's way.
+  static DateTime? read(Object? stored) {
+    final at = Hr.dateOf(stored)?.toLocal();
+    return at == null ? null : PmData.day(at);
+  }
+}
+
+/// The files a task holds: its cell is a list of file ids, in the order
+/// they were added, and is always written whole.
+class Attachments {
+  Attachments._();
+
+  static List<String> ids(Object? cell) => [
+    if (cell is List)
+      for (final x in cell)
+        if (x != null && '$x'.isNotEmpty) '$x',
+  ];
+
+  static List<String> added(Object? cell, String id) {
+    final now = ids(cell);
+    return now.contains(id) ? now : [...now, id];
+  }
+
+  static List<String> removed(Object? cell, String id) => [
+    for (final x in ids(cell))
+      if (x != id) x,
+  ];
+}
+
 class TaskDetail {
   TaskDetail({
     required this.id,
@@ -46,9 +125,15 @@ class TaskDetail {
     required this.comments,
     this.due,
     this.logged = 0,
+    this.estimate = 0,
     this.canEdit = true,
+    this.canLog = true,
+    this.canAttach = true,
+    this.files,
+    this.folder,
+    List<TimeEntry>? entries,
     this.row,
-  });
+  }) : entries = entries ?? [];
 
   final String id;
   final String title;
@@ -61,14 +146,36 @@ class TaskDetail {
   final List<TaskStep> steps;
   final List<TaskComment> comments;
   final bool canEdit;
+
+  /// Hours the task was given; 0 when it has no estimate.
+  double estimate;
+
+  /// Whether this person may log time: the timer and logging by hand.
+  final bool canLog;
+
+  /// Time logged on the task, newest day first.
+  final List<TimeEntry> entries;
+
+  /// The ids of the files on the task; null when the workspace's tasks
+  /// hold no files, or this person may not see them.
+  List<String>? files;
+
+  /// Whether files may be added and removed.
+  final bool canAttach;
+
+  /// The folder the task's files are kept in.
+  final String? folder;
   final aw.Row? row;
 }
 
 class TasksRepo {
   TasksRepo._();
 
+  /// The most time entries read for one task.
+  static const entryLimit = 500;
+
   static Future<TaskDetail> open(String id) async {
-    if (kDemo) return Demo.task(id);
+    if (kDemo) return DemoPm.task(id);
     final table = Pm.table(Pm.tasks);
     final row = await Core.instance.tablesDB.getRow(
       databaseId: Core.instance.db,
@@ -115,6 +222,35 @@ class TasksRepo {
       canEdit = AppAccessHelper.instance.canUpdate(table.$id, row.data);
     } catch (_) {}
 
+    // Time: anyone who may add an entry may log, whatever they may do
+    // to the task itself.
+    final time = Pm.tableOrNull(Pm.timeEntries);
+    var canLog = false;
+    try {
+      canLog = time != null && AppAccessHelper.instance.canCreate(time.$id);
+    } catch (_) {}
+    final logs = time == null || PmData.e('task') == null
+        ? const <aw.Row>[]
+        : await PmData.timeEntries(taskId: id);
+
+    // Files: a column of the task, so changing them is changing the task.
+    final held = PmData.t('attachments');
+    List<String>? files;
+    String? folder;
+    var canAttach = false;
+    if (held != null) {
+      try {
+        final rules = PermissionResolver.instance;
+        if (!rules.columnDenied(table.$id, held, roles.Action.view)) {
+          files = Attachments.ids(row.data[held]);
+          folder = table.getColumnByKey(held).bucket;
+          canAttach =
+              canEdit &&
+              !rules.columnDenied(table.$id, held, roles.Action.update);
+        }
+      } catch (_) {}
+    }
+
     return TaskDetail(
       id: row.$id,
       title: PmData.title(row),
@@ -122,7 +258,21 @@ class TasksRepo {
       status: PmData.status(row) ?? 'todo',
       due: PmData.due(row)?.toLocal(),
       logged: PmData.logged(row),
+      estimate: PmData.estimate(row),
       canEdit: canEdit,
+      canLog: canLog,
+      canAttach: canAttach,
+      files: files,
+      folder: folder,
+      entries: [
+        for (final r in logs)
+          if (LogTime.read(r.data[PmData.e('date')]) case final day?)
+            TimeEntry(
+              day: day,
+              hours: Hr.numberOf(r.data[PmData.e('hours')]),
+              note: '${r.data[PmData.e('notes')] ?? ''}'.trim(),
+            ),
+      ],
       row: row,
       steps: [
         for (final s in steps)
@@ -183,15 +333,76 @@ class TasksRepo {
     return TaskComment(who: me, at: DateTime.now(), body: body);
   }
 
-  /// Logs [hours] on the task for today.
-  static Future<void> logTime(String taskId, double hours) async {
-    if (kDemo) return;
+  /// Logs the [hours] a timer ran on the task, for today. Stored the
+  /// same way as time typed in by hand, so both read back on one day.
+  static Future<void> logTime(TaskDetail task, double hours) =>
+      logByHand(task, hours, DateTime.now());
+
+  /// Logs [hours] typed in by hand for [day], billable or not as the
+  /// workspace has set, the way the desktop's own dialog does.
+  static Future<void> logByHand(
+    TaskDetail task,
+    double hours,
+    DateTime day, {
+    String note = '',
+  }) async {
+    if (kDemo) return DemoPm.log(task, hours, LogTime.day(day), note);
     await PmData.logTime(
-      taskId: taskId,
+      taskId: task.id,
       hours: hours,
-      date: DateTime.now(),
+      date: LogTime.day(day),
       employeeId: await Hr.myEmployeeId(Pm.appId),
+      billable: PmSettings.current.billable,
+      notes: note,
     );
+  }
+
+  // The task's files as the server has them now. The cell is written
+  // whole, so a list read a while ago could drop what someone just added.
+  static Future<Object?> _held(String taskId, String column) async {
+    final row = await Core.instance.tablesDB.getRow(
+      databaseId: Core.instance.db,
+      tableId: Pm.table(Pm.tasks).$id,
+      rowId: taskId,
+      queries: [
+        Query.select([column]),
+      ],
+    );
+    return row.data[column];
+  }
+
+  /// Puts the uploaded file [fileId] on the task. If the task cannot be
+  /// saved the file is taken away again, so none is left that nothing
+  /// holds.
+  static Future<void> attach(TaskDetail task, String fileId) async {
+    if (kDemo) {
+      task.files = Attachments.added(task.files, fileId);
+      return;
+    }
+    try {
+      final column = PmData.t('attachments')!;
+      final now = Attachments.added(await _held(task.id, column), fileId);
+      await PmData.update(Pm.tasks, task.id, {column: now});
+      task.files = now;
+    } catch (_) {
+      FilesRepo.remove(fileId);
+      rethrow;
+    }
+  }
+
+  /// Takes the file [fileId] off the task, then deletes it. The task
+  /// first: an id with no file behind it is worse than a file kept a
+  /// moment longer.
+  static Future<void> detach(TaskDetail task, String fileId) async {
+    if (!kDemo) {
+      final column = PmData.t('attachments')!;
+      final now = Attachments.removed(await _held(task.id, column), fileId);
+      await PmData.update(Pm.tasks, task.id, {column: now});
+      task.files = now;
+    } else {
+      task.files = Attachments.removed(task.files, fileId);
+    }
+    FilesRepo.remove(fileId);
   }
 
   /// The words for a status, as the workspace named them.
