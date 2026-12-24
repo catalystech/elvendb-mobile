@@ -1081,5 +1081,483 @@
     }
   },
   "finPayUnableTitle": "This payment can't be recorded here",
-  "finPayUnable": "Who is paying couldn't be read from the loan's account, so nothing was sent. Record the payment on the desktop."
+  "finPayUnable": "Who is paying couldn't be read from the loan's account, so nothing was sent. Record the payment on the desktop.",
+  "elvenAi": "ElvenAI",
+  "aiHeroLine": "Ask about your records, tasks and files, in your own words.",
+  "aiAsk": "Ask anything",
+  "aiNewChat": "New chat",
+  "aiNoChats": "Nothing asked yet",
+  "aiNoChatsSub": "What you ask is kept here, on this phone only.",
+  "aiKeptHere": "Kept on this phone only. The {count} most recent are held.",
+  "@aiKeptHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSearch": "Search conversations",
+  "aiYesterday": "Yesterday",
+  "aiLastWeek": "Last 7 days",
+  "aiEarlier": "Earlier",
+  "aiRenameTitle": "Name this conversation",
+  "aiDeleteTitle": "Delete this conversation?",
+  "aiDeleteAsk": "It is removed from this phone and cannot be brought back.",
+  "aiUsageFree": "{used} of {total} free questions asked this month",
+  "@aiUsageFree": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiUsageOver": "This month's free questions are used up",
+  "aiGreeting": "What would you\nlike to know?",
+  "aiGreetingSub": "ElvenAI reads what you are allowed to see, and nothing more.",
+  "aiSuggestion1": "Summarise what changed in my data this week",
+  "aiSuggestion2": "Which records need attention today?",
+  "aiSuggestion3": "Show the top 10 records by amount",
+  "aiSuggestion4": "Explain how my tables are linked",
+  "aiDisclaimer": "ElvenAI isn't human. It can make mistakes, so double-check it.",
+  "aiStopped": "You stopped this response",
+  "aiFailed": "Sorry, I am not able to provide a response at the moment.",
+  "aiFaultAuth": "ElvenAI didn't accept your sign-in. Sign out and in again.",
+  "aiFaultNetwork": "The connection was lost. Check your network and try again.",
+  "aiFaultGone": "This answer is no longer kept. Ask again.",
+  "aiFaultUsage": "Usage fees are owed. Top up to continue.",
+  "aiThinking": "Thinking…",
+  "aiReconnecting": "Reconnecting…",
+  "aiCompacting": "Compacting our conversation so we can keep chatting…",
+  "aiCompacted": "Memory snapshot ready. Resuming conversation…",
+  "aiWriting": "Writing the reply…",
+  "aiPlanProgress": "{done} of {total} steps",
+  "@aiPlanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiActions": "{count, plural, =1{1 action} other{{count} actions}}",
+  "@aiActions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiStepSearching": "Searching {table}…",
+  "@aiStepSearching": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepSearched": "Searched {table}",
+  "@aiStepSearched": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepCounting": "Counting {table}…",
+  "@aiStepCounting": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepCounted": "Counted {table}",
+  "@aiStepCounted": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepExploring": "Following links from {table}…",
+  "@aiStepExploring": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepExplored": "Followed links from {table}",
+  "@aiStepExplored": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepOpening": "Opening a file…",
+  "aiStepOpened": "Opened {name}",
+  "@aiStepOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepMakingPdf": "Making the report {name}…",
+  "@aiStepMakingPdf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepMadePdf": "Made the report {name}",
+  "@aiStepMadePdf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepMakingDeck": "Making the deck {name}…",
+  "@aiStepMakingDeck": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepMadeDeck": "Made the deck {name}",
+  "@aiStepMadeDeck": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepTotalling": "Working out totals in {table}…",
+  "@aiStepTotalling": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepTotalled": "Worked out totals in {table}",
+  "@aiStepTotalled": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepMakingSheet": "Making the spreadsheet {name}…",
+  "@aiStepMakingSheet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepMadeSheet": "Made the spreadsheet {name}",
+  "@aiStepMadeSheet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepDrafting": "Drafting an action for {table}…",
+  "@aiStepDrafting": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepDrafted": "Drafted an action for {table}",
+  "@aiStepDrafted": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepDesigning": "Designing {name}…",
+  "@aiStepDesigning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepDesigned": "Designed {name}",
+  "@aiStepDesigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStepRecords": "{count, plural, =1{1 record} other{{count} records}}",
+  "@aiStepRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiStepPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@aiStepPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiStepSlides": "{count, plural, =1{1 slide} other{{count} slides}}",
+  "@aiStepSlides": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiStepFailed": "didn't work",
+  "aiProgress": "Steps",
+  "aiPlan": "Plan",
+  "aiDid": "What it did",
+  "aiMade": "Files it made",
+  "aiSources": "Sources",
+  "aiShowAll": "Show all {count}",
+  "@aiShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiShowFewer": "Show fewer",
+  "aiChartNote": "A chart, {title}, goes with this answer. Open ElvenDB on your computer to see it.",
+  "@aiChartNote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiChartNoteBare": "A chart goes with this answer. Open ElvenDB on your computer to see it.",
+  "aiActionNote": "Open ElvenDB on your computer to approve this. Nothing is sent or changed until you do.",
+  "aiDesignNote": "ElvenAI designed {name}. Open ElvenDB on your computer to create it.",
+  "@aiDesignNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiDesignNoteBare": "ElvenAI drew up a design. Open ElvenDB on your computer to create it.",
+  "aiCopy": "Copy",
+  "aiGood": "Good answer",
+  "aiBad": "Bad answer",
+  "aiSourceUnnamed": "Unnamed record",
+  "aiOwedAdmin": "Your account has outstanding usage fees ({amount}). Top up to continue using ElvenAI.",
+  "@aiOwedAdmin": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aiOwedMember": "Your organization has outstanding usage fees ({amount}). Contact your administrator to top up.",
+  "@aiOwedMember": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aiNoBalanceAdmin": "You've used this month's free ElvenAI usage and your balance is empty. Top up to continue.",
+  "aiNoBalanceMember": "Your organization's free ElvenAI usage for this month is used up and its balance is empty. Contact your administrator to top up.",
+  "aiSpendLimitAdmin": "You've reached your monthly token limit and spending limit. Your access will resume next billing cycle.",
+  "aiSpendLimitMember": "You've reached your monthly token limit and your organization's Extra Usage spending limit. Your access will resume next billing cycle.",
+  "aiLimitAdmin": "You've reached your monthly token limit. Enable Extra Usage in your settings to continue.",
+  "aiLimitMember": "You've reached your monthly token limit. Contact your administrator to enable Extra Usage.",
+  "aiBilledAdmin": "You've used up this month's free quota. Additional messages are now billed to your plan.",
+  "aiBilledMember": "This month's free quota has been used up. Additional messages will be billed to your organization.",
+  "aiLinkFailed": "Couldn't open the link",
+  "hrMyProfile": "My profile",
+  "hrMyPayslips": "My payslips",
+  "hrProfileSub": "Details, leave and attendance",
+  "hrPayslipsSub": "Your pay, month by month",
+  "hrAtWork": "At work",
+  "hrPayslip": "Payslip",
+  "hrPayslips": "Payslips",
+  "hrNetPay": "Net pay",
+  "hrLatestNet": "Latest net pay",
+  "hrPayDay": "Pay day",
+  "hrPaidOn": "Paid on",
+  "hrPaidDate": "Paid {date}",
+  "@hrPaidDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hrPayDayOn": "Pay day {date}",
+  "@hrPayDayOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hrNoPayslips": "No payslips yet",
+  "hrNoPayslipsSub": "They appear here once HR has approved a pay run.",
+  "hrPayNoAccess": "Your payslips are kept by HR",
+  "hrPayNoAccessSub": "Ask your administrator for access.",
+  "hrNotLinked": "Not linked yet",
+  "hrHideAmounts": "Hide amounts",
+  "hrShowAmounts": "Show amounts",
+  "hrEarnings": "Earnings",
+  "hrBasicPay": "Basic pay",
+  "hrGross": "Gross",
+  "hrGrossPay": "Gross pay",
+  "hrDeductions": "Deductions",
+  "hrTotalDeductions": "Total deductions",
+  "hrEmployerPaid": "Paid by your employer",
+  "hrEmployerTotal": "Total",
+  "hrEmployerNote": "Paid on top of your pay, not taken from it.",
+  "hrTakeHome": "{percent}% of gross comes home",
+  "@hrTakeHome": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "hrNotes": "Notes",
+  "hrNewer": "Newer",
+  "hrOlder": "Older",
+  "hrStatusPaid": "Paid",
+  "hrStatusDraft": "Draft",
+  "hrPayslipReady": "{period} payslip is ready",
+  "@hrPayslipReady": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "hrFullTime": "Full-time",
+  "hrPartTime": "Part-time",
+  "hrContractor": "Contractor",
+  "hrIntern": "Intern",
+  "hrPermanent": "Permanent",
+  "hrFixedTerm": "Fixed term",
+  "hrProbation": "Probation",
+  "hrMonthly": "Monthly",
+  "hrBiweekly": "Every two weeks",
+  "hrWeekly": "Weekly",
+  "hrAttPresent": "present",
+  "hrAttLate": "late",
+  "hrAttAbsent": "absent",
+  "hrAttLeave": "on leave",
+  "hrAttRemote": "remote",
+  "hrAttHoliday": "holiday",
+  "hrDepartment": "Department",
+  "hrEmployeeNo": "Employee no.",
+  "hrWithUs": "With us",
+  "hrServedYM": "{y} yr {m} mo",
+  "@hrServedYM": {
+    "placeholders": {
+      "y": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hrServedY": "{y, plural, =1{1 year} other{{y} years}}",
+  "@hrServedY": {
+    "placeholders": {
+      "y": {
+        "type": "int"
+      }
+    }
+  },
+  "hrServedM": "{m, plural, =1{1 month} other{{m} months}}",
+  "@hrServedM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hrWork": "Work",
+  "hrManager": "Manager",
+  "hrEmployment": "Employment",
+  "hrWorkMode": "Works",
+  "hrOnSite": "On site",
+  "hrRemote": "Remotely",
+  "hrHired": "Hired",
+  "hrAttendanceMonth": "Attendance this month",
+  "hrNoAttendance": "Nothing recorded this month.",
+  "hrContract": "Contract",
+  "hrContractType": "Type",
+  "hrContractTerm": "Term",
+  "hrSince": "Since {date}",
+  "@hrSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hrPayFrequency": "Paid",
+  "hrEnded": "Ended",
+  "hrPersonal": "Personal",
+  "hrPersonalNote": "Only you and HR can see this.",
+  "hrPersonalNoteHr": "Shown to you because you manage people's records.",
+  "hrDob": "Date of birth",
+  "hrGender": "Gender",
+  "hrMale": "Male",
+  "hrFemale": "Female",
+  "hrNationalId": "National ID",
+  "hrPassport": "Passport",
+  "hrIdNumber": "ID number",
+  "hrAddress": "Address",
+  "hrDaysLeftOf": "of {total} days left",
+  "@hrDaysLeftOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "hrDaysTaken": "days taken",
+  "hrAwayUntil": "Away until {day}",
+  "@hrAwayUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hrCopy": "Copy {text}",
+  "@hrCopy": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

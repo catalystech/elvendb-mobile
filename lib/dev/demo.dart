@@ -13,6 +13,7 @@ import 'package:elvendb/home/feed.dart';
 import 'package:elvendb/models/clients.dart';
 import 'package:elvendb/dev/demo_base.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
+import 'package:elvendb/dev/demo_hr.dart';
 
 const kDemo = bool.fromEnvironment('ELVEN_DEMO');
 
@@ -84,6 +85,7 @@ class Demo {
     money: DemoFinaxt.money(false),
     loans: HomeFeed.notes(DemoFinaxt.money(false), DateTime(2026, 12, 23, 12)),
     approvals: DemoFinaxt.pending(),
+    payslip: DemoHr.fresh(),
     asks: [
       LeaveAsk(
         id: 'a',

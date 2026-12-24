@@ -1516,4 +1516,670 @@ class SEn extends S {
   @override
   String get finPayUnable =>
       'Who is paying couldn\'t be read from the loan\'s account, so nothing was sent. Record the payment on the desktop.';
+
+  @override
+  String get elvenAi => 'ElvenAI';
+
+  @override
+  String get aiHeroLine =>
+      'Ask about your records, tasks and files, in your own words.';
+
+  @override
+  String get aiAsk => 'Ask anything';
+
+  @override
+  String get aiNewChat => 'New chat';
+
+  @override
+  String get aiNoChats => 'Nothing asked yet';
+
+  @override
+  String get aiNoChatsSub => 'What you ask is kept here, on this phone only.';
+
+  @override
+  String aiKeptHere(int count) {
+    return 'Kept on this phone only. The $count most recent are held.';
+  }
+
+  @override
+  String get aiSearch => 'Search conversations';
+
+  @override
+  String get aiYesterday => 'Yesterday';
+
+  @override
+  String get aiLastWeek => 'Last 7 days';
+
+  @override
+  String get aiEarlier => 'Earlier';
+
+  @override
+  String get aiRenameTitle => 'Name this conversation';
+
+  @override
+  String get aiDeleteTitle => 'Delete this conversation?';
+
+  @override
+  String get aiDeleteAsk =>
+      'It is removed from this phone and cannot be brought back.';
+
+  @override
+  String aiUsageFree(int used, int total) {
+    return '$used of $total free questions asked this month';
+  }
+
+  @override
+  String get aiUsageOver => 'This month\'s free questions are used up';
+
+  @override
+  String get aiGreeting => 'What would you\nlike to know?';
+
+  @override
+  String get aiGreetingSub =>
+      'ElvenAI reads what you are allowed to see, and nothing more.';
+
+  @override
+  String get aiSuggestion1 => 'Summarise what changed in my data this week';
+
+  @override
+  String get aiSuggestion2 => 'Which records need attention today?';
+
+  @override
+  String get aiSuggestion3 => 'Show the top 10 records by amount';
+
+  @override
+  String get aiSuggestion4 => 'Explain how my tables are linked';
+
+  @override
+  String get aiDisclaimer =>
+      'ElvenAI isn\'t human. It can make mistakes, so double-check it.';
+
+  @override
+  String get aiStopped => 'You stopped this response';
+
+  @override
+  String get aiFailed =>
+      'Sorry, I am not able to provide a response at the moment.';
+
+  @override
+  String get aiFaultAuth =>
+      'ElvenAI didn\'t accept your sign-in. Sign out and in again.';
+
+  @override
+  String get aiFaultNetwork =>
+      'The connection was lost. Check your network and try again.';
+
+  @override
+  String get aiFaultGone => 'This answer is no longer kept. Ask again.';
+
+  @override
+  String get aiFaultUsage => 'Usage fees are owed. Top up to continue.';
+
+  @override
+  String get aiThinking => 'Thinking…';
+
+  @override
+  String get aiReconnecting => 'Reconnecting…';
+
+  @override
+  String get aiCompacting =>
+      'Compacting our conversation so we can keep chatting…';
+
+  @override
+  String get aiCompacted => 'Memory snapshot ready. Resuming conversation…';
+
+  @override
+  String get aiWriting => 'Writing the reply…';
+
+  @override
+  String aiPlanProgress(int done, int total) {
+    return '$done of $total steps';
+  }
+
+  @override
+  String aiActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiStepSearching(String table) {
+    return 'Searching $table…';
+  }
+
+  @override
+  String aiStepSearched(String table) {
+    return 'Searched $table';
+  }
+
+  @override
+  String aiStepCounting(String table) {
+    return 'Counting $table…';
+  }
+
+  @override
+  String aiStepCounted(String table) {
+    return 'Counted $table';
+  }
+
+  @override
+  String aiStepExploring(String table) {
+    return 'Following links from $table…';
+  }
+
+  @override
+  String aiStepExplored(String table) {
+    return 'Followed links from $table';
+  }
+
+  @override
+  String get aiStepOpening => 'Opening a file…';
+
+  @override
+  String aiStepOpened(String name) {
+    return 'Opened $name';
+  }
+
+  @override
+  String aiStepMakingPdf(String name) {
+    return 'Making the report $name…';
+  }
+
+  @override
+  String aiStepMadePdf(String name) {
+    return 'Made the report $name';
+  }
+
+  @override
+  String aiStepMakingDeck(String name) {
+    return 'Making the deck $name…';
+  }
+
+  @override
+  String aiStepMadeDeck(String name) {
+    return 'Made the deck $name';
+  }
+
+  @override
+  String aiStepTotalling(String table) {
+    return 'Working out totals in $table…';
+  }
+
+  @override
+  String aiStepTotalled(String table) {
+    return 'Worked out totals in $table';
+  }
+
+  @override
+  String aiStepMakingSheet(String name) {
+    return 'Making the spreadsheet $name…';
+  }
+
+  @override
+  String aiStepMadeSheet(String name) {
+    return 'Made the spreadsheet $name';
+  }
+
+  @override
+  String aiStepDrafting(String table) {
+    return 'Drafting an action for $table…';
+  }
+
+  @override
+  String aiStepDrafted(String table) {
+    return 'Drafted an action for $table';
+  }
+
+  @override
+  String aiStepDesigning(String name) {
+    return 'Designing $name…';
+  }
+
+  @override
+  String aiStepDesigned(String name) {
+    return 'Designed $name';
+  }
+
+  @override
+  String aiStepRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiStepPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiStepSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slides',
+      one: '1 slide',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiStepFailed => 'didn\'t work';
+
+  @override
+  String get aiProgress => 'Steps';
+
+  @override
+  String get aiPlan => 'Plan';
+
+  @override
+  String get aiDid => 'What it did';
+
+  @override
+  String get aiMade => 'Files it made';
+
+  @override
+  String get aiSources => 'Sources';
+
+  @override
+  String aiShowAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get aiShowFewer => 'Show fewer';
+
+  @override
+  String aiChartNote(String title) {
+    return 'A chart, $title, goes with this answer. Open ElvenDB on your computer to see it.';
+  }
+
+  @override
+  String get aiChartNoteBare =>
+      'A chart goes with this answer. Open ElvenDB on your computer to see it.';
+
+  @override
+  String get aiActionNote =>
+      'Open ElvenDB on your computer to approve this. Nothing is sent or changed until you do.';
+
+  @override
+  String aiDesignNote(String name) {
+    return 'ElvenAI designed $name. Open ElvenDB on your computer to create it.';
+  }
+
+  @override
+  String get aiDesignNoteBare =>
+      'ElvenAI drew up a design. Open ElvenDB on your computer to create it.';
+
+  @override
+  String get aiCopy => 'Copy';
+
+  @override
+  String get aiGood => 'Good answer';
+
+  @override
+  String get aiBad => 'Bad answer';
+
+  @override
+  String get aiSourceUnnamed => 'Unnamed record';
+
+  @override
+  String aiOwedAdmin(String amount) {
+    return 'Your account has outstanding usage fees ($amount). Top up to continue using ElvenAI.';
+  }
+
+  @override
+  String aiOwedMember(String amount) {
+    return 'Your organization has outstanding usage fees ($amount). Contact your administrator to top up.';
+  }
+
+  @override
+  String get aiNoBalanceAdmin =>
+      'You\'ve used this month\'s free ElvenAI usage and your balance is empty. Top up to continue.';
+
+  @override
+  String get aiNoBalanceMember =>
+      'Your organization\'s free ElvenAI usage for this month is used up and its balance is empty. Contact your administrator to top up.';
+
+  @override
+  String get aiSpendLimitAdmin =>
+      'You\'ve reached your monthly token limit and spending limit. Your access will resume next billing cycle.';
+
+  @override
+  String get aiSpendLimitMember =>
+      'You\'ve reached your monthly token limit and your organization\'s Extra Usage spending limit. Your access will resume next billing cycle.';
+
+  @override
+  String get aiLimitAdmin =>
+      'You\'ve reached your monthly token limit. Enable Extra Usage in your settings to continue.';
+
+  @override
+  String get aiLimitMember =>
+      'You\'ve reached your monthly token limit. Contact your administrator to enable Extra Usage.';
+
+  @override
+  String get aiBilledAdmin =>
+      'You\'ve used up this month\'s free quota. Additional messages are now billed to your plan.';
+
+  @override
+  String get aiBilledMember =>
+      'This month\'s free quota has been used up. Additional messages will be billed to your organization.';
+
+  @override
+  String get aiLinkFailed => 'Couldn\'t open the link';
+
+  @override
+  String get hrMyProfile => 'My profile';
+
+  @override
+  String get hrMyPayslips => 'My payslips';
+
+  @override
+  String get hrProfileSub => 'Details, leave and attendance';
+
+  @override
+  String get hrPayslipsSub => 'Your pay, month by month';
+
+  @override
+  String get hrAtWork => 'At work';
+
+  @override
+  String get hrPayslip => 'Payslip';
+
+  @override
+  String get hrPayslips => 'Payslips';
+
+  @override
+  String get hrNetPay => 'Net pay';
+
+  @override
+  String get hrLatestNet => 'Latest net pay';
+
+  @override
+  String get hrPayDay => 'Pay day';
+
+  @override
+  String get hrPaidOn => 'Paid on';
+
+  @override
+  String hrPaidDate(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String hrPayDayOn(String date) {
+    return 'Pay day $date';
+  }
+
+  @override
+  String get hrNoPayslips => 'No payslips yet';
+
+  @override
+  String get hrNoPayslipsSub =>
+      'They appear here once HR has approved a pay run.';
+
+  @override
+  String get hrPayNoAccess => 'Your payslips are kept by HR';
+
+  @override
+  String get hrPayNoAccessSub => 'Ask your administrator for access.';
+
+  @override
+  String get hrNotLinked => 'Not linked yet';
+
+  @override
+  String get hrHideAmounts => 'Hide amounts';
+
+  @override
+  String get hrShowAmounts => 'Show amounts';
+
+  @override
+  String get hrEarnings => 'Earnings';
+
+  @override
+  String get hrBasicPay => 'Basic pay';
+
+  @override
+  String get hrGross => 'Gross';
+
+  @override
+  String get hrGrossPay => 'Gross pay';
+
+  @override
+  String get hrDeductions => 'Deductions';
+
+  @override
+  String get hrTotalDeductions => 'Total deductions';
+
+  @override
+  String get hrEmployerPaid => 'Paid by your employer';
+
+  @override
+  String get hrEmployerTotal => 'Total';
+
+  @override
+  String get hrEmployerNote => 'Paid on top of your pay, not taken from it.';
+
+  @override
+  String hrTakeHome(int percent) {
+    return '$percent% of gross comes home';
+  }
+
+  @override
+  String get hrNotes => 'Notes';
+
+  @override
+  String get hrNewer => 'Newer';
+
+  @override
+  String get hrOlder => 'Older';
+
+  @override
+  String get hrStatusPaid => 'Paid';
+
+  @override
+  String get hrStatusDraft => 'Draft';
+
+  @override
+  String hrPayslipReady(String period) {
+    return '$period payslip is ready';
+  }
+
+  @override
+  String get hrFullTime => 'Full-time';
+
+  @override
+  String get hrPartTime => 'Part-time';
+
+  @override
+  String get hrContractor => 'Contractor';
+
+  @override
+  String get hrIntern => 'Intern';
+
+  @override
+  String get hrPermanent => 'Permanent';
+
+  @override
+  String get hrFixedTerm => 'Fixed term';
+
+  @override
+  String get hrProbation => 'Probation';
+
+  @override
+  String get hrMonthly => 'Monthly';
+
+  @override
+  String get hrBiweekly => 'Every two weeks';
+
+  @override
+  String get hrWeekly => 'Weekly';
+
+  @override
+  String get hrAttPresent => 'present';
+
+  @override
+  String get hrAttLate => 'late';
+
+  @override
+  String get hrAttAbsent => 'absent';
+
+  @override
+  String get hrAttLeave => 'on leave';
+
+  @override
+  String get hrAttRemote => 'remote';
+
+  @override
+  String get hrAttHoliday => 'holiday';
+
+  @override
+  String get hrDepartment => 'Department';
+
+  @override
+  String get hrEmployeeNo => 'Employee no.';
+
+  @override
+  String get hrWithUs => 'With us';
+
+  @override
+  String hrServedYM(int y, int m) {
+    return '$y yr $m mo';
+  }
+
+  @override
+  String hrServedY(int y) {
+    String _temp0 = intl.Intl.pluralLogic(
+      y,
+      locale: localeName,
+      other: '$y years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hrServedM(int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: '$m months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hrWork => 'Work';
+
+  @override
+  String get hrManager => 'Manager';
+
+  @override
+  String get hrEmployment => 'Employment';
+
+  @override
+  String get hrWorkMode => 'Works';
+
+  @override
+  String get hrOnSite => 'On site';
+
+  @override
+  String get hrRemote => 'Remotely';
+
+  @override
+  String get hrHired => 'Hired';
+
+  @override
+  String get hrAttendanceMonth => 'Attendance this month';
+
+  @override
+  String get hrNoAttendance => 'Nothing recorded this month.';
+
+  @override
+  String get hrContract => 'Contract';
+
+  @override
+  String get hrContractType => 'Type';
+
+  @override
+  String get hrContractTerm => 'Term';
+
+  @override
+  String hrSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String get hrPayFrequency => 'Paid';
+
+  @override
+  String get hrEnded => 'Ended';
+
+  @override
+  String get hrPersonal => 'Personal';
+
+  @override
+  String get hrPersonalNote => 'Only you and HR can see this.';
+
+  @override
+  String get hrPersonalNoteHr =>
+      'Shown to you because you manage people\'s records.';
+
+  @override
+  String get hrDob => 'Date of birth';
+
+  @override
+  String get hrGender => 'Gender';
+
+  @override
+  String get hrMale => 'Male';
+
+  @override
+  String get hrFemale => 'Female';
+
+  @override
+  String get hrNationalId => 'National ID';
+
+  @override
+  String get hrPassport => 'Passport';
+
+  @override
+  String get hrIdNumber => 'ID number';
+
+  @override
+  String get hrAddress => 'Address';
+
+  @override
+  String hrDaysLeftOf(String total) {
+    return 'of $total days left';
+  }
+
+  @override
+  String get hrDaysTaken => 'days taken';
+
+  @override
+  String hrAwayUntil(String day) {
+    return 'Away until $day';
+  }
+
+  @override
+  String hrCopy(String text) {
+    return 'Copy $text';
+  }
 }

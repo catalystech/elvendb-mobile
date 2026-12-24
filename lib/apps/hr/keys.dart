@@ -5,6 +5,7 @@ import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/helpers/access.dart';
+import 'package:elvendb/apps/hr/self.dart';
 import 'package:elvendb/apps/hr/settings.dart';
 import 'package:elvendb/apps/shared/employees.dart';
 import 'package:elvendb/config/apps.dart';
@@ -121,21 +122,40 @@ class Hr {
   static Future<String?> myEmployeeId([String? app]) async {
     final userId = Core.instance.current?.$id;
     if (userId == null) return null;
+    final DBTable employees;
+    final String? column;
     try {
-      final employees = AppAccessHelper.instance.getTable(
+      employees = AppAccessHelper.instance.getTable(
         Employees.tableKey,
         app ?? appId,
       );
-      final column = Employees.userColumn(employees.$id);
-      if (column == null) return null;
-      final res = await Core.instance.tablesDB.listRows(
-        databaseId: Core.instance.db,
-        tableId: employees.$id,
-        queries: [Query.equal(column, userId), Query.limit(1)],
-      );
-      return res.rows.isEmpty ? null : res.rows.first.$id;
+      column = Employees.userColumn(employees.$id);
     } catch (_) {
       return null;
     }
+    if (column == null) return null;
+    return HrSelf.employee(
+      byUser: () async {
+        final res = await Core.instance.tablesDB.listRows(
+          databaseId: Core.instance.db,
+          tableId: employees.$id,
+          queries: [Query.equal(column!, userId), Query.limit(1)],
+        );
+        return res.rows.isEmpty ? null : res.rows.first.$id;
+      },
+      // Finaxt's employees carry their user's own id as the row's id,
+      // linked or not.
+      byRowId: () async {
+        final own = await Core.instance.tablesDB.getRow(
+          databaseId: Core.instance.db,
+          tableId: employees.$id,
+          rowId: userId,
+          queries: [
+            Query.select([r'$id']),
+          ],
+        );
+        return own.$id;
+      },
+    );
   }
 }

@@ -1,13 +1,17 @@
 // People: my own day first (clocking in, leave left), then who is away
 // today and everyone who works here.
+import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/hr/checkin.dart';
 import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/remote_page.dart';
 import 'package:elvendb/apps/hr/leave_repo.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/payslips_page.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
+import 'package:elvendb/apps/hr/person_page.dart';
 import 'package:elvendb/apps/hr/presence.dart';
+import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/apps/hr/request_leave_page.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -125,46 +129,10 @@ class PeoplePageState extends State<PeoplePage> {
     load();
   }
 
-  void _show(Person p) {
-    final s = S.of(context);
-    final d = Deck.of(context);
-    void copy(String text) {
-      Clipboard.setData(ClipboardData(text: text));
-      Navigator.pop(context);
-      deckToast(context, s.copied);
-    }
-
-    deckSheet<void>(
-      context,
-      (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 8),
-          PersonDisc(name: p.name, size: 80),
-          const SizedBox(height: 14),
-          Text(p.name, style: DeckText.title(d).copyWith(fontSize: 22)),
-          const SizedBox(height: 4),
-          Text(
-            [p.role, p.department].where((x) => x.isNotEmpty).join(' · '),
-            textAlign: TextAlign.center,
-            style: DeckText.small(d).copyWith(fontSize: 14),
-          ),
-          const SizedBox(height: 14),
-          if (p.email.isNotEmpty)
-            DeckRow(
-              icon: Iconsax.sms_outline,
-              title: p.email,
-              onTap: () => copy(p.email),
-            ),
-          if (p.mobile.isNotEmpty)
-            DeckRow(
-              icon: Iconsax.call_outline,
-              title: p.mobile,
-              onTap: () => copy(p.mobile),
-            ),
-        ],
-      ),
-    );
+  /// A person's page; back from it the list is read again.
+  Future<void> _show(Person p) async {
+    await openPerson(context, p);
+    load();
   }
 
   @override
@@ -212,6 +180,82 @@ class PeoplePageState extends State<PeoplePage> {
                 _LeaveCard(
                   kinds: p.kinds,
                   onRequest: () => openRequestLeave(context),
+                ),
+              ],
+              // A role that may not read payslips is not offered them:
+              // the profile then takes the row to itself.
+              if (p.linked && !SelfRepo.access.payslips) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  button: true,
+                  child: Tap(
+                    onTap: () => openMyProfile(context),
+                    child: Tray(
+                      radius: 18,
+                      padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                      child: Row(
+                        children: [
+                          PersonDisc(
+                            name: Core.instance.current?.displayName ?? '',
+                            size: 44,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  s.hrMyProfile,
+                                  style: DeckText.strong(
+                                    d,
+                                  ).copyWith(fontSize: 16),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(s.hrProfileSub, style: DeckText.small(d)),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Iconsax.arrow_right_3_outline,
+                            size: 18,
+                            color: d.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ] else if (p.linked) ...[
+                const SizedBox(height: 12),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _MineTile(
+                          lead: PersonDisc(
+                            name: Core.instance.current?.displayName ?? '',
+                            size: 44,
+                          ),
+                          title: s.hrMyProfile,
+                          sub: s.hrProfileSub,
+                          onTap: () => openMyProfile(context),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _MineTile(
+                          lead: HueTile(
+                            hue: d.accent,
+                            icon: Iconsax.receipt_item_outline,
+                          ),
+                          title: s.hrMyPayslips,
+                          sub: s.hrPayslipsSub,
+                          onTap: () => openMyPayslips(context),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
               if (p.linked && CheckIn.canAsk) ...[
@@ -356,6 +400,53 @@ class PeoplePageState extends State<PeoplePage> {
                   ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A way into something of the person's own: their profile, their
+/// payslips.
+class _MineTile extends StatelessWidget {
+  const _MineTile({
+    required this.lead,
+    required this.title,
+    required this.sub,
+    required this.onTap,
+  });
+
+  final Widget lead;
+  final String title;
+  final String sub;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Semantics(
+      button: true,
+      child: Tap(
+        onTap: onTap,
+        child: Tray(
+          radius: 22,
+          padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  lead,
+                  const Spacer(),
+                  Icon(Iconsax.arrow_right_3_outline, size: 18, color: d.muted),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(title, style: DeckText.strong(d).copyWith(fontSize: 16)),
+              const SizedBox(height: 2),
+              Text(sub, style: DeckText.small(d)),
+            ],
+          ),
         ),
       ),
     );

@@ -151,4 +151,13 @@ class Iconsax {
   static const card_send_outline = IconData(0xec52, fontFamily: 'Iconsax');
   static const danger_outline = IconData(0xec99, fontFamily: 'Iconsax');
   static const timer_outline = IconData(0xeedc, fontFamily: 'Iconsax');
+  static const like_1_outline = IconData(0xed76, fontFamily: 'Iconsax');
+  static const like_1_bold = IconData(0xfcd6, fontFamily: 'Iconsax');
+  static const dislike_outline = IconData(0xecba, fontFamily: 'Iconsax');
+  static const dislike_bold = IconData(0xfc19, fontFamily: 'Iconsax');
+  static const arrow_up_3_outline = IconData(0xebe4, fontFamily: 'Iconsax');
+  static const rotate_left_outline = IconData(0xee53, fontFamily: 'Iconsax');
+  static const monitor_outline = IconData(0xedd6, fontFamily: 'Iconsax');
+  static const receipt_item_outline = IconData(0xee3c, fontFamily: 'Iconsax');
+  static const personalcard_outline = IconData(0xee11, fontFamily: 'Iconsax');
 }

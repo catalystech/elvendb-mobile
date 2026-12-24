@@ -389,7 +389,9 @@ class DemoFinaxt {
     }
     final taken = amount - left;
     _cash[seed.vault] = (_cash[seed.vault] ?? 0) + taken;
-    if (FxCalc.sameDay(at, fxNow())) seed.today += taken;
+    // The demo's own day, not the clock: outside a demo build fxNow is
+    // the real time.
+    if (FxCalc.sameDay(at, _today)) seed.today += taken;
     seed.updated = fxNow();
     final next = seed.next;
     seed.status = next == null

@@ -1430,4 +1430,613 @@ class SZh extends S {
 
   @override
   String get finPayUnable => '读不到该贷款账户的还款人，因此没有提交。请在桌面端登记还款。';
+
+  @override
+  String get elvenAi => 'ElvenAI';
+
+  @override
+  String get aiHeroLine => '用你自己的话，问问记录、任务和文件。';
+
+  @override
+  String get aiAsk => '有什么想问的';
+
+  @override
+  String get aiNewChat => '新对话';
+
+  @override
+  String get aiNoChats => '还没有提问';
+
+  @override
+  String get aiNoChatsSub => '你的提问会保存在这里，只保存在这部手机上。';
+
+  @override
+  String aiKeptHere(int count) {
+    return '仅保存在这部手机上，保留最近的 $count 个对话。';
+  }
+
+  @override
+  String get aiSearch => '搜索对话';
+
+  @override
+  String get aiYesterday => '昨天';
+
+  @override
+  String get aiLastWeek => '过去 7 天';
+
+  @override
+  String get aiEarlier => '更早';
+
+  @override
+  String get aiRenameTitle => '为对话命名';
+
+  @override
+  String get aiDeleteTitle => '删除这个对话？';
+
+  @override
+  String get aiDeleteAsk => '它会从这部手机上移除，无法恢复。';
+
+  @override
+  String aiUsageFree(int used, int total) {
+    return '本月免费提问已用 $used/$total 次';
+  }
+
+  @override
+  String get aiUsageOver => '本月的免费提问已用完';
+
+  @override
+  String get aiGreeting => '想了解\n什么？';
+
+  @override
+  String get aiGreetingSub => 'ElvenAI 只读取你有权查看的内容。';
+
+  @override
+  String get aiSuggestion1 => '总结本周数据的变化';
+
+  @override
+  String get aiSuggestion2 => '今天有哪些记录需要关注？';
+
+  @override
+  String get aiSuggestion3 => '按金额显示前 10 条记录';
+
+  @override
+  String get aiSuggestion4 => '解释我的数据表之间的关系';
+
+  @override
+  String get aiDisclaimer => 'ElvenAI 不是人类，可能会出错，请务必自行核对。';
+
+  @override
+  String get aiStopped => '你已停止此回复';
+
+  @override
+  String get aiFailed => '抱歉，我目前无法提供回复。';
+
+  @override
+  String get aiFaultAuth => 'ElvenAI 未接受你的登录，请退出后重新登录。';
+
+  @override
+  String get aiFaultNetwork => '连接已中断，请检查网络后重试。';
+
+  @override
+  String get aiFaultGone => '这条回复已不再保留，请重新提问。';
+
+  @override
+  String get aiFaultUsage => '有未结清的使用费用，充值后即可继续。';
+
+  @override
+  String get aiThinking => '思考中…';
+
+  @override
+  String get aiReconnecting => '重新连接中…';
+
+  @override
+  String get aiCompacting => '正在压缩我们的对话，以便继续聊天…';
+
+  @override
+  String get aiCompacted => '记忆快照已就绪，正在恢复对话…';
+
+  @override
+  String get aiWriting => '正在撰写回复…';
+
+  @override
+  String aiPlanProgress(int done, int total) {
+    return '已完成 $done/$total 步';
+  }
+
+  @override
+  String aiActions(int count) {
+    return '$count 项操作';
+  }
+
+  @override
+  String aiStepSearching(String table) {
+    return '正在搜索$table…';
+  }
+
+  @override
+  String aiStepSearched(String table) {
+    return '已搜索$table';
+  }
+
+  @override
+  String aiStepCounting(String table) {
+    return '正在统计$table…';
+  }
+
+  @override
+  String aiStepCounted(String table) {
+    return '已统计$table';
+  }
+
+  @override
+  String aiStepExploring(String table) {
+    return '正在查看$table的关联…';
+  }
+
+  @override
+  String aiStepExplored(String table) {
+    return '已查看$table的关联';
+  }
+
+  @override
+  String get aiStepOpening => '正在打开文件…';
+
+  @override
+  String aiStepOpened(String name) {
+    return '已打开 $name';
+  }
+
+  @override
+  String aiStepMakingPdf(String name) {
+    return '正在生成报告 $name…';
+  }
+
+  @override
+  String aiStepMadePdf(String name) {
+    return '已生成报告 $name';
+  }
+
+  @override
+  String aiStepMakingDeck(String name) {
+    return '正在生成演示文稿 $name…';
+  }
+
+  @override
+  String aiStepMadeDeck(String name) {
+    return '已生成演示文稿 $name';
+  }
+
+  @override
+  String aiStepTotalling(String table) {
+    return '正在汇总$table…';
+  }
+
+  @override
+  String aiStepTotalled(String table) {
+    return '已汇总$table';
+  }
+
+  @override
+  String aiStepMakingSheet(String name) {
+    return '正在生成表格 $name…';
+  }
+
+  @override
+  String aiStepMadeSheet(String name) {
+    return '已生成表格 $name';
+  }
+
+  @override
+  String aiStepDrafting(String table) {
+    return '正在为$table起草操作…';
+  }
+
+  @override
+  String aiStepDrafted(String table) {
+    return '已为$table起草操作';
+  }
+
+  @override
+  String aiStepDesigning(String name) {
+    return '正在设计 $name…';
+  }
+
+  @override
+  String aiStepDesigned(String name) {
+    return '已设计 $name';
+  }
+
+  @override
+  String aiStepRecords(int count) {
+    return '$count 条记录';
+  }
+
+  @override
+  String aiStepPages(int count) {
+    return '$count 页';
+  }
+
+  @override
+  String aiStepSlides(int count) {
+    return '$count 张幻灯片';
+  }
+
+  @override
+  String get aiStepFailed => '未成功';
+
+  @override
+  String get aiProgress => '步骤';
+
+  @override
+  String get aiPlan => '计划';
+
+  @override
+  String get aiDid => '做了什么';
+
+  @override
+  String get aiMade => '生成的文件';
+
+  @override
+  String get aiSources => '来源';
+
+  @override
+  String aiShowAll(int count) {
+    return '显示全部 $count 条';
+  }
+
+  @override
+  String get aiShowFewer => '收起';
+
+  @override
+  String aiChartNote(String title) {
+    return '这条回复附有图表“$title”，请在电脑上打开 ElvenDB 查看。';
+  }
+
+  @override
+  String get aiChartNoteBare => '这条回复附有图表，请在电脑上打开 ElvenDB 查看。';
+
+  @override
+  String get aiActionNote => '请在电脑上打开 ElvenDB 进行批准。在你批准前不会发送或修改任何内容。';
+
+  @override
+  String aiDesignNote(String name) {
+    return 'ElvenAI 设计了“$name”，请在电脑上打开 ElvenDB 创建。';
+  }
+
+  @override
+  String get aiDesignNoteBare => 'ElvenAI 完成了一项设计，请在电脑上打开 ElvenDB 创建。';
+
+  @override
+  String get aiCopy => '复制';
+
+  @override
+  String get aiGood => '回答得好';
+
+  @override
+  String get aiBad => '回答得不好';
+
+  @override
+  String get aiSourceUnnamed => '未命名记录';
+
+  @override
+  String aiOwedAdmin(String amount) {
+    return '你的账户有未结清的使用费用（$amount）。充值后即可继续使用 ElvenAI。';
+  }
+
+  @override
+  String aiOwedMember(String amount) {
+    return '你所在的组织有未结清的使用费用（$amount）。请联系管理员充值。';
+  }
+
+  @override
+  String get aiNoBalanceAdmin => '本月免费的 ElvenAI 用量已用完，且余额为零。充值后即可继续。';
+
+  @override
+  String get aiNoBalanceMember => '你所在组织本月免费的 ElvenAI 用量已用完，且余额为零。请联系管理员充值。';
+
+  @override
+  String get aiSpendLimitAdmin => '你已达到每月令牌限制及额外用量支出限制，下一个账单周期开始后即可继续使用。';
+
+  @override
+  String get aiSpendLimitMember => '你已达到每月令牌限制及所在组织的额外用量支出限制，下一个账单周期开始后即可继续使用。';
+
+  @override
+  String get aiLimitAdmin => '你已达到每月令牌限制。请在设置中启用额外用量以继续。';
+
+  @override
+  String get aiLimitMember => '你已达到每月令牌限制。请联系管理员启用额外用量。';
+
+  @override
+  String get aiBilledAdmin => '本月免费额度已用完，后续消息将按套餐计费。';
+
+  @override
+  String get aiBilledMember => '本月免费额度已用完，后续消息将计入你所在组织的账单。';
+
+  @override
+  String get aiLinkFailed => '无法打开链接';
+
+  @override
+  String get hrMyProfile => '我的档案';
+
+  @override
+  String get hrMyPayslips => '我的工资单';
+
+  @override
+  String get hrProfileSub => '资料、假期与考勤';
+
+  @override
+  String get hrPayslipsSub => '每月工资明细';
+
+  @override
+  String get hrAtWork => '我的工作';
+
+  @override
+  String get hrPayslip => '工资单';
+
+  @override
+  String get hrPayslips => '工资单';
+
+  @override
+  String get hrNetPay => '实发工资';
+
+  @override
+  String get hrLatestNet => '最近实发';
+
+  @override
+  String get hrPayDay => '发薪日';
+
+  @override
+  String get hrPaidOn => '发放日期';
+
+  @override
+  String hrPaidDate(String date) {
+    return '$date发放';
+  }
+
+  @override
+  String hrPayDayOn(String date) {
+    return '$date发薪';
+  }
+
+  @override
+  String get hrNoPayslips => '暂无工资单';
+
+  @override
+  String get hrNoPayslipsSub => '人事批准发薪后，工资单会显示在这里。';
+
+  @override
+  String get hrPayNoAccess => '工资单由人事保管';
+
+  @override
+  String get hrPayNoAccessSub => '如需查看，请联系管理员开通权限。';
+
+  @override
+  String get hrNotLinked => '尚未关联员工';
+
+  @override
+  String get hrHideAmounts => '隐藏金额';
+
+  @override
+  String get hrShowAmounts => '显示金额';
+
+  @override
+  String get hrEarnings => '收入';
+
+  @override
+  String get hrBasicPay => '基本工资';
+
+  @override
+  String get hrGross => '应发';
+
+  @override
+  String get hrGrossPay => '应发合计';
+
+  @override
+  String get hrDeductions => '扣款';
+
+  @override
+  String get hrTotalDeductions => '扣款合计';
+
+  @override
+  String get hrEmployerPaid => '单位缴纳';
+
+  @override
+  String get hrEmployerTotal => '合计';
+
+  @override
+  String get hrEmployerNote => '由单位承担，不从工资中扣除。';
+
+  @override
+  String hrTakeHome(int percent) {
+    return '实发占应发的 $percent%';
+  }
+
+  @override
+  String get hrNotes => '备注';
+
+  @override
+  String get hrNewer => '较新';
+
+  @override
+  String get hrOlder => '较早';
+
+  @override
+  String get hrStatusPaid => '已发放';
+
+  @override
+  String get hrStatusDraft => '草稿';
+
+  @override
+  String hrPayslipReady(String period) {
+    return '$period 工资单已出';
+  }
+
+  @override
+  String get hrFullTime => '全职';
+
+  @override
+  String get hrPartTime => '兼职';
+
+  @override
+  String get hrContractor => '外部合作';
+
+  @override
+  String get hrIntern => '实习';
+
+  @override
+  String get hrPermanent => '无固定期限';
+
+  @override
+  String get hrFixedTerm => '固定期限';
+
+  @override
+  String get hrProbation => '试用期';
+
+  @override
+  String get hrMonthly => '每月';
+
+  @override
+  String get hrBiweekly => '每两周';
+
+  @override
+  String get hrWeekly => '每周';
+
+  @override
+  String get hrAttPresent => '出勤';
+
+  @override
+  String get hrAttLate => '迟到';
+
+  @override
+  String get hrAttAbsent => '缺勤';
+
+  @override
+  String get hrAttLeave => '请假';
+
+  @override
+  String get hrAttRemote => '远程';
+
+  @override
+  String get hrAttHoliday => '假日';
+
+  @override
+  String get hrDepartment => '部门';
+
+  @override
+  String get hrEmployeeNo => '工号';
+
+  @override
+  String get hrWithUs => '司龄';
+
+  @override
+  String hrServedYM(int y, int m) {
+    return '$y 年 $m 个月';
+  }
+
+  @override
+  String hrServedY(int y) {
+    return '$y 年';
+  }
+
+  @override
+  String hrServedM(int m) {
+    return '$m 个月';
+  }
+
+  @override
+  String get hrWork => '工作信息';
+
+  @override
+  String get hrManager => '直属上级';
+
+  @override
+  String get hrEmployment => '用工类型';
+
+  @override
+  String get hrWorkMode => '办公方式';
+
+  @override
+  String get hrOnSite => '现场办公';
+
+  @override
+  String get hrRemote => '远程办公';
+
+  @override
+  String get hrHired => '入职日期';
+
+  @override
+  String get hrAttendanceMonth => '本月考勤';
+
+  @override
+  String get hrNoAttendance => '本月暂无考勤记录。';
+
+  @override
+  String get hrContract => '合同';
+
+  @override
+  String get hrContractType => '合同类型';
+
+  @override
+  String get hrContractTerm => '合同期限';
+
+  @override
+  String hrSince(String date) {
+    return '自$date起';
+  }
+
+  @override
+  String get hrPayFrequency => '发薪周期';
+
+  @override
+  String get hrEnded => '已结束';
+
+  @override
+  String get hrPersonal => '个人信息';
+
+  @override
+  String get hrPersonalNote => '仅本人和人事可见。';
+
+  @override
+  String get hrPersonalNoteHr => '因你负责人事档案而可见。';
+
+  @override
+  String get hrDob => '出生日期';
+
+  @override
+  String get hrGender => '性别';
+
+  @override
+  String get hrMale => '男';
+
+  @override
+  String get hrFemale => '女';
+
+  @override
+  String get hrNationalId => '身份证';
+
+  @override
+  String get hrPassport => '护照';
+
+  @override
+  String get hrIdNumber => '证件号码';
+
+  @override
+  String get hrAddress => '住址';
+
+  @override
+  String hrDaysLeftOf(String total) {
+    return '天，共 $total 天';
+  }
+
+  @override
+  String get hrDaysTaken => '天已休';
+
+  @override
+  String hrAwayUntil(String day) {
+    return '休假至$day';
+  }
+
+  @override
+  String hrCopy(String text) {
+    return '复制 $text';
+  }
 }

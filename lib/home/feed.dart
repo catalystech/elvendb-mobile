@@ -12,6 +12,8 @@ import 'package:elvendb/apps/hr/checkin.dart';
 import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/self.dart';
+import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/apps/projects/data.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 
@@ -90,6 +92,7 @@ class HomeFeed {
     this.loans = const [],
     this.approvals = const [],
     this.money,
+    this.payslip,
     this.failed = false,
   });
 
@@ -105,6 +108,20 @@ class HomeFeed {
   /// installed or the person's role does not show them loans.
   final Money? money;
 
+  /// The person's newest payslip, while they have not opened it yet.
+  final Payslip? payslip;
+
+  /// The feed with its payslip notice set to [slip]: gone once read.
+  HomeFeed withPayslip(Payslip? slip) => HomeFeed(
+    asks: asks,
+    due: due,
+    loans: loans,
+    approvals: approvals,
+    money: money,
+    payslip: slip,
+    failed: failed,
+  );
+
   /// The feed with [ask] answered and gone.
   HomeFeed without(LeaveAsk ask) => HomeFeed(
     asks: [
@@ -115,6 +132,7 @@ class HomeFeed {
     loans: loans,
     approvals: approvals,
     money: money,
+    payslip: payslip,
     failed: failed,
   );
 
@@ -154,7 +172,12 @@ class HomeFeed {
     var due = <DueTask>[];
     Money? money;
     var approvals = <Loan>[];
+    Payslip? payslip;
     final central = Core.instance.central;
+    // Asked for now and gathered at the end, so the rest does not wait
+    // on it. Quiet: a payslip that cannot be read is no fault of the
+    // feed.
+    final news = central.appInstalled(Hr.appId) ? SelfRepo.fresh() : null;
     if (central.appInstalled(Hr.appId)) {
       try {
         asks = await _leaveAsks();
@@ -187,12 +210,14 @@ class HomeFeed {
         failed = true;
       }
     }
+    payslip = await news;
     return HomeFeed(
       asks: asks,
       due: due,
       loans: notes(money, fxNow()),
       approvals: approvals,
       money: money,
+      payslip: payslip,
       failed: failed,
     );
   }

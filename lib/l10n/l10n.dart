@@ -2505,6 +2505,1056 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Who is paying couldn\'t be read from the loan\'s account, so nothing was sent. Record the payment on the desktop.'**
   String get finPayUnable;
+
+  /// No description provided for @elvenAi.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenAI'**
+  String get elvenAi;
+
+  /// No description provided for @aiHeroLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your records, tasks and files, in your own words.'**
+  String get aiHeroLine;
+
+  /// No description provided for @aiAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask anything'**
+  String get aiAsk;
+
+  /// No description provided for @aiNewChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get aiNewChat;
+
+  /// No description provided for @aiNoChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing asked yet'**
+  String get aiNoChats;
+
+  /// No description provided for @aiNoChatsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What you ask is kept here, on this phone only.'**
+  String get aiNoChatsSub;
+
+  /// No description provided for @aiKeptHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on this phone only. The {count} most recent are held.'**
+  String aiKeptHere(int count);
+
+  /// No description provided for @aiSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search conversations'**
+  String get aiSearch;
+
+  /// No description provided for @aiYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get aiYesterday;
+
+  /// No description provided for @aiLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get aiLastWeek;
+
+  /// No description provided for @aiEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get aiEarlier;
+
+  /// No description provided for @aiRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this conversation'**
+  String get aiRenameTitle;
+
+  /// No description provided for @aiDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this conversation?'**
+  String get aiDeleteTitle;
+
+  /// No description provided for @aiDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'It is removed from this phone and cannot be brought back.'**
+  String get aiDeleteAsk;
+
+  /// No description provided for @aiUsageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {total} free questions asked this month'**
+  String aiUsageFree(int used, int total);
+
+  /// No description provided for @aiUsageOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s free questions are used up'**
+  String get aiUsageOver;
+
+  /// No description provided for @aiGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you\nlike to know?'**
+  String get aiGreeting;
+
+  /// No description provided for @aiGreetingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenAI reads what you are allowed to see, and nothing more.'**
+  String get aiGreetingSub;
+
+  /// No description provided for @aiSuggestion1.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise what changed in my data this week'**
+  String get aiSuggestion1;
+
+  /// No description provided for @aiSuggestion2.
+  ///
+  /// In en, this message translates to:
+  /// **'Which records need attention today?'**
+  String get aiSuggestion2;
+
+  /// No description provided for @aiSuggestion3.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the top 10 records by amount'**
+  String get aiSuggestion3;
+
+  /// No description provided for @aiSuggestion4.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain how my tables are linked'**
+  String get aiSuggestion4;
+
+  /// No description provided for @aiDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenAI isn\'t human. It can make mistakes, so double-check it.'**
+  String get aiDisclaimer;
+
+  /// No description provided for @aiStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'You stopped this response'**
+  String get aiStopped;
+
+  /// No description provided for @aiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, I am not able to provide a response at the moment.'**
+  String get aiFailed;
+
+  /// No description provided for @aiFaultAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenAI didn\'t accept your sign-in. Sign out and in again.'**
+  String get aiFaultAuth;
+
+  /// No description provided for @aiFaultNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost. Check your network and try again.'**
+  String get aiFaultNetwork;
+
+  /// No description provided for @aiFaultGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This answer is no longer kept. Ask again.'**
+  String get aiFaultGone;
+
+  /// No description provided for @aiFaultUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage fees are owed. Top up to continue.'**
+  String get aiFaultUsage;
+
+  /// No description provided for @aiThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get aiThinking;
+
+  /// No description provided for @aiReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get aiReconnecting;
+
+  /// No description provided for @aiCompacting.
+  ///
+  /// In en, this message translates to:
+  /// **'Compacting our conversation so we can keep chatting…'**
+  String get aiCompacting;
+
+  /// No description provided for @aiCompacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory snapshot ready. Resuming conversation…'**
+  String get aiCompacted;
+
+  /// No description provided for @aiWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the reply…'**
+  String get aiWriting;
+
+  /// No description provided for @aiPlanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} steps'**
+  String aiPlanProgress(int done, int total);
+
+  /// No description provided for @aiActions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 action} other{{count} actions}}'**
+  String aiActions(int count);
+
+  /// No description provided for @aiStepSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching {table}…'**
+  String aiStepSearching(String table);
+
+  /// No description provided for @aiStepSearched.
+  ///
+  /// In en, this message translates to:
+  /// **'Searched {table}'**
+  String aiStepSearched(String table);
+
+  /// No description provided for @aiStepCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting {table}…'**
+  String aiStepCounting(String table);
+
+  /// No description provided for @aiStepCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted {table}'**
+  String aiStepCounted(String table);
+
+  /// No description provided for @aiStepExploring.
+  ///
+  /// In en, this message translates to:
+  /// **'Following links from {table}…'**
+  String aiStepExploring(String table);
+
+  /// No description provided for @aiStepExplored.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed links from {table}'**
+  String aiStepExplored(String table);
+
+  /// No description provided for @aiStepOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening a file…'**
+  String get aiStepOpening;
+
+  /// No description provided for @aiStepOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {name}'**
+  String aiStepOpened(String name);
+
+  /// No description provided for @aiStepMakingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the report {name}…'**
+  String aiStepMakingPdf(String name);
+
+  /// No description provided for @aiStepMadePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Made the report {name}'**
+  String aiStepMadePdf(String name);
+
+  /// No description provided for @aiStepMakingDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the deck {name}…'**
+  String aiStepMakingDeck(String name);
+
+  /// No description provided for @aiStepMadeDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Made the deck {name}'**
+  String aiStepMadeDeck(String name);
+
+  /// No description provided for @aiStepTotalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out totals in {table}…'**
+  String aiStepTotalling(String table);
+
+  /// No description provided for @aiStepTotalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out totals in {table}'**
+  String aiStepTotalled(String table);
+
+  /// No description provided for @aiStepMakingSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the spreadsheet {name}…'**
+  String aiStepMakingSheet(String name);
+
+  /// No description provided for @aiStepMadeSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Made the spreadsheet {name}'**
+  String aiStepMadeSheet(String name);
+
+  /// No description provided for @aiStepDrafting.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafting an action for {table}…'**
+  String aiStepDrafting(String table);
+
+  /// No description provided for @aiStepDrafted.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafted an action for {table}'**
+  String aiStepDrafted(String table);
+
+  /// No description provided for @aiStepDesigning.
+  ///
+  /// In en, this message translates to:
+  /// **'Designing {name}…'**
+  String aiStepDesigning(String name);
+
+  /// No description provided for @aiStepDesigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Designed {name}'**
+  String aiStepDesigned(String name);
+
+  /// No description provided for @aiStepRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String aiStepRecords(int count);
+
+  /// No description provided for @aiStepPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String aiStepPages(int count);
+
+  /// No description provided for @aiStepSlides.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 slide} other{{count} slides}}'**
+  String aiStepSlides(int count);
+
+  /// No description provided for @aiStepFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'didn\'t work'**
+  String get aiStepFailed;
+
+  /// No description provided for @aiProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get aiProgress;
+
+  /// No description provided for @aiPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get aiPlan;
+
+  /// No description provided for @aiDid.
+  ///
+  /// In en, this message translates to:
+  /// **'What it did'**
+  String get aiDid;
+
+  /// No description provided for @aiMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Files it made'**
+  String get aiMade;
+
+  /// No description provided for @aiSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get aiSources;
+
+  /// No description provided for @aiShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String aiShowAll(int count);
+
+  /// No description provided for @aiShowFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get aiShowFewer;
+
+  /// No description provided for @aiChartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A chart, {title}, goes with this answer. Open ElvenDB on your computer to see it.'**
+  String aiChartNote(String title);
+
+  /// No description provided for @aiChartNoteBare.
+  ///
+  /// In en, this message translates to:
+  /// **'A chart goes with this answer. Open ElvenDB on your computer to see it.'**
+  String get aiChartNoteBare;
+
+  /// No description provided for @aiActionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ElvenDB on your computer to approve this. Nothing is sent or changed until you do.'**
+  String get aiActionNote;
+
+  /// No description provided for @aiDesignNote.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenAI designed {name}. Open ElvenDB on your computer to create it.'**
+  String aiDesignNote(String name);
+
+  /// No description provided for @aiDesignNoteBare.
+  ///
+  /// In en, this message translates to:
+  /// **'ElvenAI drew up a design. Open ElvenDB on your computer to create it.'**
+  String get aiDesignNoteBare;
+
+  /// No description provided for @aiCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get aiCopy;
+
+  /// No description provided for @aiGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good answer'**
+  String get aiGood;
+
+  /// No description provided for @aiBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad answer'**
+  String get aiBad;
+
+  /// No description provided for @aiSourceUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed record'**
+  String get aiSourceUnnamed;
+
+  /// No description provided for @aiOwedAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has outstanding usage fees ({amount}). Top up to continue using ElvenAI.'**
+  String aiOwedAdmin(String amount);
+
+  /// No description provided for @aiOwedMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Your organization has outstanding usage fees ({amount}). Contact your administrator to top up.'**
+  String aiOwedMember(String amount);
+
+  /// No description provided for @aiNoBalanceAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used this month\'s free ElvenAI usage and your balance is empty. Top up to continue.'**
+  String get aiNoBalanceAdmin;
+
+  /// No description provided for @aiNoBalanceMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Your organization\'s free ElvenAI usage for this month is used up and its balance is empty. Contact your administrator to top up.'**
+  String get aiNoBalanceMember;
+
+  /// No description provided for @aiSpendLimitAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached your monthly token limit and spending limit. Your access will resume next billing cycle.'**
+  String get aiSpendLimitAdmin;
+
+  /// No description provided for @aiSpendLimitMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached your monthly token limit and your organization\'s Extra Usage spending limit. Your access will resume next billing cycle.'**
+  String get aiSpendLimitMember;
+
+  /// No description provided for @aiLimitAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached your monthly token limit. Enable Extra Usage in your settings to continue.'**
+  String get aiLimitAdmin;
+
+  /// No description provided for @aiLimitMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached your monthly token limit. Contact your administrator to enable Extra Usage.'**
+  String get aiLimitMember;
+
+  /// No description provided for @aiBilledAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used up this month\'s free quota. Additional messages are now billed to your plan.'**
+  String get aiBilledAdmin;
+
+  /// No description provided for @aiBilledMember.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s free quota has been used up. Additional messages will be billed to your organization.'**
+  String get aiBilledMember;
+
+  /// No description provided for @aiLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link'**
+  String get aiLinkFailed;
+
+  /// No description provided for @hrMyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get hrMyProfile;
+
+  /// No description provided for @hrMyPayslips.
+  ///
+  /// In en, this message translates to:
+  /// **'My payslips'**
+  String get hrMyPayslips;
+
+  /// No description provided for @hrProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Details, leave and attendance'**
+  String get hrProfileSub;
+
+  /// No description provided for @hrPayslipsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pay, month by month'**
+  String get hrPayslipsSub;
+
+  /// No description provided for @hrAtWork.
+  ///
+  /// In en, this message translates to:
+  /// **'At work'**
+  String get hrAtWork;
+
+  /// No description provided for @hrPayslip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslip'**
+  String get hrPayslip;
+
+  /// No description provided for @hrPayslips.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslips'**
+  String get hrPayslips;
+
+  /// No description provided for @hrNetPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Net pay'**
+  String get hrNetPay;
+
+  /// No description provided for @hrLatestNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest net pay'**
+  String get hrLatestNet;
+
+  /// No description provided for @hrPayDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay day'**
+  String get hrPayDay;
+
+  /// No description provided for @hrPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get hrPaidOn;
+
+  /// No description provided for @hrPaidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String hrPaidDate(String date);
+
+  /// No description provided for @hrPayDayOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay day {date}'**
+  String hrPayDayOn(String date);
+
+  /// No description provided for @hrNoPayslips.
+  ///
+  /// In en, this message translates to:
+  /// **'No payslips yet'**
+  String get hrNoPayslips;
+
+  /// No description provided for @hrNoPayslipsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'They appear here once HR has approved a pay run.'**
+  String get hrNoPayslipsSub;
+
+  /// No description provided for @hrPayNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payslips are kept by HR'**
+  String get hrPayNoAccess;
+
+  /// No description provided for @hrPayNoAccessSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your administrator for access.'**
+  String get hrPayNoAccessSub;
+
+  /// No description provided for @hrNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked yet'**
+  String get hrNotLinked;
+
+  /// No description provided for @hrHideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hrHideAmounts;
+
+  /// No description provided for @hrShowAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get hrShowAmounts;
+
+  /// No description provided for @hrEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get hrEarnings;
+
+  /// No description provided for @hrBasicPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic pay'**
+  String get hrBasicPay;
+
+  /// No description provided for @hrGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross'**
+  String get hrGross;
+
+  /// No description provided for @hrGrossPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross pay'**
+  String get hrGrossPay;
+
+  /// No description provided for @hrDeductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions'**
+  String get hrDeductions;
+
+  /// No description provided for @hrTotalDeductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Total deductions'**
+  String get hrTotalDeductions;
+
+  /// No description provided for @hrEmployerPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by your employer'**
+  String get hrEmployerPaid;
+
+  /// No description provided for @hrEmployerTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get hrEmployerTotal;
+
+  /// No description provided for @hrEmployerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on top of your pay, not taken from it.'**
+  String get hrEmployerNote;
+
+  /// No description provided for @hrTakeHome.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of gross comes home'**
+  String hrTakeHome(int percent);
+
+  /// No description provided for @hrNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get hrNotes;
+
+  /// No description provided for @hrNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer'**
+  String get hrNewer;
+
+  /// No description provided for @hrOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get hrOlder;
+
+  /// No description provided for @hrStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get hrStatusPaid;
+
+  /// No description provided for @hrStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get hrStatusDraft;
+
+  /// No description provided for @hrPayslipReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{period} payslip is ready'**
+  String hrPayslipReady(String period);
+
+  /// No description provided for @hrFullTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-time'**
+  String get hrFullTime;
+
+  /// No description provided for @hrPartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-time'**
+  String get hrPartTime;
+
+  /// No description provided for @hrContractor.
+  ///
+  /// In en, this message translates to:
+  /// **'Contractor'**
+  String get hrContractor;
+
+  /// No description provided for @hrIntern.
+  ///
+  /// In en, this message translates to:
+  /// **'Intern'**
+  String get hrIntern;
+
+  /// No description provided for @hrPermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get hrPermanent;
+
+  /// No description provided for @hrFixedTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed term'**
+  String get hrFixedTerm;
+
+  /// No description provided for @hrProbation.
+  ///
+  /// In en, this message translates to:
+  /// **'Probation'**
+  String get hrProbation;
+
+  /// No description provided for @hrMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get hrMonthly;
+
+  /// No description provided for @hrBiweekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every two weeks'**
+  String get hrBiweekly;
+
+  /// No description provided for @hrWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get hrWeekly;
+
+  /// No description provided for @hrAttPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'present'**
+  String get hrAttPresent;
+
+  /// No description provided for @hrAttLate.
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get hrAttLate;
+
+  /// No description provided for @hrAttAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'absent'**
+  String get hrAttAbsent;
+
+  /// No description provided for @hrAttLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'on leave'**
+  String get hrAttLeave;
+
+  /// No description provided for @hrAttRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'remote'**
+  String get hrAttRemote;
+
+  /// No description provided for @hrAttHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'holiday'**
+  String get hrAttHoliday;
+
+  /// No description provided for @hrDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get hrDepartment;
+
+  /// No description provided for @hrEmployeeNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee no.'**
+  String get hrEmployeeNo;
+
+  /// No description provided for @hrWithUs.
+  ///
+  /// In en, this message translates to:
+  /// **'With us'**
+  String get hrWithUs;
+
+  /// No description provided for @hrServedYM.
+  ///
+  /// In en, this message translates to:
+  /// **'{y} yr {m} mo'**
+  String hrServedYM(int y, int m);
+
+  /// No description provided for @hrServedY.
+  ///
+  /// In en, this message translates to:
+  /// **'{y, plural, =1{1 year} other{{y} years}}'**
+  String hrServedY(int y);
+
+  /// No description provided for @hrServedM.
+  ///
+  /// In en, this message translates to:
+  /// **'{m, plural, =1{1 month} other{{m} months}}'**
+  String hrServedM(int m);
+
+  /// No description provided for @hrWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get hrWork;
+
+  /// No description provided for @hrManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get hrManager;
+
+  /// No description provided for @hrEmployment.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment'**
+  String get hrEmployment;
+
+  /// No description provided for @hrWorkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Works'**
+  String get hrWorkMode;
+
+  /// No description provided for @hrOnSite.
+  ///
+  /// In en, this message translates to:
+  /// **'On site'**
+  String get hrOnSite;
+
+  /// No description provided for @hrRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remotely'**
+  String get hrRemote;
+
+  /// No description provided for @hrHired.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired'**
+  String get hrHired;
+
+  /// No description provided for @hrAttendanceMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance this month'**
+  String get hrAttendanceMonth;
+
+  /// No description provided for @hrNoAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded this month.'**
+  String get hrNoAttendance;
+
+  /// No description provided for @hrContract.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get hrContract;
+
+  /// No description provided for @hrContractType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get hrContractType;
+
+  /// No description provided for @hrContractTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Term'**
+  String get hrContractTerm;
+
+  /// No description provided for @hrSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String hrSince(String date);
+
+  /// No description provided for @hrPayFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get hrPayFrequency;
+
+  /// No description provided for @hrEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get hrEnded;
+
+  /// No description provided for @hrPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get hrPersonal;
+
+  /// No description provided for @hrPersonalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and HR can see this.'**
+  String get hrPersonalNote;
+
+  /// No description provided for @hrPersonalNoteHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to you because you manage people\'s records.'**
+  String get hrPersonalNoteHr;
+
+  /// No description provided for @hrDob.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get hrDob;
+
+  /// No description provided for @hrGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get hrGender;
+
+  /// No description provided for @hrMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get hrMale;
+
+  /// No description provided for @hrFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get hrFemale;
+
+  /// No description provided for @hrNationalId.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID'**
+  String get hrNationalId;
+
+  /// No description provided for @hrPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get hrPassport;
+
+  /// No description provided for @hrIdNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'ID number'**
+  String get hrIdNumber;
+
+  /// No description provided for @hrAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get hrAddress;
+
+  /// No description provided for @hrDaysLeftOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total} days left'**
+  String hrDaysLeftOf(String total);
+
+  /// No description provided for @hrDaysTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'days taken'**
+  String get hrDaysTaken;
+
+  /// No description provided for @hrAwayUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Away until {day}'**
+  String hrAwayUntil(String day);
+
+  /// No description provided for @hrCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {text}'**
+  String hrCopy(String text);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

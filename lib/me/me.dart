@@ -1,9 +1,17 @@
 // Me: who is signed in, the workspace they are in, then settings as rows.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/hr/payslips_page.dart';
+import 'package:elvendb/apps/hr/person_page.dart';
+import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/base/files_page.dart';
 import 'package:elvendb/base/tables_page.dart';
+import 'package:elvendb/chat/chats_page.dart';
+import 'package:elvendb/chat/usage.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
+import 'package:elvendb/dev/demo_chat.dart';
+import 'package:elvendb/dev/demo_hr.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
@@ -37,6 +45,37 @@ class MePage extends StatelessWidget {
 
   static const _languages = [('en', 'English'), ('zh', '中文')];
 
+  // What the demo's ElvenAI row shows, and what its sheet says.
+  static const _usages = [
+    (DemoUsage.free, 'Free', 'Free questions left'),
+    (DemoUsage.billed, 'Billed', 'Free ones used up, billed as extra'),
+    (DemoUsage.blocked, 'Blocked', 'Blocked, as someone not the admin'),
+  ];
+
+  /// Demo only: how much of the month's ElvenAI is used, so the chat
+  /// can be seen each way.
+  Future<void> _pickUsage(BuildContext context) async {
+    final d = Deck.of(context);
+    final got = await deckSheet<DemoUsage>(
+      context,
+      (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (value, _, label) in _usages)
+            DeckRow(
+              title: label,
+              trailing: value == DemoChat.mode
+                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
+                  : null,
+              onTap: () => Navigator.pop(context, value),
+            ),
+        ],
+      ),
+    );
+    if (got != null) DemoChat.setMode(got);
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
@@ -47,6 +86,8 @@ class MePage extends StatelessWidget {
     final lang = core.locale.languageCode == 'zh' ? 'zh' : 'en';
     final red = dark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626);
     final apps = kDemo ? (Demo.base ? 0 : 3) : core.container.apps.length;
+    final ai = ChatUsage.offered;
+    final hr = hasApp(Hr.appId);
 
     Widget section(String text) => Padding(
       padding: const EdgeInsets.only(top: 22, bottom: 6),
@@ -73,7 +114,18 @@ class MePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          Center(child: PersonDisc(name: me?.displayName ?? '', size: 96)),
+          Center(
+            child: hr
+                ? Semantics(
+                    button: true,
+                    label: s.hrMyProfile,
+                    child: Tap(
+                      onTap: () => openMyProfile(context),
+                      child: PersonDisc(name: me?.displayName ?? '', size: 96),
+                    ),
+                  )
+                : PersonDisc(name: me?.displayName ?? '', size: 96),
+          ),
           const SizedBox(height: 16),
           Text(
             me?.displayName ?? '',
@@ -144,10 +196,32 @@ class MePage extends StatelessWidget {
               ],
             ),
           ),
+          // Who the person is at work, and what they are paid.
+          if (hr) ...[
+            section(s.hrAtWork),
+            _Row(
+              icon: Iconsax.personalcard_outline,
+              title: s.hrMyProfile,
+              onTap: () => openMyProfile(context),
+            ),
+            // Not offered to a role that may not read payslips.
+            if (SelfRepo.access.payslips)
+              _Row(
+                icon: Iconsax.receipt_item_outline,
+                title: s.hrMyPayslips,
+                onTap: () => openMyPayslips(context),
+              ),
+          ],
           // With apps installed the bar goes to them, so the workspace's
           // own tables and files are reached from here.
+          if (apps > 0 || ai) section(s.workspace),
+          if (ai)
+            _Row(
+              icon: Iconsax.magic_star_outline,
+              title: s.elvenAi,
+              onTap: () => openElvenAI(context),
+            ),
           if (apps > 0) ...[
-            section(s.workspace),
             _Row(
               icon: Iconsax.grid_1_outline,
               title: s.tables,
@@ -190,6 +264,22 @@ class MePage extends StatelessWidget {
               icon: Iconsax.location_outline,
               title: 'Demo: away from the office',
               trailing: DeckSwitch(value: Demo.away, onChanged: Demo.setAway),
+            ),
+          if (kDemo && !Demo.base)
+            _Row(
+              icon: Iconsax.lock_1_outline,
+              title: 'Demo: self-service role',
+              trailing: DeckSwitch(
+                value: DemoHr.limited,
+                onChanged: DemoHr.setLimited,
+              ),
+            ),
+          if (kDemo)
+            _Row(
+              icon: Iconsax.magic_star_outline,
+              title: 'Demo: ElvenAI',
+              value: _usages.firstWhere((x) => x.$1 == DemoChat.mode).$2,
+              onTap: () => _pickUsage(context),
             ),
           section(s.about),
           _Row(

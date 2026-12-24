@@ -9,6 +9,7 @@ import 'package:elvendb/apis/central.dart';
 import 'package:elvendb/apps/helpers/permission_resolver.dart';
 import 'package:elvendb/base/files_repo.dart';
 import 'package:elvendb/base/tables_repo.dart';
+import 'package:elvendb/chat/talk.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/models/api.dart';
 import 'package:elvendb/models/app.dart' show I18nOption;
@@ -237,6 +238,7 @@ class Core with ChangeNotifier {
     permissionsFailed = false;
     TablesRepo.forget();
     FilesRepo.forget();
+    ChatBook.forget();
     notifyListeners();
   }
 

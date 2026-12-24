@@ -5,6 +5,8 @@ import 'package:elvendb/apps/finaxt/loan_page.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/payslip_page.dart';
+import 'package:elvendb/apps/hr/self_parts.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/apps/projects/task_page.dart';
 import 'package:elvendb/home/feed.dart';
@@ -28,7 +30,8 @@ class InboxPage extends StatelessWidget {
         feed.asks.isEmpty &&
         feed.due.isEmpty &&
         feed.loans.isEmpty &&
-        feed.approvals.isEmpty;
+        feed.approvals.isEmpty &&
+        feed.payslip == null;
 
     Widget mark(IconData icon, String appId) => Container(
       width: 44,
@@ -93,6 +96,15 @@ class InboxPage extends StatelessWidget {
                   deckRoute(
                     builder: (_) => LoanPage(loanId: l.id, loan: l),
                   ),
+                ),
+              ),
+            if (feed.payslip case final slip?)
+              DeckRow(
+                leading: mark(Iconsax.receipt_item_outline, Hr.appId),
+                title: s.hrPayslipReady(payPeriod(context, slip)),
+                subtitle: payWhen(context, slip),
+                onTap: () => Navigator.of(context).pushReplacement(
+                  deckRoute(builder: (_) => PayslipPage(slip: slip)),
                 ),
               ),
             for (final t in feed.due)

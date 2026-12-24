@@ -12,8 +12,11 @@ import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/base_board.dart';
 import 'package:elvendb/base/tables_repo.dart';
+import 'package:elvendb/chat/chats_page.dart';
+import 'package:elvendb/chat/usage.dart';
 import 'package:elvendb/apps/hr/leave_actions.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
+import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/apps/hr/people_page.dart';
 import 'package:elvendb/apps/hr/people_repo.dart';
 import 'package:elvendb/apps/projects/work_page.dart' show workToday;
@@ -47,6 +50,10 @@ class _HomePageState extends State<HomePage> {
   People? _people;
   Work? _work;
   String? _busyId;
+
+  // Needs you shows its first few; the rest open on request.
+  static const _fewNeeds = 5;
+  bool _allNeeds = false;
   bool _clocking = false;
   int _at = 0;
   String? _deciding;
@@ -58,11 +65,24 @@ class _HomePageState extends State<HomePage> {
     // A payment or an approval made on another page moves what Home
     // says about loans.
     MoneyRepo.changes.addListener(_load);
+    SelfRepo.changes.addListener(_payslipNews);
+  }
+
+  /// A payslip that has been opened is no longer news: the bell and
+  /// the notifications drop it without the whole feed being read again.
+  Future<void> _payslipNews() async {
+    final asked = _asked;
+    final slip = await SelfRepo.fresh();
+    final feed = _feed;
+    if (!mounted || asked != _asked || feed == null) return;
+    if (slip?.id == feed.payslip?.id) return;
+    setState(() => _feed = feed.withPayslip(slip));
   }
 
   @override
   void dispose() {
     MoneyRepo.changes.removeListener(_load);
+    SelfRepo.changes.removeListener(_payslipNews);
     super.dispose();
   }
 
@@ -303,6 +323,20 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     const SizedBox(width: 12),
+                    // ElvenAI, for those whose plan and role include it.
+                    if (ChatUsage.offered) ...[
+                      RoundAction(
+                        label: s.elvenAi,
+                        size: _Bell.size,
+                        onPressed: () => openElvenAI(context),
+                        child: Icon(
+                          Iconsax.magic_star_outline,
+                          size: 22,
+                          color: d.ink,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     if (feed != null)
                       _Bell(
                         label: s.notifications,
@@ -310,7 +344,8 @@ class _HomePageState extends State<HomePage> {
                             feed.asks.isNotEmpty ||
                             feed.due.isNotEmpty ||
                             feed.loans.isNotEmpty ||
-                            feed.approvals.isNotEmpty,
+                            feed.approvals.isNotEmpty ||
+                            feed.payslip != null,
                         onPressed: () => Navigator.of(context).push(
                           deckRoute(builder: (_) => InboxPage(feed: feed)),
                         ),
@@ -498,7 +533,9 @@ class _HomePageState extends State<HomePage> {
                             alignment: Alignment.topCenter,
                             child: Column(
                               children: [
-                                for (final a in feed.asks)
+                                for (final a in feed.asks.take(
+                                  _allNeeds ? feed.asks.length : _fewNeeds,
+                                ))
                                   _AskRow(
                                     key: ValueKey(a.id),
                                     ask: a,
@@ -508,11 +545,60 @@ class _HomePageState extends State<HomePage> {
                                     locked: _deciding != null,
                                     onDecide: (ok) => _decide(a, ok),
                                   ),
-                                for (final l in feed.approvals)
+                                for (final l in feed.approvals.take(
+                                  _allNeeds
+                                      ? feed.approvals.length
+                                      : (_fewNeeds - feed.asks.length).clamp(
+                                          0,
+                                          _fewNeeds,
+                                        ),
+                                ))
                                   _LoanAskRow(
                                     key: ValueKey('loan ${l.id}'),
                                     loan: l,
                                     onTap: () => _openLoan(l),
+                                  ),
+                                if (feed.asks.length + feed.approvals.length >
+                                    _fewNeeds)
+                                  Semantics(
+                                    button: true,
+                                    label: s.seeAll,
+                                    child: Tap(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () => setState(
+                                        () => _allNeeds = !_allNeeds,
+                                      ),
+                                      child: SizedBox(
+                                        height: 44,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            if (!_allNeeds) ...[
+                                              Text(
+                                                s.seeAll,
+                                                style: DeckText.small(d)
+                                                    .copyWith(
+                                                      fontSize: 13.5,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color: d.accent,
+                                                    ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ],
+                                            RotatedBox(
+                                              quarterTurns: _allNeeds ? 2 : 0,
+                                              child: Icon(
+                                                Iconsax.arrow_down_1_outline,
+                                                size: 16,
+                                                color: d.accent,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                   ),
                               ],
                             ),
