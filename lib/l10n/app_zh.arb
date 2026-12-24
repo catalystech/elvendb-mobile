@@ -351,6 +351,7 @@
   "finLoanOverdue": "{name} 的贷款已逾期",
   "finCopyNumber": "复制号码",
   "finNoVaults": "还没有金库",
+  "finSeeAllVaults": "查看全部 {n} 个",
   "finDueTodayAmount": "今天应还 {amount}",
   "finRepaid": "已还",
   "finDueSince": "到期日",

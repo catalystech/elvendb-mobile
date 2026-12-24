@@ -1329,6 +1329,11 @@ class SEn extends S {
   String get finNoVaults => 'No vaults yet';
 
   @override
+  String finSeeAllVaults(int n) {
+    return 'See all $n';
+  }
+
+  @override
   String finDueTodayAmount(String amount) {
     return '$amount due today';
   }

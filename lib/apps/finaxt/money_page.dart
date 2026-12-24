@@ -1,18 +1,19 @@
 // Money: today's collections on the slab, the loans that are late or
-// waiting, then what each vault holds, as cards to leaf through like
-// those in a wallet. A part the person's role may not see is not there.
+// waiting, then what each vault holds, as cards stacked like those in
+// a wallet. A part the person's role may not see is not there.
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/loans_page.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/finaxt/vault_page.dart';
+import 'package:elvendb/apps/finaxt/vault_stack.dart';
+import 'package:elvendb/apps/finaxt/vaults_page.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 
 class MoneyPage extends StatefulWidget {
@@ -29,6 +30,10 @@ class MoneyPageState extends State<MoneyPage> {
   /// Whose loans: null until the first read has chosen.
   bool? _everyone;
   int _asked = 0;
+
+  /// The vault whose card is open, for the page of all of them to
+  /// open on the same one.
+  String? _lifted;
 
   @override
   void initState() {
@@ -108,8 +113,6 @@ class MoneyPageState extends State<MoneyPage> {
         onRefresh: load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          // The vaults' cards run to the screen's edges; the rest keeps
-          // the page's margin.
           padding: const EdgeInsets.fromLTRB(0, 20, 0, 28),
           children: [
             Padding(
@@ -202,10 +205,16 @@ class MoneyPageState extends State<MoneyPage> {
                     ),
                   )
                 else
-                  _Wallet(
-                    vaults: vaults,
-                    onOpen: (vault, tone) =>
-                        _open(VaultPage(vault: vault, tone: tone)),
+                  inset(
+                    VaultStack(
+                      vaults: vaults,
+                      most: VaultPile.shown(vaults.length),
+                      onLift: (id) => _lifted = id,
+                      onOpen: (vault, tone) =>
+                          _open(VaultPage(vault: vault, tone: tone)),
+                      onAll: () =>
+                          _open(VaultsPage(vaults: vaults, open: _lifted)),
+                    ),
                   ),
               ],
             ],
@@ -480,346 +489,6 @@ class _Waiting extends StatelessWidget {
               const SizedBox(height: 6),
               Text(label, style: DeckText.small(d)),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The vaults as the cards of a wallet: one to a page, the next one
-/// showing at the edge, a drag settling on a card, and dots under them
-/// saying which of how many. One vault is simply its card.
-class _Wallet extends StatefulWidget {
-  const _Wallet({required this.vaults, required this.onOpen});
-
-  final List<Vault> vaults;
-  final void Function(Vault vault, int tone) onOpen;
-
-  @override
-  State<_Wallet> createState() => _WalletState();
-}
-
-class _WalletState extends State<_Wallet> {
-  static const _side = 20.0, _gap = 10.0, _peek = 22.0, _tall = 200.0;
-
-  /// More vaults than this are counted in figures rather than dots.
-  static const _dots = 10;
-
-  final _scroll = ScrollController();
-  double _step = 1;
-  int _at = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_moved);
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _moved() {
-    final p = _scroll.position;
-    // The last card rests against the right margin, short of a whole
-    // step, so the end of the row is the last card whatever the sum.
-    final at = p.pixels >= p.maxScrollExtent - 1
-        ? widget.vaults.length - 1
-        : (p.pixels / _step).round().clamp(0, widget.vaults.length - 1);
-    if (at == _at) return;
-    HapticFeedback.selectionClick();
-    setState(() => _at = at);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final d = Deck.of(context);
-    final vaults = widget.vaults;
-    final n = vaults.length;
-    final tones = vaultTones(vaults);
-    Widget card(int i) {
-      final tone = tones[vaults[i].id] ?? 0;
-      return _VaultCard(
-        vault: vaults[i],
-        tone: tone,
-        onTap: () => widget.onOpen(vaults[i], tone),
-      );
-    }
-
-    if (n == 1) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(_side, 0, _side, 14),
-        child: SizedBox(height: _tall, child: card(0)),
-      );
-    }
-    final at = _at.clamp(0, n - 1);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final wide = box.maxWidth - _side * 2 - _gap - _peek;
-        _step = wide + _gap;
-        return Column(
-          children: [
-            SizedBox(
-              // Room under the cards for the shadow they throw.
-              height: _tall + 26,
-              child: ScrollConfiguration(
-                // A mouse may drag the cards too, as a finger does.
-                behavior: ScrollConfiguration.of(context).copyWith(
-                  dragDevices: PointerDeviceKind.values.toSet(),
-                  scrollbars: false,
-                ),
-                child: ListView.separated(
-                  controller: _scroll,
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  physics: _Settle(_step),
-                  padding: const EdgeInsets.fromLTRB(_side, 0, _side, 26),
-                  itemCount: n,
-                  separatorBuilder: (_, _) => const SizedBox(width: _gap),
-                  itemBuilder: (context, i) =>
-                      SizedBox(width: wide, child: card(i)),
-                ),
-              ),
-            ),
-            Semantics(
-              label: '${at + 1} / $n',
-              child: ExcludeSemantics(
-                child: n > _dots
-                    ? Text(
-                        '${at + 1} / $n',
-                        style: DeckText.label(d).copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var i = 0; i < n; i++)
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              curve: Curves.easeOut,
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              width: i == at ? 18 : 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: i == at
-                                    ? d.ink
-                                    : d.muted.withValues(alpha: .28),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
-            ),
-            const SizedBox(height: 6),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Lets a drag go and comes to rest on a card: the nearest, or the next
-/// one the way it was thrown.
-class _Settle extends ScrollPhysics {
-  const _Settle(this.step, {super.parent});
-
-  final double step;
-
-  @override
-  _Settle applyTo(ScrollPhysics? ancestor) =>
-      _Settle(step, parent: buildParent(ancestor));
-
-  @override
-  Simulation? createBallisticSimulation(
-    ScrollMetrics position,
-    double velocity,
-  ) {
-    // Past either end, the usual spring brings it back.
-    if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
-        (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
-      return super.createBallisticSimulation(position, velocity);
-    }
-    final tolerance = toleranceFor(position);
-    var card = position.pixels / step;
-    if (velocity < -tolerance.velocity) {
-      card -= .5;
-    } else if (velocity > tolerance.velocity) {
-      card += .5;
-    }
-    final to = (card.roundToDouble() * step).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    if ((to - position.pixels).abs() < tolerance.distance) return null;
-    return ScrollSpringSimulation(
-      spring,
-      position.pixels,
-      to,
-      velocity,
-      tolerance: tolerance,
-    );
-  }
-
-  @override
-  bool get allowImplicitScrolling => false;
-}
-
-/// A vault as a card: its name and where it is kept, what it holds as
-/// the figure to read first, and how much of its money is out on loan.
-class _VaultCard extends StatelessWidget {
-  const _VaultCard({
-    required this.vault,
-    required this.tone,
-    required this.onTap,
-  });
-
-  final Vault vault;
-  final int tone;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    const on = Color(0xFFFFFFFF);
-    final quiet = on.withValues(alpha: .72);
-    final held = vault.balance ?? 0, out = vault.outstanding ?? 0;
-    final active = vault.activeLoans;
-    final where = vaultWhere(vault);
-    return Semantics(
-      button: true,
-      child: Tap(
-        onTap: onTap,
-        child: VaultFace(
-          tone: tone,
-          raised: true,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            vault.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              height: 1.25,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -.2,
-                              color: on,
-                            ),
-                          ),
-                          if (where.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Text(
-                              where,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                height: 1.3,
-                                color: quiet,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (vault.code.isNotEmpty) ...[
-                      const SizedBox(width: 12),
-                      DeckPill(
-                        vault.code,
-                        color: on.withValues(alpha: .16),
-                        onColor: on,
-                      ),
-                    ],
-                  ],
-                ),
-                const Spacer(),
-                Figure(fxMoney(vault.balance), size: 34, color: on),
-                const SizedBox(height: 14),
-                // How much of the vault's money is out on loan. Where
-                // that is not shown its room is kept, so the balance
-                // stands at the same height on every card.
-                if (vault.outstanding != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: DeckBar(
-                      value: held + out <= 0 ? 0 : out / (held + out),
-                      minHeight: 4,
-                      backgroundColor: on.withValues(alpha: .2),
-                      color: on,
-                    ),
-                  )
-                else
-                  const SizedBox(height: 4),
-                const SizedBox(height: 10),
-                // The line is one piece: where the sums are too long
-                // for it, all of it is shrunk together, not one half.
-                LayoutBuilder(
-                  builder: (context, box) => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: box.maxWidth),
-                      child: DefaultTextStyle.merge(
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.35,
-                          color: quiet,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            if (vault.outstanding != null)
-                              Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(text: '${s.finOutstanding}  '),
-                                    TextSpan(
-                                      text: fxMoney(vault.outstanding),
-                                      style: const TextStyle(
-                                        color: on,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else
-                              const Text(''),
-                            if (active != null)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: 14,
-                                ),
-                                child: Text(s.finActiveLoans(active)),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

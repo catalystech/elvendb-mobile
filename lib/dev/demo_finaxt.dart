@@ -12,7 +12,7 @@ import 'package:elvendb/models/db.dart';
 import 'package:elvendb/ui/paged.dart';
 
 /// How many vaults the demo's lender has.
-enum DemoShelf { one, two, many }
+enum DemoShelf { one, two, five, many, lots }
 
 class DemoFinaxt {
   DemoFinaxt._();
@@ -39,9 +39,9 @@ class DemoFinaxt {
   ];
 
   /// How many vaults the lender is shown with: the two of the book,
-  /// the first alone, or those and seven more that try the cards (a
-  /// long name, a very large sum, an empty one, one whose lending this
-  /// role is not shown). Switched from Me.
+  /// the first alone, or those and more that try the cards (a long
+  /// name, a very large sum, an empty one, one whose lending this role
+  /// is not shown): five, nine or fourteen in all. Switched from Me.
   static DemoShelf shelf = DemoShelf.two;
 
   static void setShelf(DemoShelf to) {
@@ -110,6 +110,56 @@ class DemoFinaxt {
       balance: 1860000,
       outstanding: 940000,
       activeLoans: 1,
+    ),
+    Vault(
+      id: 'v10',
+      name: '无锡营业部',
+      code: 'CNY',
+      balance: 52306000,
+      outstanding: 27400000,
+      activeLoans: 6,
+      bank: '江苏银行',
+      accountNumber: '6228 7600 1204 5538',
+    ),
+    Vault(
+      id: 'v11',
+      name: '合肥营业部',
+      code: 'CNY',
+      balance: 18754050,
+      outstanding: 9320000,
+      activeLoans: 2,
+      bank: '徽商银行',
+      accountNumber: '6217 7500 6639 4410',
+    ),
+    Vault(
+      id: 'v12',
+      name: 'Hong Kong Office',
+      code: 'CNY',
+      balance: 215000000,
+      outstanding: 86500000,
+      activeLoans: 5,
+      bank: 'Bank of East Asia',
+      accountNumber: '6225 1200 3378 9064',
+    ),
+    Vault(
+      id: 'v13',
+      name: '风险准备金',
+      code: 'CNY',
+      balance: 300000000,
+      outstanding: 0,
+      activeLoans: 0,
+      bank: '中国银行',
+      accountNumber: '6216 6100 9045 7723',
+    ),
+    Vault(
+      id: 'v14',
+      name: '嘉兴营业部',
+      code: 'CNY',
+      balance: 9412800,
+      outstanding: 15860000,
+      activeLoans: 3,
+      bank: '嘉兴银行',
+      accountNumber: '6231 8800 2756 1391',
     ),
   ];
 
@@ -665,7 +715,15 @@ class DemoFinaxt {
       vaults: switch (shelf) {
         DemoShelf.one => [_vault('v1')],
         DemoShelf.two => [for (final v in _vaults) _vault(v.id)],
-        DemoShelf.many => [for (final v in _vaults) _vault(v.id), ..._more],
+        DemoShelf.five => [
+          for (final v in _vaults) _vault(v.id),
+          ..._more.take(3),
+        ],
+        DemoShelf.many => [
+          for (final v in _vaults) _vault(v.id),
+          ..._more.take(7),
+        ],
+        DemoShelf.lots => [for (final v in _vaults) _vault(v.id), ..._more],
       },
     );
   }

@@ -929,6 +929,14 @@
   },
   "finCopyNumber": "Copy number",
   "finNoVaults": "No vaults yet",
+  "finSeeAllVaults": "See all {n}",
+  "@finSeeAllVaults": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "finDueTodayAmount": "{amount} due today",
   "@finDueTodayAmount": {
     "placeholders": {

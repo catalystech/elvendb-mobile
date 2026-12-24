@@ -2200,6 +2200,12 @@ abstract class S {
   /// **'No vaults yet'**
   String get finNoVaults;
 
+  /// No description provided for @finSeeAllVaults.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {n}'**
+  String finSeeAllVaults(int n);
+
   /// No description provided for @finDueTodayAmount.
   ///
   /// In en, this message translates to:

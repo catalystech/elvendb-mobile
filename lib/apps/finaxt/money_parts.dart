@@ -215,7 +215,10 @@ class VaultFace extends StatelessWidget {
     required this.tone,
     required this.child,
     this.radius = 24,
-    this.raised = false,
+    this.lift = 0,
+    this.under = 0,
+    this.tall,
+    this.lit = false,
   });
 
   /// Which of the tones: the vault's, from [vaultTones].
@@ -223,43 +226,77 @@ class VaultFace extends StatelessWidget {
   final Widget child;
   final double radius;
 
-  /// Throws a soft shadow of its own colour (light mode only).
-  final bool raised;
+  /// How far it stands off the page, 0 to 1: the soft shadow of its
+  /// own colour it throws below (light mode only).
+  final double lift;
+
+  /// How much it lies on a card beneath, 0 to 1: the shade its top
+  /// edge throws up onto that card.
+  final double under;
+
+  /// The height of the whole card where less of it is showing, so the
+  /// part that shows is that part of the card and not a small card.
+  final double? tall;
+
+  /// Catches the light along its top edge, as a card among cards does.
+  final bool lit;
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final (from, to) = _tones[tone % _tones.length];
+    final up = under.clamp(0.0, 1.0), off = lift.clamp(0.0, 1.0);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: raised && !d.isDark
-            ? [
-                BoxShadow(
-                  color: to.withValues(alpha: .26),
-                  blurRadius: 22,
-                  spreadRadius: -6,
-                  offset: const Offset(0, 14),
-                ),
-              ]
-            : null,
+        boxShadow: [
+          if (up > 0)
+            BoxShadow(
+              color: const Color(
+                0xFF0B1020,
+              ).withValues(alpha: (d.isDark ? .42 : .24) * up),
+              blurRadius: 12,
+              spreadRadius: -5,
+              offset: const Offset(0, -4),
+            ),
+          if (off > 0 && !d.isDark)
+            BoxShadow(
+              color: to.withValues(alpha: .26 * off),
+              blurRadius: 22,
+              spreadRadius: -6,
+              offset: Offset(0, 14 * off),
+            ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: CustomPaint(painter: _FacePainter(from, to), child: child),
+        child: CustomPaint(
+          painter: _FacePainter(from, to, tall, lit ? radius : null),
+          child: child,
+        ),
       ),
     );
   }
 }
 
 class _FacePainter extends CustomPainter {
-  _FacePainter(this.from, this.to);
+  _FacePainter(this.from, this.to, this.tall, this.lit);
 
   final Color from, to;
+  final double? tall;
+
+  /// The corner's radius where the top edge is lit; null where not.
+  final double? lit;
 
   @override
   void paint(Canvas canvas, Size size) {
     final all = Offset.zero & size;
+    final whole =
+        Offset.zero &
+        Size(
+          size.width,
+          tall == null || tall! < size.height ? size.height : tall!,
+        );
     canvas.drawRect(
       all,
       Paint()
@@ -267,7 +304,7 @@ class _FacePainter extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [from, to],
-        ).createShader(all),
+        ).createShader(whole),
     );
     // The dial: rings about a point just past the top right corner,
     // fading as they widen. The first is wide enough to pass clear of
@@ -283,10 +320,26 @@ class _FacePainter extends CustomPainter {
           ..color = _white.withValues(alpha: .13 - i * .018),
       );
     }
+    final r = lit;
+    if (r == null) return;
+    // Half the line falls outside the card and is cut away, so a
+    // hair of light follows the corners and dies out down the sides.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(whole, Radius.circular(r)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_white.withValues(alpha: .34), _white.withValues(alpha: 0)],
+        ).createShader(Offset.zero & Size(size.width, r + 6)),
+    );
   }
 
   @override
-  bool shouldRepaint(_FacePainter old) => old.from != from || old.to != to;
+  bool shouldRepaint(_FacePainter old) =>
+      old.from != from || old.to != to || old.tall != tall || old.lit != lit;
 }
 
 /// Who a loan is to: a person by their initials, a company by a sign.

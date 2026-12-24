@@ -1251,6 +1251,11 @@ class SZh extends S {
   String get finNoVaults => '还没有金库';
 
   @override
+  String finSeeAllVaults(int n) {
+    return '查看全部 $n 个';
+  }
+
+  @override
   String finDueTodayAmount(String amount) {
     return '今天应还 $amount';
   }
