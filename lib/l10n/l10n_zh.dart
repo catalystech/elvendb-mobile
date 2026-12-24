@@ -541,6 +541,9 @@ class SZh extends S {
   String get files => '文件';
 
   @override
+  String get storage => '存储';
+
+  @override
   String tablesCount(int n) {
     return '$n 张表';
   }

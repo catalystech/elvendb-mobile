@@ -249,7 +249,7 @@ class _FilesPageState extends State<FilesPage> {
                     Semantics(
                       header: true,
                       child: Text(
-                        widget.folder?.name ?? s.files,
+                        widget.folder?.name ?? s.storage,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: DeckText.headline(d),

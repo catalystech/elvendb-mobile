@@ -553,6 +553,9 @@ class SEn extends S {
   String get files => 'Files';
 
   @override
+  String get storage => 'Storage';
+
+  @override
   String tablesCount(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

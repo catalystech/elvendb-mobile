@@ -236,7 +236,11 @@ class BaseBoardState extends State<BaseBoard> {
             top: 40,
           ),
         if (_recent.isNotEmpty) ...[
-          _Heading(text: s.recentFiles, more: s.files, onMore: widget.onFiles),
+          _Heading(
+            text: s.recentFiles,
+            more: s.storage,
+            onMore: widget.onFiles,
+          ),
           Tray(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(

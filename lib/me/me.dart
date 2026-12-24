@@ -226,7 +226,7 @@ class MePage extends StatelessWidget {
             ),
             _Row(
               icon: Iconsax.folder_2_outline,
-              title: s.files,
+              title: s.storage,
               onTap: () => Navigator.of(
                 context,
               ).push(deckRoute(builder: (_) => const FilesPage(pushed: true))),

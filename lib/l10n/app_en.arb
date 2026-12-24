@@ -448,6 +448,7 @@
   "leaveLeftLabel": "Days of leave left",
   "tables": "Tables",
   "files": "Files",
+  "storage": "Storage",
   "tablesCount": "{n, plural, =1{1 table} other{{n} tables}}",
   "@tablesCount": {
     "placeholders": {

@@ -144,6 +144,7 @@
   "leaveLeftLabel": "剩余假期天数",
   "tables": "数据表",
   "files": "文件",
+  "storage": "存储",
   "tablesCount": "{n} 张表",
   "recordsCount": "{n} 条记录",
   "fieldsCount": "{n} 个字段",

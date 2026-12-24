@@ -958,6 +958,12 @@ abstract class S {
   /// **'Files'**
   String get files;
 
+  /// No description provided for @storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storage;
+
   /// No description provided for @tablesCount.
   ///
   /// In en, this message translates to:

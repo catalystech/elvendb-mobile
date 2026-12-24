@@ -95,7 +95,7 @@ class _ShellState extends State<Shell> {
         ),
         (
           'files',
-          s.files,
+          s.storage,
           _font(Iconsax.folder_2_outline),
           _font(Iconsax.folder_2_bold),
           const FilesPage(),
