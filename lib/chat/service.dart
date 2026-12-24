@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/chat/events.dart';
+import 'package:elvendb/chat/modes.dart';
 import 'package:elvendb/chat/reply.dart';
 import 'package:elvendb/chat/usage.dart';
 import 'package:elvendb/config/environment.dart';
@@ -117,8 +118,9 @@ class ChatService {
     required String conversationId,
     required String question,
     required List<Map<String, String>> history,
+    ChatModes modes = ChatModes.plain,
   }) {
-    if (kDemo) return _events(DemoChat.reply(runId, question));
+    if (kDemo) return _events(DemoChat.reply(runId, question, modes));
     final core = Core.instance;
     final client = core.container;
     return _follow(
@@ -126,9 +128,7 @@ class ChatService {
       body: {
         'runId': runId,
         'history': history,
-        // The phone asks in the everyday mode only.
-        'reasoning': false,
-        'deepdive': false,
+        ...modes.wire,
         'name': core.current?.displayName ?? '',
         'clientName': client.name,
         'clientId': client.$id,

@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:elvendb/chat/disk.dart';
 import 'package:elvendb/chat/events.dart';
+import 'package:elvendb/chat/modes.dart';
 import 'package:elvendb/chat/progress.dart';
 import 'package:elvendb/chat/reply.dart';
 
@@ -75,6 +76,7 @@ class ChatMessage {
     this.fault,
     this.note = '',
     this.rating,
+    this.modes,
   });
 
   final String id;
@@ -98,6 +100,9 @@ class ChatMessage {
   /// 'up' or 'down' once the person has said.
   String? rating;
 
+  /// How a question was asked, when any switch was on.
+  final ChatModes? modes;
+
   /// Null for an entry that cannot be read; see [Conversation.read].
   static ChatMessage? read(Object? json) {
     if (json is! Map) return null;
@@ -117,6 +122,7 @@ class ChatMessage {
         fault: ReplyFault.values.asNameMap()[json['fault']],
         note: '${json['note'] ?? ''}',
         rating: json['rating'] is String ? json['rating'] : null,
+        modes: ChatModes.read(json['modes']),
       );
     } catch (_) {
       return null;
@@ -135,6 +141,7 @@ class ChatMessage {
     'fault': ?fault?.name,
     if (note.isNotEmpty) 'note': note,
     'rating': ?rating,
+    if (modes != null && modes!.any) 'modes': modes!.toJson(),
   };
 }
 

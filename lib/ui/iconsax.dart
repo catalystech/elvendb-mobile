@@ -162,4 +162,6 @@ class Iconsax {
   // The font has no outline of this one: UserSquareOutline in parts.dart
   // is drawn to pair with it.
   static const user_square_bold = IconData(0xfe5e, fontFamily: 'Iconsax');
+  static const lamp_charge_outline = IconData(0xed6d, fontFamily: 'Iconsax');
+  static const lamp_charge_bold = IconData(0xfccd, fontFamily: 'Iconsax');
 }

@@ -7,6 +7,7 @@ import 'package:appwrite/appwrite.dart' show ID;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/chat/disk.dart';
 import 'package:elvendb/chat/events.dart';
+import 'package:elvendb/chat/modes.dart';
 import 'package:elvendb/chat/reply.dart';
 import 'package:elvendb/chat/service.dart';
 import 'package:elvendb/chat/store.dart';
@@ -258,7 +259,11 @@ class Talk extends ChangeNotifier {
 
   /// Sends [raw] as the next question. With [again] the question is
   /// already the last message and only the reply is asked for.
-  Future<void> send(String raw, {bool again = false}) async {
+  Future<void> send(
+    String raw, {
+    bool again = false,
+    ChatModes modes = ChatModes.plain,
+  }) async {
     final text = raw.trim();
     final all = messages;
     if (text.isEmpty || all == null || working || !ChatUsage.canChat) return;
@@ -267,7 +272,15 @@ class Talk extends ChangeNotifier {
     live = null;
     liveId = null;
     if (!again) {
-      all.add(ChatMessage(id: ID.unique(), mine: true, at: now, text: text));
+      all.add(
+        ChatMessage(
+          id: ID.unique(),
+          mine: true,
+          at: now,
+          text: text,
+          modes: modes.any ? modes : null,
+        ),
+      );
     }
     final history = ChatTurns.build(
       messages: all,
@@ -293,6 +306,7 @@ class Talk extends ChangeNotifier {
         conversationId: conversation.id,
         question: text,
         history: history,
+        modes: modes,
       ),
       false,
     );
@@ -320,6 +334,8 @@ class Talk extends ChangeNotifier {
     final at = ChatTurns.retryable(all);
     if (at < 0) return;
     final question = all[at - 1].text;
+    // Asked again the way it was asked, whatever the switches say now.
+    final modes = all[at - 1].modes ?? ChatModes.plain;
     final old = all.removeAt(at);
     // The first try may still be at work on the server (the line
     // dropped, or the app closed on it): it is told to stop, so two
@@ -329,7 +345,7 @@ class Talk extends ChangeNotifier {
         (old.status == null || old.fault == ReplyFault.network)) {
       unawaited(ChatService.cancel(run));
     }
-    await send(question, again: true);
+    await send(question, again: true, modes: modes);
   }
 
   /// Thumbs up or down on an answer.

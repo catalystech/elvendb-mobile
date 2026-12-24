@@ -2318,4 +2318,16 @@ class SZh extends S {
 
   @override
   String get searchNowhere => '这里还没有可以搜索的内容';
+
+  @override
+  String get aiReasoning => '推理';
+
+  @override
+  String get aiDeepDive => '分析模式';
+
+  @override
+  String get aiGenius => '天才模式';
+
+  @override
+  String get aiGeniusNotice => '你正在使用 Elven AI 天才模式，Token 消耗量将高出 4 到 12 倍。';
 }

@@ -651,5 +651,9 @@
   "searchRecent": "最近搜索",
   "searchSeeAllIn": "查看“{name}”中的全部结果",
   "searchSomeFailed": "有些内容没能搜索到，点一下重试。",
-  "searchNowhere": "这里还没有可以搜索的内容"
+  "searchNowhere": "这里还没有可以搜索的内容",
+  "aiReasoning": "推理",
+  "aiDeepDive": "分析模式",
+  "aiGenius": "天才模式",
+  "aiGeniusNotice": "你正在使用 Elven AI 天才模式，Token 消耗量将高出 4 到 12 倍。"
 }

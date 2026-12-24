@@ -1,9 +1,11 @@
 // One conversation with ElvenAI: what was asked, the answers as they
 // are written, and the box to ask the next thing.
+import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/chat/chat_parts.dart';
 import 'package:elvendb/chat/chats_page.dart';
 import 'package:elvendb/chat/markdown.dart';
 import 'package:elvendb/chat/markdown_view.dart';
+import 'package:elvendb/chat/modes.dart';
 import 'package:elvendb/chat/reply.dart';
 import 'package:elvendb/chat/store.dart';
 import 'package:elvendb/chat/talk.dart';
@@ -43,6 +45,13 @@ class _ChatPageState extends State<ChatPage> {
   /// The page follows the reply down while the person is at its foot.
   bool _stick = true;
   bool _first = true;
+
+  /// How the next question is asked. Reasoning and Deep dive are as
+  /// they were left on this phone; Genius starts off on every visit.
+  ChatModes _modes = ChatModes.remembered(Core.instance.prefs);
+
+  /// The Genius cost notice was closed; it stays closed for the visit.
+  bool _geniusTold = false;
 
   @override
   void initState() {
@@ -98,7 +107,12 @@ class _ChatPageState extends State<ChatPage> {
     HapticFeedback.lightImpact();
     _box.clear();
     _stick = true;
-    _talk.send(text);
+    _talk.send(text, modes: _modes);
+  }
+
+  void _flip(ChatMode m) {
+    setState(() => _modes = _modes.flip(m));
+    if (m != ChatMode.genius) _modes.remember(Core.instance.prefs);
   }
 
   Future<void> _copy(String text) async {
@@ -235,12 +249,23 @@ class _ChatPageState extends State<ChatPage> {
                     if (!can && !working)
                       const UsageNotice()
                     else ...[
+                      // The one notice above the box. With nothing to
+                      // be asked the reason above takes its place, and
+                      // what asking costs stays in the line below.
+                      if (can && _modes.genius && !_geniusTold) ...[
+                        _GeniusNotice(
+                          onClose: () => setState(() => _geniusTold = true),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                       _Composer(
                         box: _box,
                         focus: _focus,
                         enabled: can,
                         working: working,
                         ready: can && all != null,
+                        modes: _modes,
+                        onFlip: can ? _flip : null,
                         onSend: () => _send(_box.text),
                         onStop: _talk.stop,
                       ),
@@ -269,8 +294,8 @@ class _ChatPageState extends State<ChatPage> {
 /// How far a conversation's words stand in from the page's sides.
 const _edge = 20.0;
 
-/// The box a question is typed in, with Send beside it; while a reply
-/// is being written the button stops it instead.
+/// The box a question is typed in. Under it, how it is to be answered
+/// and Send; while a reply is being written the button stops it instead.
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.box,
@@ -278,6 +303,8 @@ class _Composer extends StatelessWidget {
     required this.enabled,
     required this.working,
     required this.ready,
+    required this.modes,
+    required this.onFlip,
     required this.onSend,
     required this.onStop,
   });
@@ -289,6 +316,10 @@ class _Composer extends StatelessWidget {
 
   /// Send is on as soon as something is typed.
   final bool ready;
+  final ChatModes modes;
+
+  /// Null when nothing can be asked.
+  final ValueChanged<ChatMode>? onFlip;
   final VoidCallback onSend;
   final VoidCallback onStop;
 
@@ -296,6 +327,8 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
+    void Function()? flip(ChatMode m) =>
+        onFlip == null ? null : () => onFlip!(m);
     return Container(
       decoration: BoxDecoration(
         color: d.card,
@@ -303,67 +336,261 @@ class _Composer extends StatelessWidget {
         border: Border.all(color: d.faint),
         boxShadow: d.lift,
       ),
-      padding: const EdgeInsets.fromLTRB(18, 5, 5, 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              child: IgnorePointer(
-                ignoring: !enabled,
-                child: Opacity(
-                  opacity: enabled ? 1 : .5,
-                  child: DeckField(
-                    controller: box,
-                    focusNode: focus,
-                    hint: s.aiAsk,
-                    minLines: 1,
-                    maxLines: 5,
-                    maxLength: 4000,
-                    keyboardType: TextInputType.multiline,
-                    textInputAction: TextInputAction.newline,
-                    style: const TextStyle(fontSize: 16, height: 1.35),
-                  ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 13, 18, 3),
+            child: IgnorePointer(
+              ignoring: !enabled,
+              child: Opacity(
+                opacity: enabled ? 1 : .5,
+                child: DeckField(
+                  controller: box,
+                  focusNode: focus,
+                  hint: s.aiAsk,
+                  minLines: 1,
+                  maxLines: 5,
+                  maxLength: 4000,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  style: const TextStyle(fontSize: 16, height: 1.35),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          if (working)
-            RoundAction(
-              label: s.stop,
-              filled: true,
-              // In the dark the slab is the card's own colour, so the
-              // disc is drawn in the ink there.
-              color: d.isDark ? d.ink : d.slab,
-              onPressed: onStop,
-              child: Container(
-                width: 13,
-                height: 13,
-                decoration: BoxDecoration(
-                  color: d.isDark ? d.ground : const Color(0xFFFFFFFF),
-                  borderRadius: BorderRadius.circular(3.5),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 5, 5),
+            child: Row(
+              children: [
+                // The switches give way before Send does: with large
+                // type they slide under a finger.
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _ModeChip(
+                          label: s.aiReasoning,
+                          on: modes.reasoning,
+                          onTap: flip(ChatMode.reasoning),
+                        ),
+                        const SizedBox(width: 6),
+                        _ModeChip(
+                          label: s.aiDeepDive,
+                          on: modes.deepDive,
+                          onTap: flip(ChatMode.deepDive),
+                        ),
+                        const SizedBox(width: 2),
+                        _GeniusSwitch(
+                          label: s.aiGenius,
+                          on: modes.genius,
+                          onTap: flip(ChatMode.genius),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+                const SizedBox(width: 6),
+                if (working)
+                  RoundAction(
+                    label: s.stop,
+                    filled: true,
+                    // In the dark the slab is the card's own colour, so
+                    // the disc is drawn in the ink there.
+                    color: d.isDark ? d.ink : d.slab,
+                    onPressed: onStop,
+                    child: Container(
+                      width: 13,
+                      height: 13,
+                      decoration: BoxDecoration(
+                        color: d.isDark ? d.ground : const Color(0xFFFFFFFF),
+                        borderRadius: BorderRadius.circular(3.5),
+                      ),
+                    ),
+                  )
+                else
+                  // Only this button cares whether anything is typed.
+                  ValueListenableBuilder(
+                    valueListenable: box,
+                    builder: (context, typed, _) => RoundAction(
+                      label: s.send,
+                      filled: true,
+                      onPressed: ready && typed.text.trim().isNotEmpty
+                          ? onSend
+                          : null,
+                      child: Icon(
+                        Iconsax.arrow_up_3_outline,
+                        size: 21,
+                        color: d.onAccent,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One way of answering, named: filled when it is on. A finger gets the
+/// full 44 points; the pill drawn inside is smaller.
+class _ModeChip extends StatelessWidget {
+  const _ModeChip({required this.label, required this.on, required this.onTap});
+
+  final String label;
+  final bool on;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Semantics(
+      button: true,
+      toggled: on,
+      enabled: onTap != null,
+      child: Tap(
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? d.accentSoft : d.card,
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: on ? d.accentSoft : d.faint),
               ),
-            )
-          else
-            // Only this button cares whether anything is typed.
-            ValueListenableBuilder(
-              valueListenable: box,
-              builder: (context, typed, _) => RoundAction(
-                label: s.send,
-                filled: true,
-                onPressed: ready && typed.text.trim().isNotEmpty
-                    ? onSend
-                    : null,
-                child: Icon(
-                  Iconsax.arrow_up_3_outline,
-                  size: 21,
-                  color: d.onAccent,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.2,
+                  fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                  color: on ? d.onAccentSoft : d.muted,
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Genius: the costly switch, so it is drawn apart from the other two,
+/// and warm when it is on.
+class _GeniusSwitch extends StatelessWidget {
+  const _GeniusSwitch({
+    required this.label,
+    required this.on,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool on;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      toggled: on,
+      enabled: onTap != null,
+      child: Tap(
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: on ? d.warmSoft : d.card,
+                shape: BoxShape.circle,
+                border: Border.all(color: on ? d.warmSoft : d.faint),
+              ),
+              child: Icon(
+                on ? Iconsax.lamp_charge_bold : Iconsax.lamp_charge_outline,
+                size: 18,
+                color: on ? d.onWarmSoft : d.muted,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What Genius costs, said while it is on until it is closed.
+class _GeniusNotice extends StatelessWidget {
+  const _GeniusNotice({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    return Container(
+      padding: const EdgeInsets.only(left: 14),
+      decoration: BoxDecoration(
+        color: d.warmSoft,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Icon(Iconsax.lamp_charge_bold, size: 17, color: d.onWarmSoft),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Text(
+                s.aiGeniusNotice,
+                style: DeckText.small(
+                  d,
+                ).copyWith(fontSize: 13, height: 1.35, color: d.onWarmSoft),
+              ),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: s.close,
+            child: Tap(
+              onTap: onClose,
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Iconsax.close_circle_outline,
+                  size: 19,
+                  color: d.onWarmSoft,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

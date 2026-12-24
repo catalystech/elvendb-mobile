@@ -4005,6 +4005,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Nothing here can be searched yet'**
   String get searchNowhere;
+
+  /// No description provided for @aiReasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning'**
+  String get aiReasoning;
+
+  /// No description provided for @aiDeepDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyst Mode'**
+  String get aiDeepDive;
+
+  /// No description provided for @aiGenius.
+  ///
+  /// In en, this message translates to:
+  /// **'Genius Mode'**
+  String get aiGenius;
+
+  /// No description provided for @aiGeniusNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You are using Elven AI Genius, token usage is 4x - 12x higher.'**
+  String get aiGeniusNotice;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

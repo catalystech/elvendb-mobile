@@ -7,6 +7,7 @@ import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/chat/events.dart';
+import 'package:elvendb/chat/modes.dart';
 import 'package:elvendb/chat/progress.dart';
 import 'package:elvendb/chat/reply.dart';
 import 'package:elvendb/chat/store.dart';
@@ -287,17 +288,30 @@ class DemoChat {
     }
   }
 
-  static final _asked = <String, String>{};
+  static final _asked = <String, (String, ChatModes)>{};
 
   /// The answer to [question], arriving as it would from the server.
-  static Stream<ChatEvent> reply(String runId, String question) {
-    _asked[runId] = question;
-    return _play(_script(question), const Duration(milliseconds: 34));
+  /// The switches show in the plan: more steps, and a slower hand.
+  static Stream<ChatEvent> reply(
+    String runId,
+    String question, [
+    ChatModes modes = ChatModes.plain,
+  ]) {
+    _asked[runId] = (question, modes);
+    return _play(
+      _script(question).inMode(modes, _cjk(question)),
+      Duration(milliseconds: modes.genius ? 46 : 34),
+    );
   }
 
   /// A reply that was left while it was being written, picked up again.
-  static Stream<ChatEvent> replay(String runId) =>
-      _play(_script(_asked[runId] ?? ''), const Duration(milliseconds: 6));
+  static Stream<ChatEvent> replay(String runId) {
+    final (question, modes) = _asked[runId] ?? ('', ChatModes.plain);
+    return _play(
+      _script(question).inMode(modes, _cjk(question)),
+      const Duration(milliseconds: 6),
+    );
+  }
 
   static Stream<ChatEvent> _play(_Script s, Duration beat) async* {
     Future<void> wait(int beats) => Future<void>.delayed(beat * beats);
@@ -512,4 +526,26 @@ class _Script {
   final List<String> plan;
   final String text;
   final List<ChatRef> refs;
+
+  /// The same answer with the plan a switch would give it.
+  _Script inMode(ChatModes m, bool zh) => m.any
+      ? _Script(
+          title: title,
+          table: table,
+          kind: kind,
+          count: count,
+          plan: [
+            ...plan,
+            if (m.reasoning)
+              zh ? '逐步推理，核对结论' : 'Reason it through step by step',
+            if (m.deepDive) ...[
+              zh ? '与相关记录交叉比对' : 'Cross-check the related records',
+              zh ? '分析背后的原因' : 'Work out what is behind it',
+            ],
+            if (m.genius) zh ? '以天才模式复核答案' : 'Review the answer in Genius Mode',
+          ],
+          text: text,
+          refs: refs,
+        )
+      : this;
 }
