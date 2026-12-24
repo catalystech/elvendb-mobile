@@ -5,6 +5,7 @@ import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/file_view.dart';
 import 'package:elvendb/base/files_repo.dart';
+import 'package:elvendb/base/flat.dart';
 import 'package:elvendb/base/pick.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/models/storage.dart';
@@ -273,7 +274,8 @@ class _FilesPageState extends State<FilesPage> {
               onChanged: (v) => setState(() => _query = v),
             ),
           ],
-          const SizedBox(height: 18),
+          // A group's heading brings its own space.
+          SizedBox(height: folders.isNotEmpty && files.isNotEmpty ? 0 : 10),
           if (listing == null)
             _failed
                 ? DeckEmpty(
@@ -298,43 +300,19 @@ class _FilesPageState extends State<FilesPage> {
               top: 48,
             )
           else ...[
-            if (folders.isNotEmpty)
-              GridView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                physics: const NeverScrollableScrollPhysics(),
-                // Tall enough for the two lines of text at any text size.
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  mainAxisExtent:
-                      80 + MediaQuery.textScalerOf(context).scale(38),
-                ),
-                itemCount: folders.length,
-                itemBuilder: (_, i) => _FolderTile(folder: folders[i]),
-              ),
+            // Named groups only where there are two to tell apart.
             if (folders.isNotEmpty && files.isNotEmpty)
-              const SizedBox(height: 18),
-            if (files.isNotEmpty)
-              Tray(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < files.length; i++) ...[
-                      if (i > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 72),
-                          child: Container(height: 1, color: d.sunk),
-                        ),
-                      _FileRow(
-                        file: files[i],
-                        onTap: () => openFile(context, files[i]),
-                        onMore: () => _more(files[i]),
-                      ),
-                    ],
-                  ],
-                ),
+              DeckSection(s.folders, trailing: '${folders.length}'),
+            for (final (i, f) in folders.indexed)
+              _FolderRow(folder: f, rule: i > 0),
+            if (folders.isNotEmpty && files.isNotEmpty)
+              DeckSection(s.files, trailing: '${files.length}'),
+            for (final (i, f) in files.indexed)
+              _FileRow(
+                file: f,
+                rule: i > 0,
+                onTap: () => openFile(context, f),
+                onMore: () => _more(f),
               ),
           ],
         ],
@@ -356,40 +334,37 @@ class _FilesPageState extends State<FilesPage> {
   }
 }
 
-class _FolderTile extends StatelessWidget {
-  const _FolderTile({required this.folder});
+class _FolderRow extends StatelessWidget {
+  const _FolderRow({required this.folder, required this.rule});
 
   final Bucket folder;
+  final bool rule;
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
-    final hue = HueTile.of(folder.$id, d.isDark);
-    return Tap(
+    return FlatRow(
+      rule: rule,
       onTap: () => Navigator.of(
         context,
       ).push(deckRoute(builder: (_) => FilesPage(folder: folder))),
-      child: Tray(
-        radius: 20,
-        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            HueTile(hue: hue, icon: Iconsax.folder_2_bold, size: 40),
-            const Spacer(),
-            Text(
-              folder.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: DeckText.strong(d).copyWith(fontSize: 15),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              Cells.bytes(folder.size),
-              style: DeckText.small(d).copyWith(fontSize: 12),
-            ),
-          ],
-        ),
+      leading: HueTile(
+        hue: HueTile.of(folder.$id, d.isDark),
+        icon: Iconsax.folder_2_bold,
+      ),
+      trailing: const FlatChevron(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            folder.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FlatText.title(d),
+          ),
+          const SizedBox(height: 1),
+          Text(Cells.bytes(folder.size), style: FlatText.sub(d)),
+        ],
       ),
     );
   }
@@ -398,11 +373,13 @@ class _FolderTile extends StatelessWidget {
 class _FileRow extends StatelessWidget {
   const _FileRow({
     required this.file,
+    required this.rule,
     required this.onTap,
     required this.onMore,
   });
 
   final ElvenFile file;
+  final bool rule;
   final VoidCallback onTap;
   final VoidCallback onMore;
 
@@ -410,48 +387,49 @@ class _FileRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    return Tap(
+    return FlatRow(
+      rule: rule,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-        child: Row(
-          children: [
-            FileGlyph(file: file),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    file.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DeckText.strong(d).copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${Cells.bytes(file.size)} · '
-                    '${Core.instance.formatDate(file.$createdAt.toLocal(), dateOnly: true)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DeckText.small(d).copyWith(fontSize: 12.5),
-                  ),
-                ],
+      leading: FileGlyph(file: file),
+      // A full 44pt target whose dots end on the page margin, in line
+      // with the folders' arrows.
+      action: Semantics(
+        button: true,
+        label: s.details,
+        child: Tap(
+          onTap: onMore,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Icon(
+                Iconsax.more_outline,
+                size: 20,
+                color: d.muted.withValues(alpha: .8),
               ),
             ),
-            Semantics(
-              button: true,
-              label: s.details,
-              child: Tap(
-                onTap: onMore,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Icon(Iconsax.more_outline, size: 20, color: d.muted),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            file.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FlatText.title(d),
+          ),
+          const SizedBox(height: 1),
+          Text(
+            '${Cells.bytes(file.size)} · '
+            '${Core.instance.formatDate(file.$createdAt.toLocal(), dateOnly: true)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FlatText.sub(d),
+          ),
+        ],
       ),
     );
   }

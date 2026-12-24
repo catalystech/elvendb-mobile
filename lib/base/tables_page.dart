@@ -1,5 +1,6 @@
 // The tables a person may open, by name.
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/base/flat.dart';
 import 'package:elvendb/base/table_page.dart';
 import 'package:elvendb/base/tables_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -116,11 +117,8 @@ class _TablesPageState extends State<TablesPage> {
               top: 48,
             )
           else
-            for (final t in shown)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: TableTile(table: t, count: _counts[t.$id]),
-              ),
+            for (final (i, t) in shown.indexed)
+              TableTile(table: t, count: _counts[t.$id], rule: i > 0),
         ],
       ),
     );
@@ -140,12 +138,21 @@ class _TablesPageState extends State<TablesPage> {
   }
 }
 
-/// A table as a row: its letter, its name, how much it holds.
+/// A table as a flat row: its letter, its name and fields, and how
+/// many records it holds set to the right like a ledger's column.
 class TableTile extends StatelessWidget {
-  const TableTile({super.key, required this.table, this.count});
+  const TableTile({
+    super.key,
+    required this.table,
+    this.count,
+    this.rule = true,
+  });
 
   final DBTable table;
   final int? count;
+
+  /// The hairline over the row; off for the first.
+  final bool rule;
 
   @override
   Widget build(BuildContext context) {
@@ -153,48 +160,38 @@ class TableTile extends StatelessWidget {
     final s = S.of(context);
     final fields = TablesRepo.readable(table).length;
     final name = table.name.trim();
-    return Tap(
+    return FlatRow(
+      rule: rule,
       onTap: () => Navigator.of(
         context,
       ).push(deckRoute(builder: (_) => TablePage(table: table))),
-      child: Tray(
-        radius: 18,
-        padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-        child: Row(
-          children: [
-            HueTile(
-              hue: HueTile.of(table.$id, d.isDark),
-              letter: name.isEmpty
-                  ? '?'
-                  : String.fromCharCode(name.runes.first).toUpperCase(),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DeckText.strong(d).copyWith(fontSize: 16),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      if (count != null) s.recordsCount(count!),
-                      s.fieldsCount(fields),
-                    ].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DeckText.small(d),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Iconsax.arrow_right_3_outline, size: 18, color: d.muted),
-          ],
-        ),
+      leading: HueTile(
+        hue: HueTile.of(table.$id, d.isDark),
+        letter: name.isEmpty
+            ? '?'
+            : String.fromCharCode(name.runes.first).toUpperCase(),
+      ),
+      trailing: const FlatChevron(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FlatText.title(d),
+          ),
+          const SizedBox(height: 1),
+          Text(
+            [
+              if (count != null) s.recordsCount(count!),
+              s.fieldsCount(fields),
+            ].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FlatText.sub(d),
+          ),
+        ],
       ),
     );
   }
