@@ -3,6 +3,12 @@
 import 'dart:async';
 
 import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/apps/projects/log_time.dart';
+import 'package:elvendb/apps/projects/work_page.dart' show lateColor;
+import 'package:elvendb/base/files_repo.dart';
+import 'package:elvendb/base/pick.dart';
+import 'package:elvendb/base/row_page.dart' show FileChip;
+import 'package:elvendb/ui/paged.dart' show cappedCount;
 import 'package:elvendb/apps/projects/tasks_repo.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -61,7 +67,8 @@ class _TaskPageState extends State<TaskPage> {
       final got = await TasksRepo.open(widget.taskId);
       if (mounted) setState(() => task = got);
     } catch (_) {
-      if (mounted) setState(() => failed = true);
+      // A read that fails later keeps what is on screen.
+      if (mounted) setState(() => failed = task == null);
     }
   }
 
@@ -164,19 +171,60 @@ class _TaskPageState extends State<TaskPage> {
     // To the minute, and never nothing for a timer someone ran.
     final minutes = ran.inSeconds < 60 ? 1 : (ran.inSeconds / 60).round();
     final hours = minutes / 60;
-    final text = _hours(hours);
-    await _try(
-      () => t.logged += hours,
-      () => t.logged -= hours,
-      () => TasksRepo.logTime(t.id, hours),
-    );
-    if (mounted) deckToast(context, s.timeLogged(text));
+    try {
+      await TasksRepo.logTime(t, hours);
+    } catch (_) {
+      if (mounted) deckToast(context, s.errorMsg);
+      return;
+    }
+    if (!mounted) return;
+    deckToast(context, s.timeLogged(LogTime.text(hours, s)));
+    // Read again, so the total and the entries are the server's.
+    await _load();
   }
 
-  static String _hours(double h) {
-    final m = (h * 60).round();
-    if (m < 60) return '$m min';
-    return m % 60 == 0 ? '${m ~/ 60} h' : '${m ~/ 60} h ${m % 60} min';
+  String _hours(double h) => LogTime.text(h, S.of(context));
+
+  /// Logs time typed in by hand, then reads the task again so the total
+  /// and the entries are the server's.
+  Future<void> _log() async {
+    final hours = await openLogTime(context, task!);
+    if (hours == null || !mounted) return;
+    deckToast(context, S.of(context).timeLogged(_hours(hours)));
+    await _load();
+  }
+
+  /// Sends a photo or a file up and puts it on the task.
+  Future<void> _attach() async {
+    final t = task!;
+    final file = await pickAndUpload(context, folder: t.folder);
+    if (file == null) return;
+    try {
+      await TasksRepo.attach(t, file.$id);
+    } catch (_) {
+      if (mounted) deckToast(context, S.of(context).errorMsg);
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _detach(String id) async {
+    final t = task!;
+    final s = S.of(context);
+    final name = (await FilesRepo.byId(id))?.name ?? s.fileGone;
+    if (!mounted) return;
+    final sure = await deckConfirm(
+      context,
+      title: s.deleteFile,
+      message: s.deleteFileAsk(name),
+      action: s.delete,
+    );
+    if (!sure || !mounted) return;
+    try {
+      await TasksRepo.detach(t, id);
+    } catch (_) {
+      if (mounted) deckToast(context, s.couldNotDelete);
+    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -336,68 +384,206 @@ class _TaskPageState extends State<TaskPage> {
                   ? Border.all(color: d.faint)
                   : null,
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        timing
-                            ? TaskTimer.clock(ran)
-                            : (t.logged > 0 ? _hours(t.logged) : '0:00:00'),
-                        style: const TextStyle(
-                          fontSize: 30,
-                          height: 1.1,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -.6,
-                          color: Colors.white,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            timing
+                                ? TaskTimer.clock(ran)
+                                : (t.logged > 0 ? _hours(t.logged) : '0:00:00'),
+                            style: const TextStyle(
+                              fontSize: 30,
+                              height: 1.1,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -.6,
+                              color: Colors.white,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            timing
+                                ? [
+                                    s.timerRunning,
+                                    if (t.logged > 0)
+                                      s.loggedSoFar(_hours(t.logged)),
+                                  ].join(' · ')
+                                : t.logged > 0
+                                ? s.loggedSoFar('').trim()
+                                : s.noTimeLogged,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFFA9B4C6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (t.canLog)
+                      Surface(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        child: Tap(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: _timer,
+                          child: Container(
+                            height: 48,
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            alignment: Alignment.center,
+                            child: Text(
+                              timing ? s.stop : s.startTimer,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: Deck.light.ink,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        timing
-                            ? [
-                                s.timerRunning,
-                                if (t.logged > 0)
-                                  s.loggedSoFar(_hours(t.logged)),
-                              ].join(' · ')
-                            : t.logged > 0
-                            ? s.loggedSoFar('').trim()
-                            : s.noTimeLogged,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFFA9B4C6),
-                        ),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
-                if (t.canEdit)
-                  Surface(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    child: Tap(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: _timer,
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        alignment: Alignment.center,
-                        child: Text(
-                          timing ? s.stop : s.startTimer,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: Deck.light.ink,
+                if (t.canLog) ...[
+                  const SizedBox(height: 12),
+                  // Time worked away from the phone, typed in afterwards.
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Surface(
+                      color: const Color(0x1FFFFFFF),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Tap(
+                        onTap: _log,
+                        child: Container(
+                          height: 44,
+                          alignment: Alignment.center,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Iconsax.add_outline,
+                                size: 18,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                s.pmLogTime,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ),
+          if (t.entries.isNotEmpty) ...[
+            DeckSection(
+              s.pmTimeLogged,
+              trailing: cappedCount(t.entries.length, TasksRepo.entryLimit),
+            ),
+            Tray(
+              radius: 18,
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (t.estimate > 0) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      s.pmOfEstimate(_hours(t.logged), _hours(t.estimate)),
+                      style: DeckText.strong(d).copyWith(
+                        color: t.logged > t.estimate
+                            ? lateColor(context)
+                            : d.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: DeckBar(
+                        value: (t.logged / t.estimate).clamp(0, 1).toDouble(),
+                        minHeight: 6,
+                        backgroundColor: d.sunk,
+                        color: t.logged > t.estimate ? lateColor(context) : hue,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  // The latest few; the whole sheet is on the desktop.
+                  for (final (i, e) in t.entries.take(4).indexed) ...[
+                    if (i > 0 || t.estimate > 0)
+                      Container(height: 1, color: d.sunk),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              [
+                                DateFormat(
+                                  lang == 'zh' ? 'M月d日' : 'd MMM',
+                                  lang,
+                                ).format(e.day),
+                                if (e.note.isNotEmpty) e.note,
+                              ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: DeckText.body(d).copyWith(fontSize: 14),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            _hours(e.hours),
+                            style: DeckText.strong(d).copyWith(
+                              fontSize: 14,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          if (t.files case final files?
+              when files.isNotEmpty || t.canAttach) ...[
+            DeckSection(
+              s.pmAttachments,
+              trailing: files.isEmpty ? null : '${files.length}',
+            ),
+            for (final id in files)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FileChip(
+                  key: ValueKey(id),
+                  id: id,
+                  onRemove: t.canAttach ? () => _detach(id) : null,
+                ),
+              ),
+            if (t.canAttach)
+              DeckButton(
+                label: s.addFile,
+                kind: DeckButtonKind.quiet,
+                height: 46,
+                radius: 14,
+                onPressed: _attach,
+              ),
+          ],
           if (!t.canEdit) ...[
             const SizedBox(height: 12),
             Text(s.readOnlyTask, style: DeckText.small(d)),

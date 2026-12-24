@@ -1,11 +1,12 @@
 // Work: the projects across the top, then the tasks that are mine, by
 // when they are due.
-import 'package:elvendb/apps/projects/board_page.dart';
+import 'package:elvendb/apps/projects/project_page.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/apps/projects/task_page.dart';
 import 'package:elvendb/apps/projects/work_repo.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
@@ -125,7 +126,7 @@ class _WorkPageState extends State<WorkPage> {
                     itemBuilder: (context, i) => _ProjectCard(
                       project: w.projects[i],
                       index: i,
-                      onTap: () => _open(BoardPage(project: w.projects[i])),
+                      onTap: () => _open(ProjectPage(project: w.projects[i])),
                     ),
                   ),
                 ),
@@ -313,24 +314,27 @@ class TaskRow extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
             child: Row(
               children: [
-                SizedBox(
-                  width: 26,
-                  height: 26,
-                  child: DeckRing(
-                    value: task.status == 'done'
-                        ? 1
-                        : task.steps > 0
-                        ? task.stepsDone / task.steps
-                        : switch (task.status) {
-                            'inProgress' => .4,
-                            'review' => .8,
-                            _ => 0,
-                          },
-                    strokeWidth: 3,
-                    backgroundColor: d.faint,
-                    color: hue,
+                // A finished task gets a tick: a full ring reads as an
+                // empty circle still to be ticked.
+                if (task.status == 'done')
+                  Icon(Iconsax.tick_circle_bold, size: 26, color: hue)
+                else
+                  SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: DeckRing(
+                      value: task.steps > 0
+                          ? task.stepsDone / task.steps
+                          : switch (task.status) {
+                              'inProgress' => .4,
+                              'review' => .8,
+                              _ => 0,
+                            },
+                      strokeWidth: 3,
+                      backgroundColor: d.faint,
+                      color: hue,
+                    ),
                   ),
-                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

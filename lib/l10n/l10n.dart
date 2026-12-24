@@ -3735,6 +3735,216 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 record} other{{shown} records}}'**
   String recordsShown(String shown, num count);
+
+  /// No description provided for @pmLogTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Log time'**
+  String get pmLogTime;
+
+  /// No description provided for @pmHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get pmHoursLabel;
+
+  /// No description provided for @pmMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get pmMinutesLabel;
+
+  /// No description provided for @pmYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get pmYesterday;
+
+  /// No description provided for @pmOtherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get pmOtherDay;
+
+  /// No description provided for @pmWorkedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'What you worked on (optional)'**
+  String get pmWorkedOn;
+
+  /// No description provided for @pmLogButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log {time}'**
+  String pmLogButton(String time);
+
+  /// No description provided for @pmRoundedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is rounded to {n} min.'**
+  String pmRoundedTo(int n);
+
+  /// No description provided for @pmTimeLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Time logged'**
+  String get pmTimeLogged;
+
+  /// No description provided for @pmOfEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {estimate}'**
+  String pmOfEstimate(String used, String estimate);
+
+  /// No description provided for @pmAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get pmAttachments;
+
+  /// No description provided for @pmNoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No files yet'**
+  String get pmNoFiles;
+
+  /// No description provided for @pmRemoveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get pmRemoveFile;
+
+  /// No description provided for @pmTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get pmTasks;
+
+  /// No description provided for @pmMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones'**
+  String get pmMilestones;
+
+  /// No description provided for @pmTasksDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} tasks done'**
+  String pmTasksDone(int done, int total);
+
+  /// No description provided for @pmCountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String pmCountDone(int done, int total);
+
+  /// No description provided for @pmDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get pmDue;
+
+  /// No description provided for @pmDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day late} other{{n} days late}}'**
+  String pmDaysLate(int n);
+
+  /// No description provided for @pmBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get pmBudget;
+
+  /// No description provided for @pmNextMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Next milestone'**
+  String get pmNextMilestone;
+
+  /// No description provided for @pmLedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Led by'**
+  String get pmLedBy;
+
+  /// No description provided for @pmOpenBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Open as board'**
+  String get pmOpenBoard;
+
+  /// No description provided for @pmOpenSeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pmOpenSeg;
+
+  /// No description provided for @pmShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {n} more'**
+  String pmShowMore(int n);
+
+  /// No description provided for @pmNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks here'**
+  String get pmNoTasks;
+
+  /// No description provided for @pmPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning'**
+  String get pmPlanning;
+
+  /// No description provided for @pmActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get pmActive;
+
+  /// No description provided for @pmOnHold.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get pmOnHold;
+
+  /// No description provided for @pmCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get pmCompleted;
+
+  /// No description provided for @pmCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get pmCancelled;
+
+  /// No description provided for @pmEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'of {hours} estimated'**
+  String pmEstimated(String hours);
+
+  /// No description provided for @pmMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String pmMin(int n);
+
+  /// No description provided for @pmHr.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String pmHr(int n);
+
+  /// No description provided for @pmHrMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h {m} min'**
+  String pmHrMin(int h, int m);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

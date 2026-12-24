@@ -424,14 +424,20 @@ class _FileChipState extends State<FileChip> {
         final file = snap.data;
         final waiting = snap.connectionState != ConnectionState.done;
         final row = Container(
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          padding: EdgeInsets.only(
+            left: 10,
+            right: widget.onRemove == null ? 10 : 0,
+          ),
           decoration: BoxDecoration(
             color: d.sunk,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             children: [
-              FileGlyph(file: file, size: 36),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                child: FileGlyph(file: file, size: 36),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -456,9 +462,14 @@ class _FileChipState extends State<FileChip> {
               if (widget.onRemove != null)
                 Tap(
                   onTap: widget.onRemove!,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: MarkIcon(Mark.cross, color: d.muted, size: 14),
+                  // The whole end of the chip, so a touch meant to
+                  // remove does not open the file instead.
+                  child: SizedBox(
+                    width: 44,
+                    height: 54,
+                    child: Center(
+                      child: MarkIcon(Mark.cross, color: d.muted, size: 14),
+                    ),
                   ),
                 ),
             ],
