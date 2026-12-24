@@ -1,135 +1,425 @@
-// Notifications. In this phase they are worked out from what is waiting
-// and what is due, each time the page opens; nothing is stored or pushed.
+// Notifications. They are worked out from what is waiting and what is
+// due, each time the page opens; nothing is stored or pushed. Gathered
+// by day, with many of a kind on one day said in one line, and paged
+// on the phone: the reads behind them each stop at a limit, so there
+// is no longer list on the server to ask a page of.
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/loan_page.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/payslip_page.dart';
+import 'package:elvendb/apps/hr/self.dart';
 import 'package:elvendb/apps/hr/self_parts.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/apps/projects/task_page.dart';
+import 'package:elvendb/base/flat.dart';
+import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/home/feed.dart';
+import 'package:elvendb/home/inbox_list.dart';
+import 'package:elvendb/home/needs_page.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/paged.dart';
+import 'package:elvendb/ui/paged_parts.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:intl/intl.dart';
 
-class InboxPage extends StatelessWidget {
+class InboxPage extends StatefulWidget {
   const InboxPage({super.key, required this.feed});
 
+  /// What Home had read; the page starts from it and reads again
+  /// after anything opened from it.
   final HomeFeed feed;
+
+  @override
+  State<InboxPage> createState() => _InboxPageState();
+}
+
+class _InboxPageState extends State<InboxPage> {
+  late HomeFeed _feed = widget.feed;
+  late List<Note> _notes = InboxList.gather(_feed, fxNow());
+
+  /// The bunches opened in place, by their keys.
+  final _open = <String>{};
+
+  static const _key = 'topic';
+
+  static NoteTopic? _of(PageAsk ask) {
+    final name = ask.filters[_key];
+    for (final t in NoteTopic.values) {
+      if (t.name == name) return t;
+    }
+    return null;
+  }
+
+  NoteTopic? _topic;
+
+  // The shared pager and chips, turning pages of a list that is
+  // already here: each "read" is a cut of it.
+  late final _paged = PagedController<InboxEntry>(
+    load: (ask, {required total}) async =>
+        InboxList.page(InboxList.entries(_notes, topic: _of(ask)), ask),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _paged.addListener(_drawn);
+    _paged.start();
+  }
+
+  @override
+  void dispose() {
+    _paged.dispose();
+    super.dispose();
+  }
+
+  void _drawn() {
+    if (mounted) setState(() {});
+  }
+
+  /// Reads what waits and what is due again, and cuts the page anew.
+  Future<void> _reload() async {
+    final feed = kDemo
+        ? (Demo.base ? HomeFeed() : Demo.feed())
+        : await HomeFeed.load();
+    if (!mounted) return;
+    final notes = InboxList.gather(feed, fxNow());
+    // A topic whose last notification has gone has no chip to stand on.
+    final gone = _topic != null && !notes.any((n) => n.kind.topic == _topic);
+    setState(() {
+      _feed = feed;
+      _notes = notes;
+      if (gone) _topic = null;
+    });
+    if (gone) {
+      await _paged.setFilter(_key, null);
+    } else {
+      await _paged.refresh();
+    }
+  }
+
+  void _pick(NoteTopic? topic) {
+    setState(() => _topic = topic);
+    _paged.setFilter(_key, topic?.name);
+  }
+
+  /// Opens what a notification is about, and reads again on the way
+  /// back: it may have been dealt with there.
+  Future<void> _go(Widget page) async {
+    await Navigator.of(context).push(deckRoute(builder: (_) => page));
+    if (mounted) await _reload();
+  }
+
+  void _tap(Note n) => _go(switch (n.kind) {
+    // A request is answered on the page of what waits.
+    NoteKind.leave ||
+    NoteKind.remote => NeedsPage(kind: n.kind.need, counts: _feed.counts),
+    NoteKind.approval => LoanPage(
+      loanId: (n.item as Loan).id,
+      loan: n.item as Loan,
+    ),
+    NoteKind.payslip => PayslipPage(slip: n.item as Payslip),
+    NoteKind.taskLate ||
+    NoteKind.taskToday => TaskPage(taskId: (n.item as DueTask).id),
+    NoteKind.loanLate ||
+    NoteKind.loanDue => LoanPage(loanId: (n.item as LoanNote).id),
+  });
+
+  /// Many of a kind: those that wait on an answer open their page,
+  /// where they can be answered; the rest open in place.
+  void _tapBunch(InboxEntry e) {
+    if (e.kind.need case final need?) {
+      _go(NeedsPage(kind: need, counts: _feed.counts));
+    } else {
+      setState(() => _open.remove(e.key) || _open.add(e.key));
+    }
+  }
+
+  (IconData, String) _mark(NoteKind kind) => switch (kind) {
+    NoteKind.leave || NoteKind.remote => (Iconsax.calendar_1_outline, Hr.appId),
+    NoteKind.payslip => (Iconsax.receipt_item_outline, Hr.appId),
+    NoteKind.taskLate ||
+    NoteKind.taskToday => (Iconsax.note_2_outline, Pm.appId),
+    NoteKind.approval ||
+    NoteKind.loanLate ||
+    NoteKind.loanDue => (Iconsax.wallet_1_outline, Fx.appId),
+  };
+
+  /// Who or what a notification is about, in a word or two.
+  String _who(Note n) => switch (n.item) {
+    final LeaveAsk a => a.person,
+    final Loan l => l.borrower,
+    final LoanNote l => l.borrower,
+    final DueTask t => t.title,
+    _ => '',
+  };
+
+  (String, String) _words(BuildContext context, Note n) {
+    final s = S.of(context);
+    String join(Iterable<String> parts) =>
+        parts.where((x) => x.isNotEmpty).join(' · ');
+    switch (n.item) {
+      case final LeaveAsk a:
+        return (
+          a.remote
+              ? s.asksForRemote(a.person, a.days.round())
+              : s.asksForLeave(a.person, HrData.days(a.days), a.days),
+          join([a.type, a.reason]),
+        );
+      case final Loan l:
+        return (
+          s.finAsksApproval(l.borrower),
+          join([
+            if (l.principal ?? l.amount case final sum?) fxMoney(sum),
+            l.account,
+          ]),
+        );
+      case final Payslip slip:
+        return (
+          s.hrPayslipReady(payPeriod(context, slip)),
+          payWhen(context, slip),
+        );
+      case final DueTask t:
+        return (
+          t.late ? s.isOverdue(t.title) : s.isDueToday(t.title),
+          t.project,
+        );
+      case final LoanNote l:
+        return (
+          l.late ? s.finLoanOverdue(l.borrower) : s.finRepayDue(l.borrower),
+          join([if (l.amount != null) fxMoney(l.amount), l.account]),
+        );
+    }
+    return ('', '');
+  }
+
+  String _bunchTitle(S s, InboxEntry e) {
+    final n = e.notes.length;
+    return switch (e.kind) {
+      NoteKind.leave => s.inboxLeaveMany(n),
+      NoteKind.remote => s.inboxRemoteMany(n),
+      NoteKind.approval => s.inboxApprovalsMany(n),
+      NoteKind.taskLate => s.inboxTasksLateMany(n),
+      NoteKind.taskToday => s.inboxTasksTodayMany(n),
+      NoteKind.loanLate => s.inboxLoansLateMany(n),
+      NoteKind.loanDue => s.inboxLoansDueMany(n),
+      NoteKind.payslip => s.hrPayslips,
+    };
+  }
+
+  /// The first two it is about, and how many more there are.
+  String _bunchSub(BuildContext context, InboxEntry e) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    // Two loans of one borrower are named once.
+    final who = {for (final n in e.notes) _who(n)}.take(2);
+    return S
+        .of(context)
+        .inboxAndMore(who.join(zh ? '、' : ', '), e.notes.length - who.length);
+  }
+
+  String _dayName(BuildContext context, InboxDay day) {
+    final s = S.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    return switch (day.name) {
+      DayName.today => s.today,
+      DayName.yesterday => s.inboxYesterday,
+      DayName.week => s.inboxThisWeek,
+      DayName.date => DateFormat(
+        lang == 'zh' ? 'M月d日 EEEE' : 'EEEE, d MMMM',
+        lang,
+      ).format(day.date),
+    };
+  }
+
+  Widget _disc(NoteKind kind, {Widget? child}) {
+    final b = Deck.brightnessOf(context);
+    final (icon, app) = _mark(kind);
+    final hue = Deck.appHue(app, b);
+    return Container(
+      width: FlatRow.tile,
+      height: FlatRow.tile,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: hue.withValues(alpha: .12),
+        shape: BoxShape.circle,
+      ),
+      child: child ?? Icon(icon, size: 22, color: hue),
+    );
+  }
+
+  Widget _text(String title, String sub) {
+    final d = Deck.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: FlatText.title(d),
+        ),
+        if (sub.isNotEmpty)
+          Text(
+            sub,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FlatText.sub(d),
+          ),
+      ],
+    );
+  }
+
+  Widget _noteRow(Note n, {required bool rule}) {
+    final (title, sub) = _words(context, n);
+    return FlatRow(
+      key: ValueKey('${n.kind.name} ${n.id}'),
+      rule: rule,
+      leading: _disc(n.kind),
+      trailing: const FlatChevron(),
+      onTap: () => _tap(n),
+      child: _text(title, sub),
+    );
+  }
+
+  Widget _entry(BuildContext context, InboxEntry e) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    final now = fxNow();
+    final rows = _paged.rows ?? const [];
+    final i = rows.indexOf(e);
+    final day = InboxList.dayOf(e.at, now);
+    // A heading where the day changes, and at the top of each page.
+    final head = i <= 0 || InboxList.dayOf(rows[i - 1].at, now) != day;
+    final open = e.bunch && _open.contains(e.key);
+    final hue = Deck.appHue(_mark(e.kind).$2, Deck.brightnessOf(context));
+    return Column(
+      key: ValueKey(e.key),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (head) DeckSection(_dayName(context, day)),
+        if (!e.bunch)
+          _noteRow(e.notes.single, rule: !head)
+        else
+          FlatRow(
+            rule: !head,
+            // How many, in the place of the kind's icon.
+            leading: _disc(
+              e.kind,
+              child: Text(
+                countText(e.notes.length),
+                style: DeckText.strong(d).copyWith(
+                  fontSize: 16,
+                  color: hue,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            trailing: e.kind.need != null
+                ? const FlatChevron()
+                : Semantics(
+                    label: open ? s.inboxHide : s.inboxShowAll,
+                    child: AnimatedRotation(
+                      turns: open ? .5 : 0,
+                      duration: const Duration(milliseconds: 180),
+                      child: Icon(
+                        Iconsax.arrow_down_1_outline,
+                        size: 16,
+                        color: d.muted,
+                      ),
+                    ),
+                  ),
+            onTap: () => _tapBunch(e),
+            child: _text(_bunchTitle(s, e), _bunchSub(context, e)),
+          ),
+        if (e.bunch)
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: open
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final n in e.notes) _noteRow(n, rule: true),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+      ],
+    );
+  }
+
+  String _topicName(S s, NoteTopic t) => switch (t) {
+    NoteTopic.leave => s.leave,
+    NoteTopic.remote => s.remoteWork,
+    NoteTopic.tasks => s.pmTasks,
+    NoteTopic.loans => s.finLoans,
+    NoteTopic.payslips => s.hrPayslips,
+  };
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final b = Deck.brightnessOf(context);
-    final empty =
-        feed.asks.isEmpty &&
-        feed.due.isEmpty &&
-        feed.loans.isEmpty &&
-        feed.approvals.isEmpty &&
-        feed.payslip == null;
-
-    Widget mark(IconData icon, String appId) => Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: Deck.appHue(appId, b).withValues(alpha: .12),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, size: 22, color: Deck.appHue(appId, b)),
-    );
+    final counts = InboxList.counts(_notes);
+    final topics = [
+      for (final t in NoteTopic.values)
+        if (counts.containsKey(t)) t,
+    ];
 
     return DeckPage(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: RoundButton(
-                icon: Iconsax.arrow_left_2_outline,
-                label: s.back,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 16, 4, 12),
-              child: Semantics(
-                header: true,
-                child: Text(s.notifications, style: DeckText.headline(d)),
-              ),
-            ),
-            if (empty)
-              Padding(
-                padding: const EdgeInsets.all(4),
-                child: Text(
-                  s.nothingNew,
-                  style: DeckText.body(d).copyWith(color: d.muted),
-                ),
-              ),
-            for (final a in feed.asks)
-              DeckRow(
-                leading: mark(Iconsax.calendar_1_outline, Hr.appId),
-                title: a.remote
-                    ? s.asksForRemote(a.person, a.days.round())
-                    : s.asksForLeave(a.person, HrData.days(a.days), a.days),
-                subtitle: [
-                  a.type,
-                  a.reason,
-                ].where((x) => x.isNotEmpty).join(' · '),
-                onTap: () => Navigator.of(context).maybePop(),
-              ),
-            for (final l in feed.approvals)
-              DeckRow(
-                leading: mark(Iconsax.wallet_1_outline, Fx.appId),
-                title: s.finAsksApproval(l.borrower),
-                subtitle: [
-                  if (l.principal ?? l.amount case final sum?) fxMoney(sum),
-                  l.account,
-                ].where((x) => x.isNotEmpty).join(' · '),
-                onTap: () => Navigator.of(context).pushReplacement(
-                  deckRoute(
-                    builder: (_) => LoanPage(loanId: l.id, loan: l),
+            const DeckHead(),
+            Expanded(
+              child: PagedDock<InboxEntry>(
+                controller: _paged,
+                onRefresh: _reload,
+                header: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
+                  child: Semantics(
+                    header: true,
+                    child: Text(s.notifications, style: DeckText.headline(d)),
                   ),
                 ),
-              ),
-            if (feed.payslip case final slip?)
-              DeckRow(
-                leading: mark(Iconsax.receipt_item_outline, Hr.appId),
-                title: s.hrPayslipReady(payPeriod(context, slip)),
-                subtitle: payWhen(context, slip),
-                onTap: () => Navigator.of(context).pushReplacement(
-                  deckRoute(builder: (_) => PayslipPage(slip: slip)),
+                section: PagedSection<InboxEntry>(
+                  controller: _paged,
+                  // One kind of news needs no choosing between.
+                  filters: topics.length < 2
+                      ? null
+                      : DeckChips<NoteTopic?>(
+                          title: s.notifications,
+                          value: _topic,
+                          onChanged: _pick,
+                          choices: [
+                            // "All" has lines folded together, so a
+                            // count of it would not match its pager.
+                            ChipChoice(null, s.pgAll),
+                            for (final t in topics)
+                              ChipChoice(
+                                t,
+                                _topicName(s, t),
+                                count: countText(counts[t]!),
+                              ),
+                          ],
+                        ),
+                  empty: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Text(
+                      s.nothingNew,
+                      style: DeckText.body(d).copyWith(color: d.muted),
+                    ),
+                  ),
+                  itemBuilder: _entry,
                 ),
               ),
-            for (final t in feed.due)
-              DeckRow(
-                leading: mark(Iconsax.note_2_outline, Pm.appId),
-                title: t.late ? s.isOverdue(t.title) : s.isDueToday(t.title),
-                subtitle: t.project,
-                onTap: () => Navigator.of(context).pushReplacement(
-                  deckRoute(builder: (_) => TaskPage(taskId: t.id)),
-                ),
-              ),
-            for (final l in feed.loans)
-              DeckRow(
-                leading: mark(Iconsax.wallet_1_outline, Fx.appId),
-                title: l.late
-                    ? s.finLoanOverdue(l.borrower)
-                    : s.finRepayDue(l.borrower),
-                subtitle: [
-                  if (l.amount != null) fxMoney(l.amount),
-                  l.account,
-                ].where((x) => x.isNotEmpty).join(' · '),
-                onTap: () => Navigator.of(context).pushReplacement(
-                  deckRoute(builder: (_) => LoanPage(loanId: l.id)),
-                ),
-              ),
+            ),
           ],
         ),
       ),

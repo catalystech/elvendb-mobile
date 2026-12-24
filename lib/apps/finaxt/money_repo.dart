@@ -938,10 +938,28 @@ class MoneyRepo {
 
   /// The loans waiting for this person's approval; none for a role
   /// that may not approve.
-  static Future<List<Loan>> pending() async {
-    if (kDemo) return DemoFinaxt.pending();
-    if (!Fx.may(Fx.approve) || !Fx.shows(Fx.loans)) return const [];
-    return [for (final r in await FxData.pending()) _loan(r)];
+  /// The loans waiting to be approved, [limit] of them from [offset]
+  /// on, with how many there are in all when [total] asks.
+  static Future<PageOf<Loan>> pendingPage({
+    int offset = 0,
+    int limit = 100,
+    bool total = false,
+  }) async {
+    if (kDemo) {
+      final all = DemoFinaxt.pending();
+      return PageOf(all.skip(offset).take(limit).toList(), total: all.length);
+    }
+    if (!Fx.may(Fx.approve) || !Fx.shows(Fx.loans)) {
+      return const PageOf([], total: 0);
+    }
+    final res = await FxData.pending(
+      offset: offset,
+      limit: limit,
+      total: total,
+    );
+    return PageOf([
+      for (final r in res.rows) _loan(r),
+    ], total: total ? res.total : null);
   }
 
   static Future<VaultDetail> vault(String id) async {

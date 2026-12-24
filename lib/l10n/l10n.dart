@@ -4029,6 +4029,90 @@ abstract class S {
   /// In en, this message translates to:
   /// **'You are using Elven AI Genius, token usage is 4x - 12x higher.'**
   String get aiGeniusNotice;
+
+  /// No description provided for @needsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting on you'**
+  String get needsNone;
+
+  /// No description provided for @needsNoneSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests and approvals show up here.'**
+  String get needsNoneSub;
+
+  /// No description provided for @inboxYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get inboxYesterday;
+
+  /// No description provided for @inboxThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier this week'**
+  String get inboxThisWeek;
+
+  /// No description provided for @inboxShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show them'**
+  String get inboxShowAll;
+
+  /// No description provided for @inboxHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide them'**
+  String get inboxHide;
+
+  /// No description provided for @inboxLeaveMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} leave requests waiting'**
+  String inboxLeaveMany(int count);
+
+  /// No description provided for @inboxRemoteMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} remote-work requests waiting'**
+  String inboxRemoteMany(int count);
+
+  /// No description provided for @inboxApprovalsMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} loans waiting for approval'**
+  String inboxApprovalsMany(int count);
+
+  /// No description provided for @inboxTasksLateMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks are overdue'**
+  String inboxTasksLateMany(int count);
+
+  /// No description provided for @inboxTasksTodayMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks are due today'**
+  String inboxTasksTodayMany(int count);
+
+  /// No description provided for @inboxLoansLateMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} loans went overdue'**
+  String inboxLoansLateMany(int count);
+
+  /// No description provided for @inboxLoansDueMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} repayments are due today'**
+  String inboxLoansDueMany(int count);
+
+  /// No description provided for @inboxAndMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} and {count} more'**
+  String inboxAndMore(String names, int count);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

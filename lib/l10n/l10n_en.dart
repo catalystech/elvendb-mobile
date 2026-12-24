@@ -2500,4 +2500,62 @@ class SEn extends S {
   @override
   String get aiGeniusNotice =>
       'You are using Elven AI Genius, token usage is 4x - 12x higher.';
+
+  @override
+  String get needsNone => 'Nothing is waiting on you';
+
+  @override
+  String get needsNoneSub => 'Requests and approvals show up here.';
+
+  @override
+  String get inboxYesterday => 'Yesterday';
+
+  @override
+  String get inboxThisWeek => 'Earlier this week';
+
+  @override
+  String get inboxShowAll => 'Show them';
+
+  @override
+  String get inboxHide => 'Hide them';
+
+  @override
+  String inboxLeaveMany(int count) {
+    return '$count leave requests waiting';
+  }
+
+  @override
+  String inboxRemoteMany(int count) {
+    return '$count remote-work requests waiting';
+  }
+
+  @override
+  String inboxApprovalsMany(int count) {
+    return '$count loans waiting for approval';
+  }
+
+  @override
+  String inboxTasksLateMany(int count) {
+    return '$count tasks are overdue';
+  }
+
+  @override
+  String inboxTasksTodayMany(int count) {
+    return '$count tasks are due today';
+  }
+
+  @override
+  String inboxLoansLateMany(int count) {
+    return '$count loans went overdue';
+  }
+
+  @override
+  String inboxLoansDueMany(int count) {
+    return '$count repayments are due today';
+  }
+
+  @override
+  String inboxAndMore(String names, int count) {
+    return '$names and $count more';
+  }
 }

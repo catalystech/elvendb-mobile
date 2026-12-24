@@ -655,5 +655,19 @@
   "aiReasoning": "推理",
   "aiDeepDive": "分析模式",
   "aiGenius": "天才模式",
-  "aiGeniusNotice": "你正在使用 Elven AI 天才模式，Token 消耗量将高出 4 到 12 倍。"
+  "aiGeniusNotice": "你正在使用 Elven AI 天才模式，Token 消耗量将高出 4 到 12 倍。",
+  "needsNone": "没有待你处理的事",
+  "needsNoneSub": "有申请和审批时会出现在这里。",
+  "inboxYesterday": "昨天",
+  "inboxThisWeek": "本周早些时候",
+  "inboxShowAll": "展开",
+  "inboxHide": "收起",
+  "inboxLeaveMany": "{count} 个休假申请待你处理",
+  "inboxRemoteMany": "{count} 个远程办公申请待你处理",
+  "inboxApprovalsMany": "{count} 笔贷款等待审批",
+  "inboxTasksLateMany": "{count} 个任务已逾期",
+  "inboxTasksTodayMany": "{count} 个任务今天到期",
+  "inboxLoansLateMany": "{count} 笔贷款已逾期",
+  "inboxLoansDueMany": "{count} 笔还款今天到期",
+  "inboxAndMore": "{names}，还有 {count} 个"
 }
