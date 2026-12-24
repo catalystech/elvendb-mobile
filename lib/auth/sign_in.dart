@@ -12,6 +12,10 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 
+/// Height of the wordmark's drawing on the sign-in page; the letters
+/// themselves come out a little over half of it.
+const double _logo = 30;
+
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
 
@@ -87,14 +91,21 @@ class _SignInPageState extends State<SignInPage> {
                 children: [
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: SvgPicture.asset(
-                      'assets/images/elven-logo-variant-${dark ? 'dark' : 'light'}.svg',
-                      height: 16,
-                      fit: BoxFit.contain,
-                      semanticsLabel: Environment.projectName,
+                    // The drawing has empty space round the letters, a
+                    // little under a quarter of its height on each side.
+                    // It is pulled left by that much so the letters, not
+                    // the space, line up with the heading below.
+                    child: Transform.translate(
+                      offset: const Offset(-_logo * 48 / 208, 0),
+                      child: SvgPicture.asset(
+                        'assets/images/elven-logo-variant-${dark ? 'dark' : 'light'}.svg',
+                        height: _logo,
+                        fit: BoxFit.contain,
+                        semanticsLabel: Environment.projectName,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 26),
                   Text(
                     s.signInTitle,
                     style: DeckText.headline(
