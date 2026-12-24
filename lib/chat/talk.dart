@@ -127,6 +127,7 @@ class Talk extends ChangeNotifier {
   Future<void> open() async {
     var all = <ChatMessage>[];
     try {
+      if (kDemo) await Demo.read(() {});
       all = await store.messages(conversation.id);
       _saved = await store.history(conversation.id);
     } catch (_) {

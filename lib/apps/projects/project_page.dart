@@ -14,6 +14,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/apps/projects/tasks_repo.dart' show LogTime;
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
@@ -86,7 +87,23 @@ class _ProjectPageState extends State<ProjectPage> {
     if (v == null) {
       body = failed
           ? DeckEmpty(icon: Iconsax.info_circle_outline, title: s.couldNotLoad)
-          : const DeckLoading();
+          : const BonePage(
+              padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The project's block, its four figures, its tasks.
+                  BoneSlab(height: 216),
+                  SizedBox(height: 10),
+                  BoneTiles(height: 92, gap: 10, mark: false),
+                  SizedBox(height: 10),
+                  BoneTiles(height: 110, gap: 10, mark: false),
+                  SizedBox(height: 70),
+                  BoneSection(),
+                  BoneCards(count: 3, gap: 8, leading: true),
+                ],
+              ),
+            );
     } else {
       final today = workToday();
       final sums = ProjectFigures.of(v.tasks, today);
@@ -271,7 +288,10 @@ class _ProjectPageState extends State<ProjectPage> {
         child: Column(
           children: [
             const DeckHead(),
-            Expanded(child: body),
+            Expanded(
+              // What was read fades in where the bones were.
+              child: Arrive(key: ValueKey(v == null), child: body),
+            ),
           ],
         ),
       ),

@@ -10,6 +10,7 @@ import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:elvendb/ui/paged_parts.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
@@ -229,6 +230,7 @@ class _LoansPageState extends State<LoansPage> {
                 ),
                 section: PagedSection<Loan>(
                   controller: _paged,
+                  skeleton: const BoneCards(count: 5, tall: true),
                   searchHint: MoneyRepo.loanSearch.any
                       ? s.finSearchLoans
                       : null,

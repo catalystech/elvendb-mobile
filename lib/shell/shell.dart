@@ -44,6 +44,9 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   String _tab = 'home';
 
+  /// Only ever counted in the slow demo.
+  int _visits = 0;
+
   void _flipped() => setState(() {});
 
   @override
@@ -148,6 +151,9 @@ class _ShellState extends State<Shell> {
             radius: 30,
             onTap: () {
               HapticFeedback.selectionClick();
+              // The slow demo reads a tab again each time it is come
+              // to, so its bones can be seen.
+              if (kDemo && Demo.slow && _tab != key) _visits++;
               setState(() => _tab = key);
             },
             child: SizedBox(
@@ -185,7 +191,10 @@ class _ShellState extends State<Shell> {
                   duration: const Duration(milliseconds: 160),
                   child: TickerMode(
                     enabled: p.$1 == _tab,
-                    child: KeyedSubtree(key: ValueKey(p.$1), child: p.$5),
+                    child: KeyedSubtree(
+                      key: ValueKey((p.$1, _visits)),
+                      child: p.$5,
+                    ),
                   ),
                 ),
               ),

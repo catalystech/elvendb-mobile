@@ -303,6 +303,12 @@ class MePage extends StatelessWidget {
             ),
           if (kDemo)
             _Row(
+              icon: Iconsax.timer_1_outline,
+              title: 'Demo: slow loading',
+              trailing: DeckSwitch(value: Demo.slow, onChanged: Demo.setSlow),
+            ),
+          if (kDemo)
+            _Row(
               icon: Iconsax.magic_star_outline,
               title: 'Demo: ElvenAI',
               value: _usages.firstWhere((x) => x.$1 == DemoChat.mode).$2,

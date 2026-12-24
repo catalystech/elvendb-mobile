@@ -12,6 +12,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/models/db.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -1004,7 +1005,10 @@ class _RowPickerState extends State<_RowPicker> {
             ),
             Expanded(
               child: rows == null
-                  ? const DeckLoading()
+                  ? const BonePage(
+                      padding: EdgeInsets.fromLTRB(20, 6, 20, 0),
+                      child: BoneRows(count: 8, leading: false),
+                    )
                   : rows.isEmpty
                   ? DeckEmpty(
                       icon: Iconsax.search_normal_1_outline,

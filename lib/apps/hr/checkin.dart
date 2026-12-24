@@ -361,7 +361,7 @@ class RemoteAsk {
 
   /// The signed-in person's requests, newest first.
   static Future<List<RemoteAsk>> mine() async {
-    if (kDemo) return [...Demo.remoteAsks];
+    if (kDemo) return Demo.read(() => [...Demo.remoteAsks]);
     final me = await Hr.myEmployeeId();
     if (me == null) return const [];
     return [for (final r in await CheckIn.requests(me)) ?fromRow(r)];

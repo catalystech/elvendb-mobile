@@ -5,6 +5,7 @@ import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -159,15 +160,12 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
 
     Widget content;
     if (kinds == null) {
-      content = Center(
-        child: failed
-            ? Text(s.errorMsg, style: DeckText.body(d))
-            : SizedBox(
-                width: 24,
-                height: 24,
-                child: DeckRing(strokeWidth: 2.4, color: d.muted),
-              ),
-      );
+      content = failed
+          ? Center(child: Text(s.errorMsg, style: DeckText.body(d)))
+          : const BonePage(
+              padding: EdgeInsets.zero,
+              child: BoneFacts(count: 4),
+            );
     } else if (LeaveRepo.employeeId == null || k == null) {
       content = Padding(
         padding: const EdgeInsets.all(8),
@@ -387,7 +385,10 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
                 ],
               ),
               const SizedBox(height: 14),
-              Expanded(child: content),
+              Expanded(
+                // What was read fades in where the bones were.
+                child: Arrive(key: ValueKey(kinds == null), child: content),
+              ),
               if (ready) ...[
                 const SizedBox(height: 12),
                 DeckButton(

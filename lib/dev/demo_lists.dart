@@ -20,7 +20,7 @@ class DemoLists {
   /// A read as the demo's server answers it: after a moment, and not
   /// at all while the lists are switched to fail.
   static Future<void> reach([int ms = 260]) async {
-    await Future<void>.delayed(Duration(milliseconds: ms));
+    await Future<void>.delayed(Duration(milliseconds: Demo.slow ? 1500 : ms));
     if (failing) throw StateError('The demo is set to fail its lists');
   }
 

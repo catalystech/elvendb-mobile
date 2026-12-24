@@ -7,6 +7,7 @@ import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -187,10 +188,20 @@ class _VaultPageState extends State<VaultPage> {
                     ),
                     if (detail == null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 24),
+                        padding: EdgeInsets.only(top: _failed ? 24 : 0),
                         child: _failed
                             ? MoneyRetry(onRetry: _load)
-                            : const DeckLoading(),
+                            : const Shimmer(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    // The months of money in and out.
+                                    BoneSection(),
+                                    Bone(height: 180, radius: 22),
+                                  ],
+                                ),
+                              ),
                       )
                     else if (detail.flowFailed)
                       Padding(

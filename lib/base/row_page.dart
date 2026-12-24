@@ -12,6 +12,7 @@ import 'package:elvendb/models/db.dart';
 import 'package:elvendb/models/storage.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -102,7 +103,7 @@ class _RowPageState extends State<RowPage> {
     if (row == null) {
       body = _failed
           ? DeckEmpty(icon: Iconsax.info_circle_outline, title: s.couldNotLoad)
-          : const DeckLoading();
+          : const BonePage(child: BoneDetail());
     } else {
       final columns = TablesRepo.readable(_t);
       final title = Cells.title(_t, row.data, row.$id);
@@ -205,7 +206,10 @@ class _RowPageState extends State<RowPage> {
                   ),
               ],
             ),
-            Expanded(child: body),
+            Expanded(
+              // What was read fades in where the bones were.
+              child: Arrive(key: ValueKey(row == null), child: body),
+            ),
           ],
         ),
       ),

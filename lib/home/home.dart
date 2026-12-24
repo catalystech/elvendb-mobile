@@ -30,6 +30,7 @@ import 'package:elvendb/home/need_rows.dart';
 import 'package:elvendb/home/needs_page.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:elvendb/ui/tide.dart';
 import 'package:fluent_ui/fluent_ui.dart';
@@ -121,7 +122,7 @@ class _HomePageState extends State<HomePage> with Answering<HomePage> {
   Future<void> _load() async {
     final asked = ++_asked;
     final feed = kDemo
-        ? (Demo.base ? HomeFeed() : Demo.feed())
+        ? await Demo.read(() => Demo.base ? HomeFeed() : Demo.feed())
         : await HomeFeed.load();
     People? people;
     if (hasApp(Hr.appId)) {
@@ -346,294 +347,337 @@ class _HomePageState extends State<HomePage> with Answering<HomePage> {
                 ),
                 const SizedBox(height: 20),
                 if (feed == null)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 140),
-                    child: DeckLoading(),
+                  Shimmer(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Only what this workspace's apps will show.
+                        if (hasApp(Hr.appId)) ...const [
+                          BoneSlab(height: 203),
+                          SizedBox(height: 12),
+                        ],
+                        const BoneTiles(height: 144),
+                        const SizedBox(height: 12),
+                        if (hasApp(Fx.appId) &&
+                            MoneyRepo.access.enter) ...const [
+                          BoneCard(
+                            height: 42,
+                            child: Row(
+                              children: [
+                                Bone.disc(36),
+                                SizedBox(width: 14),
+                                Bone(width: 120, height: 14, radius: 7),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 12),
+                        ],
+                        BoneCard(
+                          radius: 22,
+                          padding: const EdgeInsets.fromLTRB(20, 18, 16, 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Bone.line(112, size: 20, leading: 1.15),
+                              const SizedBox(height: 6),
+                              const BoneRows(count: 3, disc: true),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   )
-                else ...[
-                  if (slab) ...[
-                    _Today(people: people, busy: _clocking, onClock: _clock),
-                    const SizedBox(height: 12),
-                  ] else if (book != null) ...[
-                    MoneyHero(book: book, onTap: toMoney),
-                    const SizedBox(height: 12),
-                  ],
-                  // Beside a clock, lending only joins this row to fill a
-                  // gap in it; on its own it would leave the row empty.
-                  if (work != null ||
-                      kinds.isNotEmpty ||
-                      (book != null && !slab)) ...[
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (work != null)
-                            Expanded(
-                              child: _Stat(
-                                icon: Iconsax.note_2_outline,
-                                hue: Deck.appHue(
-                                  Pm.appId,
-                                  Deck.brightnessOf(context),
+                else
+                  ...arrive([
+                    if (slab) ...[
+                      _Today(people: people, busy: _clocking, onClock: _clock),
+                      const SizedBox(height: 12),
+                    ] else if (book != null) ...[
+                      MoneyHero(book: book, onTap: toMoney),
+                      const SizedBox(height: 12),
+                    ],
+                    // Beside a clock, lending only joins this row to fill a
+                    // gap in it; on its own it would leave the row empty.
+                    if (work != null ||
+                        kinds.isNotEmpty ||
+                        (book != null && !slab)) ...[
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (work != null)
+                              Expanded(
+                                child: _Stat(
+                                  icon: Iconsax.note_2_outline,
+                                  hue: Deck.appHue(
+                                    Pm.appId,
+                                    Deck.brightnessOf(context),
+                                  ),
+                                  figure: '${work.tasks.length}',
+                                  label: s.openTasksLabel,
+                                  note: late > 0 ? s.overdueCount(late) : null,
                                 ),
-                                figure: '${work.tasks.length}',
-                                label: s.openTasksLabel,
-                                note: late > 0 ? s.overdueCount(late) : null,
                               ),
-                            ),
-                          if (work != null && kinds.isNotEmpty)
-                            const SizedBox(width: 12),
-                          if (kinds.isNotEmpty)
-                            Expanded(
-                              child: _Stat(
-                                icon: Iconsax.airplane_outline,
-                                hue: Deck.appHue(
-                                  Hr.appId,
-                                  Deck.brightnessOf(context),
+                            if (work != null && kinds.isNotEmpty)
+                              const SizedBox(width: 12),
+                            if (kinds.isNotEmpty)
+                              Expanded(
+                                child: _Stat(
+                                  icon: Iconsax.airplane_outline,
+                                  hue: Deck.appHue(
+                                    Hr.appId,
+                                    Deck.brightnessOf(context),
+                                  ),
+                                  figure: HrData.days(kinds.first.left),
+                                  label: s.leaveLeftLabel,
+                                  of: kinds.first.allowance > 0
+                                      ? HrData.days(kinds.first.allowance)
+                                      : null,
+                                  onTap: () => openRequestLeave(context),
                                 ),
-                                figure: HrData.days(kinds.first.left),
-                                label: s.leaveLeftLabel,
-                                of: kinds.first.allowance > 0
-                                    ? HrData.days(kinds.first.allowance)
-                                    : null,
-                                onTap: () => openRequestLeave(context),
                               ),
-                            ),
-                          // A tile of lending fills a row that would
-                          // otherwise be one short, or empty.
-                          if (book != null && slab && stats == 1) ...[
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _Stat(
-                                icon: Iconsax.wallet_1_outline,
-                                hue: fxHue,
-                                figure: fxMoney(book.amountDue),
-                                label: s.finDueFromLoans,
-                                note: lateLoans > 0
-                                    ? s.overdueCount(lateLoans)
-                                    : null,
-                                onTap: toMoney,
-                              ),
-                            ),
-                          ],
-                          if (book != null && !slab && stats != 2) ...[
-                            if (stats == 1) const SizedBox(width: 12),
-                            Expanded(
-                              child: _Stat(
-                                icon: Iconsax.danger_outline,
-                                hue: fxHue,
-                                figure: book.said(lateLists),
-                                label: s.finLateLoans,
-                                onTap: toMoney,
-                              ),
-                            ),
-                            if (stats == 0) ...[
+                            // A tile of lending fills a row that would
+                            // otherwise be one short, or empty.
+                            if (book != null && slab && stats == 1) ...[
                               const SizedBox(width: 12),
                               Expanded(
                                 child: _Stat(
-                                  // The hourglass is for what waits,
-                                  // here as on the Money page.
-                                  icon: Iconsax.timer_outline,
+                                  icon: Iconsax.wallet_1_outline,
                                   hue: fxHue,
-                                  figure: book.said(const [
-                                    LoanList.approved,
-                                    LoanList.pending,
-                                  ]),
-                                  label: s.finWaiting,
+                                  figure: fxMoney(book.amountDue),
+                                  label: s.finDueFromLoans,
+                                  note: lateLoans > 0
+                                      ? s.overdueCount(lateLoans)
+                                      : null,
                                   onTap: toMoney,
                                 ),
                               ),
                             ],
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (book != null && slab && stats != 1) ...[
-                    _MoneyRow(
-                      amount: fxMoney(book.amountDue),
-                      late: lateLoans,
-                      onTap: toMoney,
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (feed.asks.isNotEmpty || feed.approvals.isNotEmpty) ...[
-                    Tray(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 16, 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
+                            if (book != null && !slab && stats != 2) ...[
+                              if (stats == 1) const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
-                                  s.needsYou,
-                                  style: DeckText.title(
-                                    d,
-                                  ).copyWith(fontSize: 20),
+                                child: _Stat(
+                                  icon: Iconsax.danger_outline,
+                                  hue: fxHue,
+                                  figure: book.said(lateLists),
+                                  label: s.finLateLoans,
+                                  onTap: toMoney,
                                 ),
                               ),
-                              Container(
-                                // A disc for a figure or two; "100+"
-                                // draws it out into a pill.
-                                constraints: const BoxConstraints(minWidth: 26),
-                                height: 26,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: feed.waiting.length > 2 ? 9 : 0,
-                                ),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: d.ink,
-                                  borderRadius: BorderRadius.circular(13),
-                                ),
-                                child: Text(
-                                  feed.waiting,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: d.ground,
+                              if (stats == 0) ...[
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _Stat(
+                                    // The hourglass is for what waits,
+                                    // here as on the Money page.
+                                    icon: Iconsax.timer_outline,
+                                    hue: fxHue,
+                                    figure: book.said(const [
+                                      LoanList.approved,
+                                      LoanList.pending,
+                                    ]),
+                                    label: s.finWaiting,
+                                    onTap: toMoney,
                                   ),
                                 ),
-                              ),
+                              ],
                             ],
-                          ),
-                          const SizedBox(height: 6),
-                          AnimatedSize(
-                            duration: const Duration(milliseconds: 260),
-                            curve: Curves.easeOutCubic,
-                            alignment: Alignment.topCenter,
-                            child: Column(
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (book != null && slab && stats != 1) ...[
+                      _MoneyRow(
+                        amount: fxMoney(book.amountDue),
+                        late: lateLoans,
+                        onTap: toMoney,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (feed.asks.isNotEmpty || feed.approvals.isNotEmpty) ...[
+                      Tray(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 16, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
                               children: [
-                                for (final a in feed.asks.take(_fewNeeds))
-                                  AskRow(
-                                    key: ValueKey(a.id),
-                                    ask: a,
-                                    deciding: busyId == a.id ? deciding : null,
-                                    locked: deciding != null,
-                                    onDecide: (ok) => decide(a, ok),
+                                Expanded(
+                                  child: Text(
+                                    s.needsYou,
+                                    style: DeckText.title(
+                                      d,
+                                    ).copyWith(fontSize: 20),
                                   ),
-                                for (final l in feed.approvals.take(
-                                  (_fewNeeds - feed.asks.length).clamp(
-                                    0,
-                                    _fewNeeds,
+                                ),
+                                Container(
+                                  // A disc for a figure or two; "100+"
+                                  // draws it out into a pill.
+                                  constraints: const BoxConstraints(
+                                    minWidth: 26,
                                   ),
-                                ))
-                                  LoanAskRow(
-                                    key: ValueKey('loan ${l.id}'),
-                                    loan: l,
-                                    onTap: () => _openLoan(l),
+                                  height: 26,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: feed.waiting.length > 2 ? 9 : 0,
                                   ),
-                                if (feed.waitingCount > _fewNeeds)
-                                  Semantics(
-                                    button: true,
-                                    label: s.seeAll,
-                                    child: Tap(
-                                      borderRadius: BorderRadius.circular(12),
-                                      onTap: _openNeeds,
-                                      child: SizedBox(
-                                        height: 44,
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              s.seeAll,
-                                              style: DeckText.small(d).copyWith(
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w500,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: d.ink,
+                                    borderRadius: BorderRadius.circular(13),
+                                  ),
+                                  child: Text(
+                                    feed.waiting,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: d.ground,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topCenter,
+                              child: Column(
+                                children: [
+                                  for (final a in feed.asks.take(_fewNeeds))
+                                    AskRow(
+                                      key: ValueKey(a.id),
+                                      ask: a,
+                                      deciding: busyId == a.id
+                                          ? deciding
+                                          : null,
+                                      locked: deciding != null,
+                                      onDecide: (ok) => decide(a, ok),
+                                    ),
+                                  for (final l in feed.approvals.take(
+                                    (_fewNeeds - feed.asks.length).clamp(
+                                      0,
+                                      _fewNeeds,
+                                    ),
+                                  ))
+                                    LoanAskRow(
+                                      key: ValueKey('loan ${l.id}'),
+                                      loan: l,
+                                      onTap: () => _openLoan(l),
+                                    ),
+                                  if (feed.waitingCount > _fewNeeds)
+                                    Semantics(
+                                      button: true,
+                                      label: s.seeAll,
+                                      child: Tap(
+                                        borderRadius: BorderRadius.circular(12),
+                                        onTap: _openNeeds,
+                                        child: SizedBox(
+                                          height: 44,
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                s.seeAll,
+                                                style: DeckText.small(d)
+                                                    .copyWith(
+                                                      fontSize: 13.5,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color: d.accent,
+                                                    ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Icon(
+                                                Iconsax.arrow_right_3_outline,
+                                                size: 15,
                                                 color: d.accent,
                                               ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Icon(
-                                              Iconsax.arrow_right_3_outline,
-                                              size: 15,
-                                              color: d.accent,
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ] else if (base)
+                      BaseBoard(
+                        key: _board,
+                        onTables: () => widget.onTab?.call('tables'),
+                        onFiles: () => widget.onTab?.call('files'),
+                      )
+                    else if (feed.due.isEmpty &&
+                        people == null &&
+                        work == null &&
+                        book == null) ...[
+                      Text(s.allClear, style: DeckText.headline(d)),
+                      const SizedBox(height: 8),
+                      Text(
+                        s.allClearSub,
+                        style: DeckText.body(d).copyWith(color: d.muted),
+                      ),
+                    ],
+                    if (feed.due.isNotEmpty) ...[
+                      DeckSection(s.dueToday, trailing: '${feed.due.length}'),
+                      for (var i = 0; i < feed.due.length; i += 2)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: _DueTile(task: feed.due[i])),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: i + 1 < feed.due.length
+                                      ? _DueTile(task: feed.due[i + 1])
+                                      : const SizedBox(),
+                                ),
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ] else if (base)
-                    BaseBoard(
-                      key: _board,
-                      onTables: () => widget.onTab?.call('tables'),
-                      onFiles: () => widget.onTab?.call('files'),
-                    )
-                  else if (feed.due.isEmpty &&
-                      people == null &&
-                      work == null &&
-                      book == null) ...[
-                    Text(s.allClear, style: DeckText.headline(d)),
-                    const SizedBox(height: 8),
-                    Text(
-                      s.allClearSub,
-                      style: DeckText.body(d).copyWith(color: d.muted),
-                    ),
-                  ],
-                  if (feed.due.isNotEmpty) ...[
-                    DeckSection(s.dueToday, trailing: '${feed.due.length}'),
-                    for (var i = 0; i < feed.due.length; i += 2)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(child: _DueTile(task: feed.due[i])),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: i + 1 < feed.due.length
-                                    ? _DueTile(task: feed.due[i + 1])
-                                    : const SizedBox(),
-                              ),
-                            ],
-                          ),
                         ),
+                    ],
+                    if (!base) ...[
+                      if (work != null)
+                        _UpNext(
+                          tasks: work.tasks,
+                          skip: {for (final t in feed.due) t.id},
+                          onAll: () => widget.onTab?.call('tasks'),
+                        ),
+                      if (people != null) _AwayRow(people: people),
+                    ],
+                    if (feed.failed) ...[
+                      const SizedBox(height: 16),
+                      Text(s.couldNotLoad, style: DeckText.small(d)),
+                    ],
+                    if (!feed.failed &&
+                        feed.asks.isEmpty &&
+                        feed.due.isEmpty &&
+                        feed.loans.isEmpty &&
+                        feed.approvals.isEmpty &&
+                        lateLoans == 0 &&
+                        (base ||
+                            ((work == null || !work.tasks.any((t) => t.open)) &&
+                                (people == null ||
+                                    !people.everyone.any(
+                                      (e) => e.awayUntil != null,
+                                    ))))) ...[
+                      const SizedBox(height: 28),
+                      Text(s.allClear, style: DeckText.headline(d)),
+                      const SizedBox(height: 8),
+                      Text(
+                        s.allClearSub,
+                        style: DeckText.body(d).copyWith(color: d.muted),
                       ),
-                  ],
-                  if (!base) ...[
-                    if (work != null)
-                      _UpNext(
-                        tasks: work.tasks,
-                        skip: {for (final t in feed.due) t.id},
-                        onAll: () => widget.onTab?.call('tasks'),
-                      ),
-                    if (people != null) _AwayRow(people: people),
-                  ],
-                  if (feed.failed) ...[
-                    const SizedBox(height: 16),
-                    Text(s.couldNotLoad, style: DeckText.small(d)),
-                  ],
-                  if (!feed.failed &&
-                      feed.asks.isEmpty &&
-                      feed.due.isEmpty &&
-                      feed.loans.isEmpty &&
-                      feed.approvals.isEmpty &&
-                      lateLoans == 0 &&
-                      (base ||
-                          ((work == null || !work.tasks.any((t) => t.open)) &&
-                              (people == null ||
-                                  !people.everyone.any(
-                                    (e) => e.awayUntil != null,
-                                  ))))) ...[
-                    const SizedBox(height: 28),
-                    Text(s.allClear, style: DeckText.headline(d)),
-                    const SizedBox(height: 8),
-                    Text(
-                      s.allClearSub,
-                      style: DeckText.body(d).copyWith(color: d.muted),
-                    ),
-                  ],
-                ],
+                    ],
+                  ]),
               ],
             ),
           ),

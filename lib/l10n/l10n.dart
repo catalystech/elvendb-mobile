@@ -4113,6 +4113,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{names} and {count} more'**
   String inboxAndMore(String names, int count);
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

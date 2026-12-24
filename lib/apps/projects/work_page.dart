@@ -8,6 +8,7 @@ import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
@@ -105,64 +106,95 @@ class _WorkPageState extends State<WorkPage> {
               ),
             ),
             if (w == null)
-              Padding(
-                padding: const EdgeInsets.only(top: 140),
-                child: failed
-                    ? Center(
+              failed
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 140),
+                      child: Center(
                         child: Text(s.couldNotLoad, style: DeckText.small(d)),
-                      )
-                    : const DeckLoading(),
-              )
-            else ...[
-              if (w.projects.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                SizedBox(
-                  height: 178,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    itemCount: w.projects.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (context, i) => _ProjectCard(
-                      project: w.projects[i],
-                      index: i,
-                      onTap: () => _open(ProjectPage(project: w.projects[i])),
-                    ),
-                  ),
-                ),
-              ],
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (w.tasks.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 40),
-                        child: Text(
-                          w.linked ? s.nothingAssigned : s.pmNotLinked,
-                          style: DeckText.body(d).copyWith(color: d.muted),
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Shimmer(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // The line that counts what is open.
+                            const SizedBox(height: 6),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Bone.line(132),
+                            ),
+                            const SizedBox(height: 20),
+                            const Row(
+                              children: [
+                                Bone(width: 216, height: 178, radius: 22),
+                                SizedBox(width: 12),
+                                Expanded(child: Bone(height: 178, radius: 22)),
+                              ],
+                            ),
+                            const BoneSection(),
+                            const BoneCards(count: 2, gap: 8, leading: true),
+                            const BoneSection(),
+                            const BoneCards(count: 2, gap: 8, leading: true),
+                          ],
                         ),
                       ),
-                    for (final (key, label) in [
-                      ('late', s.overdue),
-                      ('today', s.today),
-                      ('week', s.thisWeek),
-                      ('later', s.later),
-                    ])
-                      if (groups[key] != null) ...[
-                        DeckSection(label, trailing: '${groups[key]!.length}'),
-                        for (final t in groups[key]!)
-                          TaskRow(
-                            task: t,
-                            today: today,
-                            onTap: () => _open(TaskPage(taskId: t.id)),
+                    )
+            else
+              ...arrive([
+                if (w.projects.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    height: 178,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      itemCount: w.projects.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (context, i) => _ProjectCard(
+                        project: w.projects[i],
+                        index: i,
+                        onTap: () => _open(ProjectPage(project: w.projects[i])),
+                      ),
+                    ),
+                  ),
+                ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (w.tasks.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 40),
+                          child: Text(
+                            w.linked ? s.nothingAssigned : s.pmNotLinked,
+                            style: DeckText.body(d).copyWith(color: d.muted),
                           ),
-                      ],
-                  ],
+                        ),
+                      for (final (key, label) in [
+                        ('late', s.overdue),
+                        ('today', s.today),
+                        ('week', s.thisWeek),
+                        ('later', s.later),
+                      ])
+                        if (groups[key] != null) ...[
+                          DeckSection(
+                            label,
+                            trailing: '${groups[key]!.length}',
+                          ),
+                          for (final t in groups[key]!)
+                            TaskRow(
+                              task: t,
+                              today: today,
+                              onTap: () => _open(TaskPage(taskId: t.id)),
+                            ),
+                        ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ]),
           ],
         ),
       ),

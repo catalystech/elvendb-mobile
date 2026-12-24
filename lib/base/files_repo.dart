@@ -49,7 +49,7 @@ class FilesRepo {
   /// through a table carry the bucket's id as their folder, so the top
   /// takes those in too.
   static Future<Listing> list(String? folder) async {
-    if (kDemo) return DemoBase.list(folder);
+    if (kDemo) return Demo.read(() => DemoBase.list(folder));
     final bucket = Core.instance.bucket;
     final results = await Future.wait([
       _all(Environment.buckets, [
@@ -82,7 +82,7 @@ class FilesRepo {
 
   /// The details of the file [id], as a table cell names it.
   static Future<ElvenFile?> byId(String id) async {
-    if (kDemo) return DemoBase.file(id);
+    if (kDemo) return Demo.read(() => DemoBase.file(id));
     final known = _known[id];
     if (known != null) return known;
     try {

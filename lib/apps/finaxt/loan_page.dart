@@ -9,6 +9,7 @@ import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -168,7 +169,25 @@ class _LoanPageState extends State<LoanPage> {
                 child: MoneyRetry(onRetry: _load),
               ),
             )
-          : const DeckLoading();
+          : const BonePage(
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The borrower, then the balance and the terms.
+                  SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Bone.disc(56),
+                      SizedBox(width: 14),
+                      Bone(width: 132, height: 16, radius: 8),
+                    ],
+                  ),
+                  SizedBox(height: 20),
+                  BoneDetail(slab: true, slabHeight: 244, facts: 4),
+                ],
+              ),
+            );
     } else {
       final lines = loanTerms(context, loan);
       final fees = [
@@ -278,9 +297,8 @@ class _LoanPageState extends State<LoanPage> {
             if (detail == null)
               _failed
                   ? MoneyRetry(onRetry: _load)
-                  : const Padding(
-                      padding: EdgeInsets.only(top: 24),
-                      child: DeckLoading(),
+                  : const Shimmer(
+                      child: BoneRows(count: 4, leading: false, trailing: true),
                     )
             else if (detail.scheduleFailed)
               MoneyRetry(onRetry: _load, text: s.finScheduleFailed)
@@ -323,7 +341,10 @@ class _LoanPageState extends State<LoanPage> {
             Expanded(
               child: Stack(
                 children: [
-                  Positioned.fill(child: body),
+                  Positioned.fill(
+                    // What was read fades in where the bones were.
+                    child: Arrive(key: ValueKey(loan == null), child: body),
+                  ),
                   // The list runs out softly above the button.
                   if (action != null)
                     Positioned(

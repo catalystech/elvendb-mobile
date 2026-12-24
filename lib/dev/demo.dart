@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show ValueNotifier;
 // A build with made-up data and no server, for looking at the screens:
 //   flutter run --dart-define=ELVEN_DEMO=true
@@ -54,6 +56,32 @@ class Demo {
   static void setSolo(bool on) {
     solo = on;
     flips.value++;
+  }
+
+  /// Every read takes a while, so what a page shows while it waits
+  /// can be looked at. Switched from Me.
+  static bool slow = false;
+
+  static void setSlow(bool on) {
+    slow = on;
+    flips.value++;
+  }
+
+  static DateTime? _waited;
+
+  /// A demo read, made to wait while the demo is switched to slow.
+  /// Only the demo's branches call this; a normal build never does.
+  static Future<T> read<T>(FutureOr<T> Function() get) async {
+    // A page's reads one after another wait once between them, not
+    // once each.
+    final chained =
+        _waited != null &&
+        DateTime.now().difference(_waited!) < const Duration(milliseconds: 300);
+    if (kDemo && slow && !chained) {
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    }
+    if (kDemo && slow) _waited = DateTime.now();
+    return get();
   }
 
   static void setAway(bool on) {

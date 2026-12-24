@@ -108,7 +108,7 @@ class WorkRepo {
   );
 
   static Future<Work> load() async {
-    if (kDemo) return Demo.work();
+    if (kDemo) return Demo.read(() => Demo.work());
     final rows = await PmData.projects();
     final names = {for (final p in rows) p.$id: PmData.projectName(p)};
     final projects = [
@@ -138,7 +138,7 @@ class WorkRepo {
 
   /// Every task of a project, for its board.
   static Future<List<WorkTask>> board(WorkProject project) async {
-    if (kDemo) return Demo.board(project.id);
+    if (kDemo) return Demo.read(() => Demo.board(project.id));
     final rows = await PmData.tasks(projectId: project.id);
     return [
       for (final t in PmData.whole(rows)) _task(t, {project.id: project.name}),

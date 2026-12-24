@@ -10,6 +10,7 @@ import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
@@ -156,49 +157,64 @@ class _PayslipPageState extends State<PayslipPage> {
                       padding: const EdgeInsets.only(top: 22),
                       child: _failed
                           ? MoneyRetry(onRetry: _load)
-                          : const DeckLoading(),
-                    )
-                  else ...[
-                    // As on the desktop: the block is there only when
-                    // there are lines to list.
-                    if (sheet.taken.isNotEmpty) ...[
-                      DeckSection(s.hrDeductions),
-                      FactCard([
-                        for (final l in sheet.taken)
-                          FactLine(
-                            l.name,
-                            minus(lineMoney(l.amount)),
-                            figure: true,
-                          ),
-                        if (slip.deductions != null)
-                          FactLine(
-                            s.hrTotalDeductions,
-                            minus(
-                              payMoney(slip.deductions, column: 'deductions'),
+                          : const Shimmer(
+                              child: BoneCard(
+                                radius: 22,
+                                padding: EdgeInsets.symmetric(horizontal: 18),
+                                child: BoneRows(
+                                  count: 4,
+                                  leading: false,
+                                  sub: false,
+                                  trailing: true,
+                                ),
+                              ),
                             ),
+                    )
+                  else
+                    ...arrive([
+                      // As on the desktop: the block is there only when
+                      // there are lines to list.
+                      if (sheet.taken.isNotEmpty) ...[
+                        DeckSection(s.hrDeductions),
+                        FactCard([
+                          for (final l in sheet.taken)
+                            FactLine(
+                              l.name,
+                              minus(lineMoney(l.amount)),
+                              figure: true,
+                            ),
+                          if (slip.deductions != null)
+                            FactLine(
+                              s.hrTotalDeductions,
+                              minus(
+                                payMoney(slip.deductions, column: 'deductions'),
+                              ),
+                              strong: true,
+                              figure: true,
+                            ),
+                        ]),
+                      ],
+                      if (sheet.employer.isNotEmpty) ...[
+                        DeckSection(s.hrEmployerPaid),
+                        FactCard([
+                          for (final l in sheet.employer)
+                            FactLine(l.name, lineMoney(l.amount), figure: true),
+                          FactLine(
+                            s.hrEmployerTotal,
+                            lineMoney(sheet.employerTotal),
                             strong: true,
                             figure: true,
                           ),
-                      ]),
-                    ],
-                    if (sheet.employer.isNotEmpty) ...[
-                      DeckSection(s.hrEmployerPaid),
-                      FactCard([
-                        for (final l in sheet.employer)
-                          FactLine(l.name, lineMoney(l.amount), figure: true),
-                        FactLine(
-                          s.hrEmployerTotal,
-                          lineMoney(sheet.employerTotal),
-                          strong: true,
-                          figure: true,
+                        ]),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+                          child: Text(
+                            s.hrEmployerNote,
+                            style: DeckText.small(d),
+                          ),
                         ),
-                      ]),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-                        child: Text(s.hrEmployerNote, style: DeckText.small(d)),
-                      ),
-                    ],
-                  ],
+                      ],
+                    ]),
                   if (slip.notes.isNotEmpty) ...[
                     DeckSection(s.hrNotes),
                     Padding(

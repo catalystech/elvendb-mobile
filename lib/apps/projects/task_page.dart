@@ -14,6 +14,7 @@ import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -237,22 +238,45 @@ class _TaskPageState extends State<TaskPage> {
 
     Widget body;
     if (t == null) {
-      body = Center(
-        child: failed
-            ? Padding(
+      body = failed
+          ? Center(
+              child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
                   s.errorMsg,
                   style: DeckText.body(d),
                   textAlign: TextAlign.center,
                 ),
-              )
-            : SizedBox(
-                width: 24,
-                height: 24,
-                child: DeckRing(strokeWidth: 2.4, color: d.muted),
               ),
-      );
+            )
+          : BonePage(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Where it belongs, its name, its steps, the timer.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Bone.line(148, size: 13),
+                        const SizedBox(height: 4),
+                        Bone.line(236, size: 30, leading: 1.15),
+                      ],
+                    ),
+                  ),
+                  const BoneCards(
+                    count: 3,
+                    gap: 8,
+                    leading: true,
+                    trailing: false,
+                  ),
+                  const SizedBox(height: 8),
+                  const BoneSlab(height: 135, radius: 22),
+                ],
+              ),
+            );
     } else {
       final open = [
         for (final x in t.steps)
@@ -710,7 +734,10 @@ class _TaskPageState extends State<TaskPage> {
                 ],
               ),
             ),
-            Expanded(child: body),
+            Expanded(
+              // What was read fades in where the bones were.
+              child: Arrive(key: ValueKey(t == null), child: body),
+            ),
             if (t != null)
               SafeArea(
                 top: false,

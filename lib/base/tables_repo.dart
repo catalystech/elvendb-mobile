@@ -87,7 +87,7 @@ class TablesRepo {
 
   /// How many records each table holds, where the server keeps count.
   static Future<Map<String, int>> counts() async {
-    if (kDemo) return DemoBase.counts();
+    if (kDemo) return Demo.read(() => DemoBase.counts());
     try {
       final res = await Core.instance.tablesDB.listRows(
         databaseId: Core.instance.db,
@@ -251,7 +251,7 @@ class TablesRepo {
   static Future<List<aw.Row>> search(DBTable t, String text) async {
     final q = text.trim();
     if (q.isEmpty) return const [];
-    if (kDemo) return DemoBase.search(t.$id, q);
+    if (kDemo) return Demo.read(() => DemoBase.search(t.$id, q));
     final indexed = _indexed(t);
     final finds = indexed.isNotEmpty
         ? [for (final c in indexed) Query.search(c, q)]
@@ -319,7 +319,7 @@ class TablesRepo {
   }
 
   static Future<aw.Row> get(DBTable t, String id) async {
-    if (kDemo) return DemoBase.row(t.$id, id);
+    if (kDemo) return Demo.read(() => DemoBase.row(t.$id, id));
     return Core.instance.tablesDB.getRow(
       databaseId: t.databaseId,
       tableId: t.$id,

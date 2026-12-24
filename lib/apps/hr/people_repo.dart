@@ -120,7 +120,7 @@ class PeopleRepo {
   }
 
   static Future<People> _read() async {
-    if (kDemo) return Demo.people();
+    if (kDemo) return Demo.read(() => Demo.people());
     final today = HrCalc.day(DateTime.now());
     final tomorrow = DateTime(today.year, today.month, today.day + 1);
     final rows = await HrData.people();

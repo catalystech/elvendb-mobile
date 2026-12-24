@@ -10,6 +10,7 @@ import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
@@ -95,9 +96,20 @@ class _PayslipsPageState extends State<PayslipsPage> {
         if (_failed)
           MoneyRetry(onRetry: _load)
         else
-          const Padding(
-            padding: EdgeInsets.only(top: 96),
-            child: DeckLoading(),
+          const Shimmer(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The latest pay, then the year's slips on one card.
+                BoneSlab(height: 247),
+                BoneSection(width: 36),
+                BoneCard(
+                  radius: 22,
+                  padding: EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+                  child: BoneRows(count: 5, leading: false, trailing: true),
+                ),
+              ],
+            ),
           ),
       ];
     } else if (!book.access) {

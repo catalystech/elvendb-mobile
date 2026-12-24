@@ -2558,4 +2558,7 @@ class SEn extends S {
   String inboxAndMore(String names, int count) {
     return '$names and $count more';
   }
+
+  @override
+  String get loading => 'Loading';
 }

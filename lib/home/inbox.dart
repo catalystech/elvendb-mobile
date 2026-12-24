@@ -23,6 +23,7 @@ import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:elvendb/ui/paged_parts.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
@@ -84,7 +85,7 @@ class _InboxPageState extends State<InboxPage> {
   /// Reads what waits and what is due again, and cuts the page anew.
   Future<void> _reload() async {
     final feed = kDemo
-        ? (Demo.base ? HomeFeed() : Demo.feed())
+        ? await Demo.read(() => Demo.base ? HomeFeed() : Demo.feed())
         : await HomeFeed.load();
     if (!mounted) return;
     final notes = InboxList.gather(feed, fxNow());
@@ -390,6 +391,7 @@ class _InboxPageState extends State<InboxPage> {
                 ),
                 section: PagedSection<InboxEntry>(
                   controller: _paged,
+                  skeleton: const BoneRows(count: 8, disc: true),
                   // One kind of news needs no choosing between.
                   filters: topics.length < 2
                       ? null

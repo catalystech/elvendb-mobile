@@ -11,6 +11,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/models/storage.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
@@ -274,8 +275,13 @@ class _FilesPageState extends State<FilesPage> {
               onChanged: (v) => setState(() => _query = v),
             ),
           ],
-          // A group's heading brings its own space.
-          SizedBox(height: folders.isNotEmpty && files.isNotEmpty ? 0 : 10),
+          // A group's heading brings its own space, and so do the bones
+          // of one.
+          SizedBox(
+            height: listing == null || (folders.isNotEmpty && files.isNotEmpty)
+                ? 0
+                : 10,
+          ),
           if (listing == null)
             _failed
                 ? DeckEmpty(
@@ -283,9 +289,11 @@ class _FilesPageState extends State<FilesPage> {
                     title: s.couldNotLoad,
                     top: 72,
                   )
-                : const Padding(
-                    padding: EdgeInsets.only(top: 96),
-                    child: DeckLoading(),
+                : const Shimmer(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [BoneSection(), BoneRows(count: 6)],
+                    ),
                   )
           else if (total == 0)
             DeckEmpty(

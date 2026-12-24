@@ -108,7 +108,7 @@ class NeedsRepo {
     bool total = true,
   }) async {
     if (!offers(kind)) return const PageOf([], total: 0);
-    if (kDemo) return DemoInbox.read(kind, offset, limit);
+    if (kDemo) return Demo.read(() => DemoInbox.read(kind, offset, limit));
     switch (kind) {
       case NeedKind.leave:
         return _leave(offset, limit, total);

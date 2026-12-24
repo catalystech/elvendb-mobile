@@ -13,6 +13,7 @@ import 'package:elvendb/chat/usage.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -168,7 +169,10 @@ class _ChatPageState extends State<ChatPage> {
 
     Widget body;
     if (all == null) {
-      body = const DeckLoading();
+      body = const Align(
+        alignment: Alignment.topCenter,
+        child: Shimmer(child: BoneTalk()),
+      );
     } else if (all.isEmpty) {
       body = _Welcome(onAsk: can ? _send : null);
     } else {
@@ -233,7 +237,10 @@ class _ChatPageState extends State<ChatPage> {
                   ),
               ],
             ),
-            Expanded(child: body),
+            Expanded(
+              // What was read fades in where the bones were.
+              child: Arrive(key: ValueKey(all == null), child: body),
+            ),
             SafeArea(
               top: false,
               minimum: const EdgeInsets.only(bottom: 10),

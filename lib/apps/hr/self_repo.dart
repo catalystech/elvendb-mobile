@@ -133,7 +133,7 @@ class SelfRepo {
   /// The signed-in person's own payslips, latest first. A failed read
   /// throws, and the page says so.
   static Future<PayBook> payslips() async {
-    if (kDemo) return DemoHr.book();
+    if (kDemo) return Demo.read(() => DemoHr.book());
     if (!access.payslips) return const PayBook(access: false);
     final me = await Hr.myEmployeeId();
     if (me == null) return const PayBook(linked: false);
@@ -179,7 +179,7 @@ class SelfRepo {
   /// not read them: the page then shows the totals alone. A failed read
   /// throws.
   static Future<List<PayLine>> lines(Payslip slip) async {
-    if (kDemo) return DemoHr.lines(slip.id);
+    if (kDemo) return Demo.read(() => DemoHr.lines(slip.id));
     if (!access.lines) return const [];
     String? c(String key) => _col('payslipLines', key);
     // Lines without their amounts say nothing: the totals stand alone.
@@ -298,7 +298,7 @@ class SelfRepo {
   /// employee. Each part is read on its own, and one that fails or is
   /// not mapped is left out; only the person's own row must be there.
   static Future<Profile?> person([String? id]) async {
-    if (kDemo) return DemoHr.person(id);
+    if (kDemo) return Demo.read(() => DemoHr.person(id));
     final me = await Hr.myEmployeeId();
     final who = id ?? me;
     if (who == null) return null;

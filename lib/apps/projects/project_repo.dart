@@ -130,7 +130,7 @@ class ProjectRepo {
   ProjectRepo._();
 
   static Future<ProjectView> open(WorkProject project) async {
-    if (kDemo) return DemoPm.project(project);
+    if (kDemo) return Demo.read(() => DemoPm.project(project));
     final table = Pm.table(Pm.projects);
     final owner = PmData.p('owner');
     final row = await Core.instance.tablesDB.getRow(

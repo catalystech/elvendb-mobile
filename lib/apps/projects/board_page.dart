@@ -9,6 +9,7 @@ import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -228,7 +229,10 @@ class _BoardPageState extends State<BoardPage> {
                               style: DeckText.small(d),
                             ),
                           )
-                        : const DeckLoading())
+                        : const BonePage(
+                            padding: EdgeInsets.fromLTRB(24, 0, 24, 0),
+                            child: BoneCards(gap: 8, leading: true),
+                          ))
                   : PageView.builder(
                       controller: _pages,
                       itemCount: Pm.boardStatuses.length,

@@ -175,7 +175,7 @@ class TasksRepo {
   static const entryLimit = 500;
 
   static Future<TaskDetail> open(String id) async {
-    if (kDemo) return DemoPm.task(id);
+    if (kDemo) return Demo.read(() => DemoPm.task(id));
     final table = Pm.table(Pm.tasks);
     final row = await Core.instance.tablesDB.getRow(
       databaseId: Core.instance.db,

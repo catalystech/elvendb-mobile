@@ -5,6 +5,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -722,6 +723,7 @@ class PagedSection<T> extends StatefulWidget {
     this.searchHint,
     this.filters,
     this.empty,
+    this.skeleton,
     this.inset = 20,
     this.gap = 0,
     this.lead = 12,
@@ -739,6 +741,10 @@ class PagedSection<T> extends StatefulWidget {
 
   /// Said when there is nothing to list and no search to blame.
   final Widget? empty;
+
+  /// The bones shown before the first rows are read, in the shape of
+  /// this list's rows; flat rows with a tile when none is given.
+  final Widget? skeleton;
 
   /// The page's margin: the rows keep it, the filters run through it.
   final double inset;
@@ -858,10 +864,9 @@ class _PagedSectionState<T> extends State<PagedSection<T>> {
               text: _c.ask.searching ? s.pgSearchFailed : s.couldNotLoad,
               onRetry: _c.refresh,
             )
-          : const Padding(
-              padding: EdgeInsets.only(top: 72, bottom: 24),
-              child: DeckLoading(),
-            );
+          // Bones only for a list not yet read; a page being turned
+          // keeps its rows, dimmed (below).
+          : Shimmer(child: widget.skeleton ?? const BoneRows(count: 8));
     } else if (rows.isEmpty) {
       // A search that found nothing says so in its own words; anything
       // else is the page's to word, where it has words for it.
@@ -876,29 +881,31 @@ class _PagedSectionState<T> extends State<PagedSection<T>> {
               top: 56,
             );
     } else {
-      body = AnimatedOpacity(
-        // The page being left stays in place, dimmed, until the next
-        // has been read.
-        opacity: _c.busy ? .5 : 1,
-        duration: const Duration(milliseconds: 140),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final row in rows)
-              Padding(
-                padding: EdgeInsets.only(bottom: widget.gap),
-                child: widget.itemBuilder(context, row),
-              ),
-            if (_c.capped)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-                child: Text(
-                  s.pgFirstMatches(rows.length),
-                  textAlign: TextAlign.center,
-                  style: DeckText.small(d),
+      body = Arrive(
+        child: AnimatedOpacity(
+          // The page being left stays in place, dimmed, until the next
+          // has been read.
+          opacity: _c.busy ? .5 : 1,
+          duration: const Duration(milliseconds: 140),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final row in rows)
+                Padding(
+                  padding: EdgeInsets.only(bottom: widget.gap),
+                  child: widget.itemBuilder(context, row),
                 ),
-              ),
-          ],
+              if (_c.capped)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+                  child: Text(
+                    s.pgFirstMatches(rows.length),
+                    textAlign: TextAlign.center,
+                    style: DeckText.small(d),
+                  ),
+                ),
+            ],
+          ),
         ),
       );
     }

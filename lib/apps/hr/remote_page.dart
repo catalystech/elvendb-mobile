@@ -6,6 +6,7 @@ import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
@@ -304,9 +305,8 @@ class _RemotePageState extends State<RemotePage> {
                   ),
                   DeckSection(s.yourRequests),
                   if (asks == null)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 24),
-                      child: DeckLoading(),
+                    const Shimmer(
+                      child: BoneRows(count: 2, leading: false, trailing: true),
                     )
                   else if (asks.isEmpty)
                     Padding(

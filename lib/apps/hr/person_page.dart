@@ -13,6 +13,7 @@ import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -124,9 +125,8 @@ class _PersonPageState extends State<PersonPage> {
             top: 72,
           )
         else
-          const Padding(
-            padding: EdgeInsets.only(top: 96),
-            child: DeckLoading(),
+          Shimmer(
+            child: BoneDetail(slab: listed == null, slabHeight: 180, facts: 3),
           ),
       ];
     } else {

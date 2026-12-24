@@ -20,6 +20,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
@@ -173,7 +174,12 @@ class _SearchPageState extends State<SearchPage> {
       body = const [];
     } else if (_groups.isEmpty && (_running || _waiting)) {
       body = const [
-        Padding(padding: EdgeInsets.only(top: 120), child: DeckLoading()),
+        Shimmer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [BoneSection(), BoneRows(count: 5)],
+          ),
+        ),
       ];
     } else if (_groups.isEmpty && _asked > 0 && _failed == _asked) {
       body = [

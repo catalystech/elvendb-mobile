@@ -669,5 +669,6 @@
   "inboxTasksTodayMany": "{count} 个任务今天到期",
   "inboxLoansLateMany": "{count} 笔贷款已逾期",
   "inboxLoansDueMany": "{count} 笔还款今天到期",
-  "inboxAndMore": "{names}，还有 {count} 个"
+  "inboxAndMore": "{names}，还有 {count} 个",
+  "loading": "正在加载"
 }

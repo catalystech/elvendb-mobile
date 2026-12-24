@@ -13,6 +13,7 @@ import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:elvendb/ui/paged_parts.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
@@ -247,6 +248,11 @@ class _TablePageState extends State<TablePage> {
                 ),
                 section: PagedSection<aw.Row>(
                   controller: _paged,
+                  skeleton: const BoneRows(
+                    count: 8,
+                    leading: false,
+                    trailing: true,
+                  ),
                   searchHint: TablesRepo.plan(_t).any ? s.searchRecords : null,
                   filters: state == null
                       ? null

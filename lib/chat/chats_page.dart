@@ -8,7 +8,9 @@ import 'package:elvendb/chat/talk.dart';
 import 'package:elvendb/chat/usage.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:intl/intl.dart';
@@ -165,6 +167,7 @@ class _ChatsPageState extends State<ChatsPage> {
   Future<void> _load() async {
     try {
       final store = _store ??= await ChatBook.open();
+      if (kDemo) await Demo.read(() {});
       final list = [...await store.conversations()];
       if (mounted) {
         setState(() {
@@ -278,9 +281,11 @@ class _ChatsPageState extends State<ChatsPage> {
                             title: s.couldNotLoad,
                             top: 64,
                           )
-                        : const Padding(
-                            padding: EdgeInsets.only(top: 96),
-                            child: DeckLoading(),
+                        : const Shimmer(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [BoneSection(), BoneChats()],
+                            ),
                           )
                   else if (all.isEmpty)
                     DeckEmpty(
@@ -289,66 +294,69 @@ class _ChatsPageState extends State<ChatsPage> {
                       sub: s.aiNoChatsSub,
                       top: 56,
                     )
-                  else ...[
-                    if (all.length >= _searchFrom) ...[
-                      const SizedBox(height: 18),
-                      DeckSearch(
-                        hint: s.aiSearch,
-                        onChanged: (v) => setState(() => _find = v),
-                      ),
-                    ],
-                    if (shown.isEmpty)
-                      DeckEmpty(
-                        icon: Iconsax.search_normal_1_outline,
-                        title: s.noMatches,
-                        top: 48,
-                      ),
-                    for (var age = 0; age < 4; age++)
-                      if (shown.any((c) => _age(c.updatedAt, now) == age)) ...[
-                        DeckSection(labels[age]),
-                        // A day's conversations share one card.
-                        Tray(
-                          radius: 20,
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            children: [
-                              for (final (i, c)
-                                  in shown
-                                      .where(
-                                        (c) => _age(c.updatedAt, now) == age,
-                                      )
-                                      .indexed) ...[
-                                if (i > 0)
-                                  Container(
-                                    height: 1,
-                                    margin: const EdgeInsets.only(left: 18),
-                                    color: d.sunk,
-                                  ),
-                                _ChatTile(
-                                  chat: c,
-                                  when: age == 0
-                                      ? DateFormat(
-                                          'HH:mm',
-                                        ).format(c.updatedAt.toLocal())
-                                      : DateFormat(
-                                          lang == 'zh' ? 'M月d日' : 'd MMM',
-                                          lang,
-                                        ).format(c.updatedAt.toLocal()),
-                                  onTap: () => _open(c),
-                                  onMore: () => _more(c),
-                                ),
-                              ],
-                            ],
-                          ),
+                  else
+                    ...arrive([
+                      if (all.length >= _searchFrom) ...[
+                        const SizedBox(height: 18),
+                        DeckSearch(
+                          hint: s.aiSearch,
+                          onChanged: (v) => setState(() => _find = v),
                         ),
                       ],
-                    const SizedBox(height: 18),
-                    Text(
-                      s.aiKeptHere(ChatStore.maxConversations),
-                      textAlign: TextAlign.center,
-                      style: DeckText.small(d).copyWith(fontSize: 12.5),
-                    ),
-                  ],
+                      if (shown.isEmpty)
+                        DeckEmpty(
+                          icon: Iconsax.search_normal_1_outline,
+                          title: s.noMatches,
+                          top: 48,
+                        ),
+                      for (var age = 0; age < 4; age++)
+                        if (shown.any(
+                          (c) => _age(c.updatedAt, now) == age,
+                        )) ...[
+                          DeckSection(labels[age]),
+                          // A day's conversations share one card.
+                          Tray(
+                            radius: 20,
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                for (final (i, c)
+                                    in shown
+                                        .where(
+                                          (c) => _age(c.updatedAt, now) == age,
+                                        )
+                                        .indexed) ...[
+                                  if (i > 0)
+                                    Container(
+                                      height: 1,
+                                      margin: const EdgeInsets.only(left: 18),
+                                      color: d.sunk,
+                                    ),
+                                  _ChatTile(
+                                    chat: c,
+                                    when: age == 0
+                                        ? DateFormat(
+                                            'HH:mm',
+                                          ).format(c.updatedAt.toLocal())
+                                        : DateFormat(
+                                            lang == 'zh' ? 'M月d日' : 'd MMM',
+                                            lang,
+                                          ).format(c.updatedAt.toLocal()),
+                                    onTap: () => _open(c),
+                                    onMore: () => _more(c),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      const SizedBox(height: 18),
+                      Text(
+                        s.aiKeptHere(ChatStore.maxConversations),
+                        textAlign: TextAlign.center,
+                        style: DeckText.small(d).copyWith(fontSize: 12.5),
+                      ),
+                    ]),
                 ],
               ),
             ),

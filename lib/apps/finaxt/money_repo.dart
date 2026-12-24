@@ -502,7 +502,7 @@ class MoneyRepo {
 
   /// The Money page's data: the loans and the vaults, read side by side.
   static Future<Money> load({bool? everyone}) async {
-    if (kDemo) return DemoFinaxt.money(everyone ?? false);
+    if (kDemo) return Demo.read(() => DemoFinaxt.money(everyone ?? false));
     final reading = book(everyone: everyone);
     List<Vault>? held;
     var vaultsFailed = false;
@@ -543,7 +543,7 @@ class MoneyRepo {
   /// every officer's when they have none. Two pages asking at once (as
   /// Home and Money do at sign-in) share one reading.
   static Future<Money> book({bool? everyone}) {
-    if (kDemo) return Future.value(DemoFinaxt.money(everyone ?? false));
+    if (kDemo) return Demo.read(() => DemoFinaxt.money(everyone ?? false));
     final had = _reading[everyone];
     if (had != null) return had;
     late final Future<Money> reading;
@@ -864,7 +864,7 @@ class MoneyRepo {
   }
 
   static Future<LoanDetail> loan(String id) async {
-    if (kDemo) return DemoFinaxt.loan(id);
+    if (kDemo) return Demo.read(() => DemoFinaxt.loan(id));
     final row = await FxData.loan(id);
     final loan = _loan(row);
     final canApprove = FxPay.mayApprove(
@@ -963,7 +963,7 @@ class MoneyRepo {
   }
 
   static Future<VaultDetail> vault(String id) async {
-    if (kDemo) return DemoFinaxt.vault(id);
+    if (kDemo) return Demo.read(() => DemoFinaxt.vault(id));
     final row = await FxData.vault(id);
     final count = await FxData.activeLoans(
       id,

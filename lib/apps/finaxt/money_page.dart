@@ -12,6 +12,7 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:elvendb/ui/parts.dart';
+import 'package:elvendb/ui/shimmer.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -121,6 +122,10 @@ class MoneyPageState extends State<MoneyPage> {
                       child: Text(s.money, style: DeckText.headline(d)),
                     ),
                   ),
+                  // The switch's height is kept while the page reads, so
+                  // nothing steps down when it comes.
+                  if (can.loans && can.everyone && m == null)
+                    const SizedBox(height: 44),
                   if (can.loans && can.everyone && m != null)
                     _Scope(everyone: _everyone ?? false, onChanged: _scope),
                 ],
@@ -133,77 +138,113 @@ class MoneyPageState extends State<MoneyPage> {
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
                       child: MoneyRetry(onRetry: load),
                     )
-                  : const Padding(
-                      padding: EdgeInsets.only(top: 140),
-                      child: DeckLoading(),
-                    )
-            else ...[
-              if (m.bookFailed) inset(MoneyRetry(onRetry: load)),
-              if (book != null)
-                inset(
-                  AnimatedOpacity(
-                    opacity: waiting ? .45 : 1,
-                    duration: const Duration(milliseconds: 160),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        MoneyHero(
-                          book: book,
-                          onTap: () => _loans(LoanList.due),
-                        ),
-                        const SizedBox(height: 12),
-                        _Late(book: book, onOpen: _loans),
-                        const SizedBox(height: 12),
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                child: _Waiting(
-                                  icon: Iconsax.card_send_outline,
-                                  count: book.said([LoanList.approved]),
-                                  label: s.finToDisburse,
-                                  onTap: () => _loans(LoanList.approved),
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Shimmer(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // The day's dues, the late loans, what waits,
+                            // then the vaults: what this role will see.
+                            if (can.loans) ...const [
+                              BoneSlab(height: 199),
+                              SizedBox(height: 12),
+                              BoneCard(
+                                radius: 22,
+                                padding: EdgeInsets.all(18),
+                                height: 119,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Bone(width: 96, height: 12),
+                                    SizedBox(height: 16),
+                                    Bone(height: 8, radius: 4),
+                                    Spacer(),
+                                    Bone(width: 280, height: 12),
+                                    SizedBox(height: 10),
+                                    Bone(width: 240, height: 10),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _Waiting(
-                                  icon: Iconsax.timer_outline,
-                                  count: book.said([LoanList.pending]),
-                                  label: s.finPendingApproval,
-                                  onTap: () => _loans(LoanList.pending),
-                                ),
-                              ),
+                              SizedBox(height: 12),
+                              BoneTiles(height: 145),
                             ],
-                          ),
+                            if (can.vaults) ...const [
+                              BoneSection(),
+                              Bone(height: 200, radius: 24),
+                            ],
+                          ],
                         ),
-                      ],
+                      ),
+                    )
+            else
+              ...arrive([
+                if (m.bookFailed) inset(MoneyRetry(onRetry: load)),
+                if (book != null)
+                  inset(
+                    AnimatedOpacity(
+                      opacity: waiting ? .45 : 1,
+                      duration: const Duration(milliseconds: 160),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          MoneyHero(
+                            book: book,
+                            onTap: () => _loans(LoanList.due),
+                          ),
+                          const SizedBox(height: 12),
+                          _Late(book: book, onOpen: _loans),
+                          const SizedBox(height: 12),
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _Waiting(
+                                    icon: Iconsax.card_send_outline,
+                                    count: book.said([LoanList.approved]),
+                                    label: s.finToDisburse,
+                                    onTap: () => _loans(LoanList.approved),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _Waiting(
+                                    icon: Iconsax.timer_outline,
+                                    count: book.said([LoanList.pending]),
+                                    label: s.finPendingApproval,
+                                    onTap: () => _loans(LoanList.pending),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              if (can.vaults) ...[
-                inset(DeckSection(s.finVaults)),
-                if (m.vaultsFailed)
-                  inset(MoneyRetry(onRetry: load))
-                else if (vaults == null || vaults.isEmpty)
-                  inset(
-                    Text(
-                      s.finNoVaults,
-                      style: DeckText.body(d).copyWith(color: d.muted),
+                if (can.vaults) ...[
+                  inset(DeckSection(s.finVaults)),
+                  if (m.vaultsFailed)
+                    inset(MoneyRetry(onRetry: load))
+                  else if (vaults == null || vaults.isEmpty)
+                    inset(
+                      Text(
+                        s.finNoVaults,
+                        style: DeckText.body(d).copyWith(color: d.muted),
+                      ),
+                    )
+                  else
+                    inset(
+                      VaultDeck(
+                        vaults: vaults,
+                        onOpen: (vault, tone) =>
+                            _open(VaultPage(vault: vault, tone: tone)),
+                        onAll: () => _open(VaultsPage(vaults: vaults)),
+                      ),
                     ),
-                  )
-                else
-                  inset(
-                    VaultDeck(
-                      vaults: vaults,
-                      onOpen: (vault, tone) =>
-                          _open(VaultPage(vault: vault, tone: tone)),
-                      onAll: () => _open(VaultsPage(vaults: vaults)),
-                    ),
-                  ),
-              ],
-            ],
+                ],
+              ]),
           ],
         ),
       ),

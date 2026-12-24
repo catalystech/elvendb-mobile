@@ -1923,5 +1923,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "loading": "Loading"
 }

@@ -2388,4 +2388,7 @@ class SZh extends S {
   String inboxAndMore(String names, int count) {
     return '$names，还有 $count 个';
   }
+
+  @override
+  String get loading => '正在加载';
 }
