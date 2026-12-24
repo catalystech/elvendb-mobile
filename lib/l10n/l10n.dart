@@ -4132,35 +4132,41 @@ abstract class S {
   /// **'Jump to latest'**
   String get aiLatest;
 
-  /// No description provided for @aiOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'How ElvenAI answers'**
-  String get aiOptions;
-
   /// No description provided for @aiReasoningSub.
   ///
   /// In en, this message translates to:
-  /// **'Thinks it through before answering'**
+  /// **'Thinks it through step by step'**
   String get aiReasoningSub;
 
   /// No description provided for @aiDeepDiveSub.
   ///
   /// In en, this message translates to:
-  /// **'Digs deeper into your data for a fuller answer'**
+  /// **'Digs deeper into your data'**
   String get aiDeepDiveSub;
 
-  /// No description provided for @aiGeniusSub.
+  /// No description provided for @aiStyle.
   ///
   /// In en, this message translates to:
-  /// **'Token usage is 4x - 12x higher'**
-  String get aiGeniusSub;
+  /// **'Answer style'**
+  String get aiStyle;
 
-  /// No description provided for @aiModeOff.
+  /// No description provided for @aiStandard.
   ///
   /// In en, this message translates to:
-  /// **'Turn off {mode}'**
-  String aiModeOff(String mode);
+  /// **'Standard'**
+  String get aiStandard;
+
+  /// No description provided for @aiStandardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick, everyday answers'**
+  String get aiStandardSub;
+
+  /// No description provided for @aiGeniusShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Genius'**
+  String get aiGeniusShort;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -673,9 +673,10 @@
   "aiHello": "你想了解什么？",
   "aiHistory": "历史对话",
   "aiLatest": "回到最新",
-  "aiOptions": "回答方式",
-  "aiReasoningSub": "先想清楚再回答",
-  "aiDeepDiveSub": "深入分析你的数据，回答更全面",
-  "aiGeniusSub": "Token 消耗量高出 4 到 12 倍",
-  "aiModeOff": "关闭{mode}"
+  "aiReasoningSub": "一步步想清楚再回答",
+  "aiDeepDiveSub": "深入分析你的数据",
+  "aiStyle": "回答方式",
+  "aiStandard": "标准",
+  "aiStandardSub": "日常问题，快速回答",
+  "aiGeniusShort": "天才模式"
 }

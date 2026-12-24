@@ -2580,19 +2580,20 @@ class SEn extends S {
   String get aiLatest => 'Jump to latest';
 
   @override
-  String get aiOptions => 'How ElvenAI answers';
+  String get aiReasoningSub => 'Thinks it through step by step';
 
   @override
-  String get aiReasoningSub => 'Thinks it through before answering';
+  String get aiDeepDiveSub => 'Digs deeper into your data';
 
   @override
-  String get aiDeepDiveSub => 'Digs deeper into your data for a fuller answer';
+  String get aiStyle => 'Answer style';
 
   @override
-  String get aiGeniusSub => 'Token usage is 4x - 12x higher';
+  String get aiStandard => 'Standard';
 
   @override
-  String aiModeOff(String mode) {
-    return 'Turn off $mode';
-  }
+  String get aiStandardSub => 'Quick, everyday answers';
+
+  @override
+  String get aiGeniusShort => 'Genius';
 }

@@ -1930,16 +1930,10 @@
   "aiHello": "What would you like to know?",
   "aiHistory": "History",
   "aiLatest": "Jump to latest",
-  "aiOptions": "How ElvenAI answers",
-  "aiReasoningSub": "Thinks it through before answering",
-  "aiDeepDiveSub": "Digs deeper into your data for a fuller answer",
-  "aiGeniusSub": "Token usage is 4x - 12x higher",
-  "aiModeOff": "Turn off {mode}",
-  "@aiModeOff": {
-    "placeholders": {
-      "mode": {
-        "type": "String"
-      }
-    }
-  }
+  "aiReasoningSub": "Thinks it through step by step",
+  "aiDeepDiveSub": "Digs deeper into your data",
+  "aiStyle": "Answer style",
+  "aiStandard": "Standard",
+  "aiStandardSub": "Quick, everyday answers",
+  "aiGeniusShort": "Genius"
 }

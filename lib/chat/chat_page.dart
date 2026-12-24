@@ -223,10 +223,9 @@ class _ChatPageState extends State<ChatPage>
     talk.send(text, modes: _modes);
   }
 
-  ChatModes _flip(ChatMode m) {
+  void _flip(ChatMode m) {
     setState(() => _modes = _modes.flip(m));
     if (m != ChatMode.genius) _modes.remember(Core.instance.prefs);
-    return _modes;
   }
 
   Future<void> _copy(String text) async {
@@ -437,12 +436,10 @@ class _ChatPageState extends State<ChatPage>
                       ready: can && all != null,
                       modes: _modes,
                       onFlip: _flip,
-                      onOptions: () =>
-                          chatOptions(context, modes: _modes, onFlip: _flip),
                       onSend: () => _send(_box.text),
                       onStop: () => talk?.stop(),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     // Once asking costs, that is the line worth the
                     // room under the box.
                     Text(

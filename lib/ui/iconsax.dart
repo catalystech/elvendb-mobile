@@ -167,4 +167,7 @@ class Iconsax {
   static const clock_outline = IconData(0xec69, fontFamily: 'Iconsax');
   static const edit_outline = IconData(0xecd2, fontFamily: 'Iconsax');
   static const arrow_down_outline = IconData(0xebcf, fontFamily: 'Iconsax');
+  static const flash_1_outline = IconData(0xecfb, fontFamily: 'Iconsax');
+  static const routing_2_outline = IconData(0xee59, fontFamily: 'Iconsax');
+  static const chart_21_outline = IconData(0xec5d, fontFamily: 'Iconsax');
 }

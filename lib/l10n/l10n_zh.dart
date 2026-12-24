@@ -2412,19 +2412,20 @@ class SZh extends S {
   String get aiLatest => '回到最新';
 
   @override
-  String get aiOptions => '回答方式';
+  String get aiReasoningSub => '一步步想清楚再回答';
 
   @override
-  String get aiReasoningSub => '先想清楚再回答';
+  String get aiDeepDiveSub => '深入分析你的数据';
 
   @override
-  String get aiDeepDiveSub => '深入分析你的数据，回答更全面';
+  String get aiStyle => '回答方式';
 
   @override
-  String get aiGeniusSub => 'Token 消耗量高出 4 到 12 倍';
+  String get aiStandard => '标准';
 
   @override
-  String aiModeOff(String mode) {
-    return '关闭$mode';
-  }
+  String get aiStandardSub => '日常问题，快速回答';
+
+  @override
+  String get aiGeniusShort => '天才模式';
 }
