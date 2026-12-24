@@ -193,6 +193,8 @@ class _ChatPageState extends State<ChatPage> {
       // being written is drawn again as it grows.
       body = ListView.builder(
         controller: _scroll,
+        // Pulling the conversation puts the keyboard away.
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.only(top: 18, bottom: 24),
         itemCount: all.length,
         itemBuilder: (context, i) {
@@ -617,6 +619,7 @@ class _Welcome extends StatelessWidget {
     final d = Deck.of(context);
     final s = S.of(context);
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       children: [
         Align(

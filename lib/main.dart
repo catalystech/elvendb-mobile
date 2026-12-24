@@ -61,7 +61,14 @@ class ElvenApp extends StatelessWidget {
                   : SystemUiOverlayStyle.dark,
               child: DefaultTextStyle(
                 style: deckBaseText(Deck.of(context)),
-                child: child!,
+                // A tap on anything that is not a control puts the
+                // keyboard away, on every page. Phones do not do this
+                // by themselves.
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  child: child!,
+                ),
               ),
             ),
           ),

@@ -271,6 +271,8 @@ class _ChatsPageState extends State<ChatsPage> {
             ),
             Expanded(
               child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
                 children: [
                   _Hero(onAsk: _store == null ? null : _new),
