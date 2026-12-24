@@ -1832,5 +1832,78 @@
         "type": "int"
       }
     }
+  },
+  "needsNone": "Nothing is waiting on you",
+  "needsNoneSub": "Requests and approvals show up here.",
+  "inboxYesterday": "Yesterday",
+  "inboxThisWeek": "Earlier this week",
+  "inboxShowAll": "Show them",
+  "inboxHide": "Hide them",
+  "inboxLeaveMany": "{count} leave requests waiting",
+  "@inboxLeaveMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxRemoteMany": "{count} remote-work requests waiting",
+  "@inboxRemoteMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxApprovalsMany": "{count} loans waiting for approval",
+  "@inboxApprovalsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxTasksLateMany": "{count} tasks are overdue",
+  "@inboxTasksLateMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxTasksTodayMany": "{count} tasks are due today",
+  "@inboxTasksTodayMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxLoansLateMany": "{count} loans went overdue",
+  "@inboxLoansLateMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxLoansDueMany": "{count} repayments are due today",
+  "@inboxLoansDueMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxAndMore": "{names} and {count} more",
+  "@inboxAndMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

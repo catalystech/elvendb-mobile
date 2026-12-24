@@ -19,6 +19,7 @@ import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_chat.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
 import 'package:elvendb/dev/demo_hr.dart';
+import 'package:elvendb/dev/demo_inbox.dart';
 import 'package:elvendb/dev/demo_lists.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
@@ -265,6 +266,15 @@ class MePage extends StatelessWidget {
               icon: Iconsax.location_outline,
               title: 'Demo: away from the office',
               trailing: DeckSwitch(value: Demo.away, onChanged: Demo.setAway),
+            ),
+          if (kDemo && !Demo.base)
+            _Row(
+              icon: Iconsax.notification_circle_outline,
+              title: 'Demo: busy inbox',
+              trailing: DeckSwitch(
+                value: DemoInbox.busy,
+                onChanged: DemoInbox.setBusy,
+              ),
             ),
           if (kDemo && !Demo.base)
             _Row(

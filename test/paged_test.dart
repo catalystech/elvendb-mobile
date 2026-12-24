@@ -9,7 +9,6 @@ import 'package:elvendb/apps/hr/people_repo.dart';
 import 'package:elvendb/base/paged_rows.dart';
 import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/dev/demo_base.dart';
-import 'package:elvendb/home/feed.dart';
 import 'package:elvendb/models/db.dart';
 import 'package:elvendb/ui/paged.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -821,13 +820,6 @@ void main() {
         _said(PeopleRepo.nameQuery('wang', names: ['fullname'])),
         'contains(fullname, [wang])',
       );
-    });
-  });
-
-  group('what waits on a person', () {
-    test('a full read says there may be more', () {
-      expect(HomeFeed().waiting, '0');
-      expect(HomeFeed(capped: true).waiting, '0+');
     });
   });
 }

@@ -15,6 +15,7 @@ import 'package:elvendb/models/clients.dart';
 import 'package:elvendb/dev/demo_base.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
 import 'package:elvendb/dev/demo_hr.dart';
+import 'package:elvendb/dev/demo_inbox.dart';
 
 const kDemo = bool.fromEnvironment('ELVEN_DEMO');
 
@@ -93,72 +94,46 @@ class Demo {
     );
   }
 
-  static HomeFeed feed() => HomeFeed(
-    money: solo ? null : DemoFinaxt.money(false),
-    loans: solo
-        ? const []
-        : HomeFeed.notes(DemoFinaxt.money(false), DateTime(2026, 12, 23, 12)),
-    approvals: solo ? const [] : DemoFinaxt.pending(),
-    payslip: DemoHr.fresh(),
-    asks: [
-      LeaveAsk(
-        id: 'a',
-        person: '陈伟',
-        days: 3,
-        type: 'Annual leave',
-        from: DateTime(2026, 12, 29),
-        to: DateTime(2026, 12, 31),
-        reason: 'Family visit in Suzhou.',
-      ),
-      LeaveAsk(
-        id: 'b',
-        person: '李娜',
-        days: 1,
-        type: 'Sick leave',
-        from: DateTime(2026, 12, 23),
-        to: DateTime(2026, 12, 23),
-      ),
-      LeaveAsk(
-        id: 'c',
-        person: '赵敏',
-        days: 2,
-        type: '',
-        from: DateTime(2026, 12, 24),
-        to: DateTime(2026, 12, 25),
-        reason: 'Client site in Ningbo',
-        remote: true,
-      ),
-      // One more than Home lists at first, so See all has work to do.
-      LeaveAsk(
-        id: 'd',
-        person: '孙悦',
-        days: .5,
-        type: 'Annual leave',
-        from: DateTime(2026, 12, 30),
-        to: DateTime(2026, 12, 30),
-        reason: 'Dentist in the afternoon.',
-      ),
-    ],
-    due: [
-      if (!solo) ...[
-        DueTask(
-          id: '1',
-          title: 'Site survey report',
-          project: 'Pudong Warehouse',
-          late: false,
-          stepsDone: 3,
-          steps: 5,
-        ),
-        DueTask(
-          id: '2',
-          title: 'Compare supplier quotes',
-          project: 'Office Move',
-          late: true,
-          steps: 3,
-        ),
+  static HomeFeed feed() {
+    final (asks, approvals, counts) = DemoInbox.waiting();
+    return HomeFeed(
+      money: solo ? null : DemoFinaxt.money(false),
+      loans: solo
+          ? const []
+          : [
+              ...HomeFeed.notes(
+                DemoFinaxt.money(false),
+                DateTime(2026, 12, 23, 12),
+              ),
+              ...DemoInbox.loans(),
+            ],
+      approvals: approvals,
+      counts: counts,
+      payslip: DemoHr.fresh(),
+      asks: asks,
+      due: [
+        if (!solo) ...[
+          DueTask(
+            id: '1',
+            title: 'Site survey report',
+            project: 'Pudong Warehouse',
+            late: false,
+            stepsDone: 3,
+            steps: 5,
+          ),
+          DueTask(
+            id: '2',
+            title: 'Compare supplier quotes',
+            project: 'Office Move',
+            late: true,
+            steps: 3,
+            dueOn: DateTime(2026, 12, 22),
+          ),
+          ...DemoInbox.due(),
+        ],
       ],
-    ],
-  );
+    );
+  }
 
   static final _tasks = <String, TaskDetail>{};
 

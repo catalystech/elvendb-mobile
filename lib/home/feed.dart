@@ -7,15 +7,14 @@ import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
-import 'package:elvendb/apps/helpers/access.dart';
-import 'package:elvendb/apps/hr/checkin.dart';
-import 'package:elvendb/apps/hr/geofence.dart';
 import 'package:elvendb/apps/hr/keys.dart';
-import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/self.dart';
 import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/apps/projects/data.dart';
 import 'package:elvendb/apps/projects/keys.dart';
+import 'package:elvendb/home/needs.dart';
+import 'package:elvendb/ui/paged.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 
 /// A leave request waiting for this person to approve or decline.
 class LeaveAsk {
@@ -29,6 +28,7 @@ class LeaveAsk {
     this.reason = '',
     this.row,
     this.remote = false,
+    this.asked,
   });
 
   final String id;
@@ -44,6 +44,11 @@ class LeaveAsk {
 
   /// A request to check in away from the work site, not for leave.
   final bool remote;
+
+  /// When it was asked; the notifications are grouped by its day.
+  final DateTime? asked;
+
+  NeedKind get kind => remote ? NeedKind.remote : NeedKind.leave;
 }
 
 /// A task of this person's that is due today or late.
@@ -55,6 +60,7 @@ class DueTask {
     required this.late,
     this.stepsDone = 0,
     this.steps = 0,
+    this.dueOn,
   });
 
   final String id;
@@ -63,6 +69,9 @@ class DueTask {
   final bool late;
   final int stepsDone;
   final int steps;
+
+  /// The day it was due, for a late one: the day it went overdue on.
+  final DateTime? dueOn;
 }
 
 /// A loan of this person's with money due today, or newly overdue.
@@ -73,6 +82,7 @@ class LoanNote {
     required this.late,
     this.account = '',
     this.amount,
+    this.since,
   });
 
   final String id;
@@ -83,6 +93,9 @@ class LoanNote {
   /// What is due, in minor units: the installment, or for a late loan
   /// all that is still owed.
   final int? amount;
+
+  /// The day a late loan's money was due.
+  final DateTime? since;
 }
 
 class HomeFeed {
@@ -94,19 +107,37 @@ class HomeFeed {
     this.money,
     this.payslip,
     this.failed = false,
-    this.capped = false,
+    this.counts = const {},
   });
 
-  /// The most one read of things waiting brings back.
+  /// Counts the requests answered away from Home; Home reads again
+  /// when it moves.
+  static final moved = ValueNotifier<int>(0);
+
+  /// The most one read of things waiting brings back. Home lists the
+  /// first few and the notifications are made from these; the Needs you
+  /// page reads the rest a page at a time.
   static const most = 100;
 
-  /// A read of what waits on this person came back full, so there may
-  /// be more waiting than are listed here.
-  final bool capped;
+  /// How many of each kind wait in all, as the server counted them;
+  /// [asks] and [approvals] may hold fewer.
+  final Map<NeedKind, int> counts;
 
-  /// How many things wait on this person, as a badge says it: with a
-  /// plus when the reads behind it stopped at their limit.
-  String get waiting => '${asks.length + approvals.length}${capped ? '+' : ''}';
+  /// How many of [kind] wait: the server's count, and never fewer than
+  /// are listed here.
+  int count(NeedKind kind) {
+    final listed = kind == NeedKind.loan
+        ? approvals.length
+        : asks.where((a) => a.kind == kind).length;
+    final counted = counts[kind] ?? 0;
+    return counted > listed ? counted : listed;
+  }
+
+  /// Everything waiting on this person, however little of it is listed.
+  int get waitingCount => NeedKind.values.fold(0, (n, k) => n + count(k));
+
+  /// The same, as a badge says it.
+  String get waiting => countText(waitingCount);
 
   final List<LeaveAsk> asks;
   final List<DueTask> due;
@@ -132,7 +163,7 @@ class HomeFeed {
     money: money,
     payslip: slip,
     failed: failed,
-    capped: capped,
+    counts: counts,
   );
 
   /// The feed with [ask] answered and gone.
@@ -147,7 +178,8 @@ class HomeFeed {
     money: money,
     payslip: payslip,
     failed: failed,
-    capped: capped,
+    // One fewer of its kind waits now.
+    counts: Needs.less(counts, ask.kind),
   );
 
   /// The loans Home and the inbox speak up about: those due today and
@@ -173,6 +205,7 @@ class HomeFeed {
             late: true,
             account: l.account,
             amount: l.balance,
+            since: l.due,
           ),
     ];
   }
@@ -182,7 +215,7 @@ class HomeFeed {
 
   static Future<HomeFeed> load() async {
     var failed = false;
-    var capped = false;
+    final counts = <NeedKind, int>{};
     var asks = <LeaveAsk>[];
     var due = <DueTask>[];
     Money? money;
@@ -193,18 +226,18 @@ class HomeFeed {
     // on it. Quiet: a payslip that cannot be read is no fault of the
     // feed.
     final news = central.appInstalled(Hr.appId) ? SelfRepo.fresh() : null;
-    if (central.appInstalled(Hr.appId)) {
+    // What waits is read by the same questions the Needs you page asks,
+    // so the first of them here are the first of them there, and the
+    // server's count of each kind comes with them.
+    for (final kind in NeedKind.values) {
+      if (!NeedsRepo.offers(kind)) continue;
       try {
-        final (found, full) = await _leaveAsks();
-        asks = found;
-        capped |= full;
-      } catch (_) {
-        failed = true;
-      }
-      try {
-        final (found, full) = await _remoteAsks();
-        asks = [...asks, ...found];
-        capped |= full;
+        final page = await NeedsRepo.read(kind, limit: most);
+        counts[kind] = page.total ?? page.rows.length;
+        for (final need in page.rows) {
+          if (need.ask case final ask?) asks.add(ask);
+          if (need.loan case final loan?) approvals.add(loan);
+        }
       } catch (_) {
         failed = true;
       }
@@ -223,12 +256,6 @@ class HomeFeed {
       } catch (_) {
         failed = true;
       }
-      try {
-        approvals = await MoneyRepo.pending();
-        capped |= approvals.length >= most;
-      } catch (_) {
-        failed = true;
-      }
     }
     payslip = await news;
     return HomeFeed(
@@ -239,76 +266,8 @@ class HomeFeed {
       money: money,
       payslip: payslip,
       failed: failed,
-      capped: capped,
+      counts: counts,
     );
-  }
-
-  /// The leave requests waiting for an answer, and whether the read
-  /// came back full.
-  static Future<(List<LeaveAsk>, bool)> _leaveAsks() async {
-    if (!AppAccessHelper.instance.canExecuteAction(Hr.approveLeave)) {
-      return (const <LeaveAsk>[], false);
-    }
-    final rows = await HrData.leave('pending', limit: most);
-    final me = await Hr.myEmployeeId();
-    final admin = Core.instance.current?.isAdmin == true;
-    final reason = Hr.col('leaveRequests', 'reason');
-    final asks = [
-      for (final r in rows)
-        // Nobody decides their own request, except the workspace's admin.
-        if (admin || me == null || HrData.leaveEmployee(r) != me)
-          LeaveAsk(
-            id: r.$id,
-            person: HrData.nameOf(r.data[Hr.col('leaveRequests', 'employee')]),
-            days: HrData.leaveDays(r),
-            type: HrData.leaveTypeName(r),
-            from: HrData.leaveFrom(r),
-            to: HrData.leaveTo(r),
-            reason: reason == null ? '' : '${r.data[reason] ?? ''}'.trim(),
-            row: r,
-          ),
-    ];
-    return (asks, rows.length >= most);
-  }
-
-  /// Requests to check in away from the site that wait for an answer,
-  /// and whether the read came back full.
-  static Future<(List<LeaveAsk>, bool)> _remoteAsks() async {
-    const key = Geofence.remoteRequests;
-    final table = Hr.tableOrNull(key);
-    final status = Hr.col(key, 'status');
-    if (table == null || status == null) return (const <LeaveAsk>[], false);
-    if (!AppAccessHelper.instance.canExecuteAction(Hr.approveLeave)) {
-      return (const <LeaveAsk>[], false);
-    }
-    final rows = await HrData.list(table, [
-      Query.equal(status, 'pending'),
-      if (Hr.col(key, 'employee') case final person?)
-        Query.select(['*', '$person.*']),
-      Query.orderDesc(r'$createdAt'),
-      Query.limit(most),
-    ]);
-    final me = await Hr.myEmployeeId();
-    final admin = Core.instance.current?.isAdmin == true;
-    final asks = [
-      for (final r in rows)
-        if (RemoteAsk.fromRow(r) case final ask?)
-          if (admin ||
-              me == null ||
-              Hr.idOf(r.data[Hr.col(key, 'employee')]) != me)
-            LeaveAsk(
-              id: r.$id,
-              person: HrData.nameOf(r.data[Hr.col(key, 'employee')]),
-              days: RemoteAsk.span(ask.from, ask.to).toDouble(),
-              type: '',
-              from: ask.from,
-              to: ask.to,
-              reason: ask.reason,
-              row: r,
-              remote: true,
-            ),
-    ];
-    return (asks, rows.length >= most);
   }
 
   static Future<List<DueTask>> _dueTasks() async {
@@ -354,6 +313,7 @@ class HomeFeed {
           title: PmData.title(t),
           project: names[PmData.projectId(t)] ?? '',
           late: PmData.isLate(t, today),
+          dueOn: PmData.due(t),
           stepsDone: done[t.$id] ?? 0,
           steps: all[t.$id] ?? 0,
         ),

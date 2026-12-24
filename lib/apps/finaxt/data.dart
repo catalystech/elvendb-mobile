@@ -858,22 +858,30 @@ class FxData {
   );
 
   /// The loans waiting to be approved, the latest first. Whoever may
-  /// approve is shown every officer's.
-  static Future<List<aw.Row>> pending() async {
+  /// approve is shown every officer's. [limit] of them from [offset]
+  /// on, counted by the server when [total] asks.
+  static Future<aw.RowList> pending({
+    int offset = 0,
+    int limit = 100,
+    bool total = false,
+  }) async {
     final status = l('status');
     final table = Fx.tableOrNull(Fx.loans);
     if (status == null || table == null) throw StateError('not mapped');
-    final res = await Core.instance.tablesDB.listRows(
+    return Core.instance.tablesDB.listRows(
       databaseId: Core.instance.db,
       tableId: table.$id,
       queries: [
         Query.equal(status, 'pending'),
         Query.select(loanSelect()),
         Query.orderDesc(r'$updatedAt'),
-        Query.limit(100),
+        // Loans that tie keep one place from page to page.
+        Query.orderAsc(r'$id'),
+        Query.limit(limit),
+        if (offset > 0) Query.offset(offset),
       ],
+      total: total,
     );
-    return res.rows;
   }
 
   /// A loan's installments, first to last.

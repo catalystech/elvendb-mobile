@@ -2295,4 +2295,62 @@ class SZh extends S {
   String pmHrMin(int h, int m) {
     return '$h 小时 $m 分钟';
   }
+
+  @override
+  String get needsNone => '没有待你处理的事';
+
+  @override
+  String get needsNoneSub => '有申请和审批时会出现在这里。';
+
+  @override
+  String get inboxYesterday => '昨天';
+
+  @override
+  String get inboxThisWeek => '本周早些时候';
+
+  @override
+  String get inboxShowAll => '展开';
+
+  @override
+  String get inboxHide => '收起';
+
+  @override
+  String inboxLeaveMany(int count) {
+    return '$count 个休假申请待你处理';
+  }
+
+  @override
+  String inboxRemoteMany(int count) {
+    return '$count 个远程办公申请待你处理';
+  }
+
+  @override
+  String inboxApprovalsMany(int count) {
+    return '$count 笔贷款等待审批';
+  }
+
+  @override
+  String inboxTasksLateMany(int count) {
+    return '$count 个任务已逾期';
+  }
+
+  @override
+  String inboxTasksTodayMany(int count) {
+    return '$count 个任务今天到期';
+  }
+
+  @override
+  String inboxLoansLateMany(int count) {
+    return '$count 笔贷款已逾期';
+  }
+
+  @override
+  String inboxLoansDueMany(int count) {
+    return '$count 笔还款今天到期';
+  }
+
+  @override
+  String inboxAndMore(String names, int count) {
+    return '$names，还有 $count 个';
+  }
 }
