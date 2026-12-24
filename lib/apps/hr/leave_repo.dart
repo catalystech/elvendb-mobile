@@ -2,6 +2,7 @@
 // each this year, and sending the request. Counts and columns are the
 // desktop's.
 import 'package:appwrite/appwrite.dart';
+import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
@@ -40,14 +41,14 @@ class LeaveRepo {
       return Demo.leaveKinds();
     }
     employeeId = await Hr.myEmployeeId();
-    final types = await HrData.leaveTypes();
+    final (types, gender) = await (HrData.leaveTypes(), _myGender()).wait;
     final approved = await HrData.approvedIn(DateTime.now().year);
     final name = Hr.col('leaveTypes', 'name');
     final allow = Hr.col('leaveTypes', 'daysPerYear');
     final active = Hr.col('leaveTypes', 'active');
     return [
       for (final t in types)
-        if (active == null || t.data[active] != false)
+        if ((active == null || t.data[active] != false) && appliesTo(t, gender))
           LeaveKind(
             id: t.$id,
             name: '${t.data[name] ?? t.$id}',
@@ -55,6 +56,42 @@ class LeaveRepo {
             used: HrData.used(approved, employeeId, t.$id),
           ),
     ];
+  }
+
+  /// Whether a leave type marked for [whom] (`female`, `male`, anything
+  /// else meaning everyone) is one a person of [gender] may take. A type
+  /// for women or for men is kept from the other. Someone whose gender is
+  /// not on record is kept from nothing, so missing details block no one.
+  /// This is the desktop's rule.
+  static bool applies(Object? whom, Object? gender) {
+    if (whom != 'female' && whom != 'male') return true;
+    return gender != 'female' && gender != 'male' || gender == whom;
+  }
+
+  /// [applies] for a leave type's row. A workspace whose leave types have
+  /// no such column yet offers every type to everyone.
+  static bool appliesTo(aw.Row type, Object? gender) =>
+      applies(type.data[Hr.col('leaveTypes', 'appliesTo')], gender);
+
+  /// The signed-in person's gender as their employee row has it, or null
+  /// when it cannot be read; then no type is held back.
+  static Future<Object?> _myGender() async {
+    final table = Hr.tableOrNull('employees');
+    final column = Hr.col('employees', 'gender');
+    final id = employeeId;
+    if (table == null || column == null || id == null || id.isEmpty) {
+      return null;
+    }
+    try {
+      final row = await Core.instance.tablesDB.getRow(
+        databaseId: Core.instance.db,
+        tableId: table.$id,
+        rowId: id,
+      );
+      return row.data[column];
+    } catch (_) {
+      return null;
+    }
   }
 
   static HrSettings get _settings => HrSettings.current;

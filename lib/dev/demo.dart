@@ -244,6 +244,14 @@ class Demo {
     LeaveKind(id: 'annual', name: 'Annual leave', allowance: 12, used: 4.5),
     LeaveKind(id: 'sick', name: 'Sick leave', allowance: 10, used: 0),
     LeaveKind(id: 'personal', name: 'Personal leave', allowance: 2, used: 0),
+    // The demo's person is a woman, so of these two only the first is
+    // offered: the rule that keeps a type to women or to men.
+    for (final (id, name, days, whom) in const [
+      ('maternity', 'Maternity leave', 98.0, 'female'),
+      ('paternity', 'Paternity leave', 15.0, 'male'),
+    ])
+      if (LeaveRepo.applies(whom, 'female'))
+        LeaveKind(id: id, name: name, allowance: days, used: 0),
   ];
 
   static final _board = <WorkTask>[

@@ -396,7 +396,7 @@ class SelfRepo {
     // everyone's, so the part is left out instead.
     final kindsPart = part(
       can.leave && Hr.col('leaveRequests', 'employee') != null,
-      () => _leave(who),
+      () => _leave(who, row.data[col('gender')]),
     );
 
     final now = DateTime.now();
@@ -481,7 +481,7 @@ class SelfRepo {
 
   /// What is left of each kind of leave for [who] this year, from
   /// their own approved requests.
-  static Future<List<LeaveKind>> _leave(String who) async {
+  static Future<List<LeaveKind>> _leave(String who, Object? gender) async {
     final year = DateTime.now().year;
     final (types, approved) = await (
       HrData.leaveTypes(),
@@ -499,7 +499,11 @@ class SelfRepo {
     return [
       for (final t in types)
         if (HrData.used(approved, who, t.$id) case final used
-            when used > 0 || active == null || t.data[active] != false)
+            // A type the person has already drawn on stays, whatever
+            // it is for; otherwise one meant for the other gender goes.
+            when used > 0 ||
+                (active == null || t.data[active] != false) &&
+                    LeaveRepo.appliesTo(t, gender))
           LeaveKind(
             id: t.$id,
             name: '${t.data[name] ?? t.$id}',
