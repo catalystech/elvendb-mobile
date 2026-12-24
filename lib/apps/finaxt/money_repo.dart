@@ -463,7 +463,10 @@ class MoneyRepo {
     }
     final loans = Fx.shows(Fx.loans);
     final analytics = Fx.may(Fx.analytics);
-    final vaults = Fx.shows(Fx.funds) || analytics;
+    // Balances are the desktop's: it shows the vaults only on its
+    // analytics dashboard, to roles allowed that action. Being able to
+    // open the funds table alone does not bring them here.
+    final vaults = analytics;
     return MoneyAccess(
       loans: loans,
       vaults: vaults,
