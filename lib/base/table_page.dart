@@ -3,6 +3,7 @@
 // and narrowed by the record's state where it has one.
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/base/cells.dart';
+import 'package:elvendb/base/flat.dart';
 import 'package:elvendb/base/row_form.dart';
 import 'package:elvendb/base/row_page.dart';
 import 'package:elvendb/base/tables_repo.dart';
@@ -241,7 +242,6 @@ class _TablePageState extends State<TablePage> {
                 ),
                 section: PagedSection<aw.Row>(
                   controller: _paged,
-                  gap: 10,
                   searchHint: TablesRepo.plan(_t).any ? s.searchRecords : null,
                   filters: state == null
                       ? null
@@ -274,6 +274,8 @@ class _TablePageState extends State<TablePage> {
                     key: ValueKey(row.$id),
                     table: _t,
                     row: row,
+                    // No rule over the first: the chips close the top.
+                    rule: !identical(_paged.rows?.firstOrNull, row),
                     onTap: () => _open(row),
                   ),
                 ),
@@ -286,7 +288,7 @@ class _TablePageState extends State<TablePage> {
   }
 }
 
-/// A record as a card: its name, the few values that tell it apart, and
+/// A record as a flat row: its name, the few values that tell it apart, and
 /// where it stands if the table has a state.
 class RowTile extends StatelessWidget {
   const RowTile({
@@ -294,7 +296,11 @@ class RowTile extends StatelessWidget {
     required this.table,
     required this.row,
     required this.onTap,
+    this.rule = true,
   });
+
+  /// The hairline over the row; off for the first.
+  final bool rule;
 
   final DBTable table;
   final aw.Row row;
@@ -328,41 +334,82 @@ class RowTile extends StatelessWidget {
       facts.add(text);
     }
 
-    return Tap(
+    return FlatRow(
+      rule: rule,
       onTap: onTap,
-      child: Tray(
-        radius: 18,
-        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: DeckText.strong(d).copyWith(fontSize: 16),
-                  ),
-                  if (facts.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      facts.join(' · '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: DeckText.small(d),
-                    ),
-                  ],
-                ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: FlatText.title(d),
+                ),
               ),
-            ),
-            if (state != null) ...[
-              const SizedBox(width: 10),
-              DeckPill(Cells.text(state, row.data[state.key])),
+              if (state != null) ...[
+                const SizedBox(width: 12),
+                // Held to a share of the row, so a long state cannot
+                // push the name out.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 132),
+                  child: _StatePill(Cells.text(state, row.data[state.key])),
+                ),
+              ],
             ],
+          ),
+          // The facts run the full width under both, so they wrap less.
+          if (facts.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              facts.join(' · '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: FlatText.sub(d),
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A record's state in a flat row: the pill, a little smaller and on the
+/// page's own sunk tone so it sits beside the name rather than over it.
+class _StatePill extends StatelessWidget {
+  const _StatePill(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Container(
+      // As tall as the name's first line, so the two share a centre.
+      height: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(
+        color: d.sunk,
+        borderRadius: BorderRadius.circular(11),
+      ),
+      // Only as wide as its word.
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            height: 1.2,
+            fontWeight: FontWeight.w500,
+            color: d.muted,
+          ),
         ),
       ),
     );
