@@ -1418,9 +1418,6 @@ class SZh extends S {
   String get elvenAi => 'ElvenAI';
 
   @override
-  String get aiHeroLine => '用你自己的话，问问记录、任务和文件。';
-
-  @override
   String get aiAsk => '有什么想问的';
 
   @override
@@ -1465,12 +1462,6 @@ class SZh extends S {
 
   @override
   String get aiUsageOver => '本月的免费提问已用完';
-
-  @override
-  String get aiGreeting => '想了解\n什么？';
-
-  @override
-  String get aiGreetingSub => 'ElvenAI 只读取你有权查看的内容。';
 
   @override
   String get aiSuggestion1 => '总结本周数据的变化';
@@ -2409,5 +2400,31 @@ class SZh extends S {
   @override
   String inboxUpToLate(int n) {
     return '最长 $n 天';
+  }
+
+  @override
+  String get aiHello => '你想了解什么？';
+
+  @override
+  String get aiHistory => '历史对话';
+
+  @override
+  String get aiLatest => '回到最新';
+
+  @override
+  String get aiOptions => '回答方式';
+
+  @override
+  String get aiReasoningSub => '先想清楚再回答';
+
+  @override
+  String get aiDeepDiveSub => '深入分析你的数据，回答更全面';
+
+  @override
+  String get aiGeniusSub => 'Token 消耗量高出 4 到 12 倍';
+
+  @override
+  String aiModeOff(String mode) {
+    return '关闭$mode';
   }
 }

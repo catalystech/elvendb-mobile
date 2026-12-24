@@ -399,7 +399,6 @@
   "finPayUnableTitle": "这笔还款无法在手机上登记",
   "finPayUnable": "读不到该贷款账户的还款人，因此没有提交。请在桌面端登记还款。",
   "elvenAi": "ElvenAI",
-  "aiHeroLine": "用你自己的话，问问记录、任务和文件。",
   "aiAsk": "有什么想问的",
   "aiNewChat": "新对话",
   "aiNoChats": "还没有提问",
@@ -414,8 +413,6 @@
   "aiDeleteAsk": "它会从这部手机上移除，无法恢复。",
   "aiUsageFree": "本月免费提问已用 {used}/{total} 次",
   "aiUsageOver": "本月的免费提问已用完",
-  "aiGreeting": "想了解\n什么？",
-  "aiGreetingSub": "ElvenAI 只读取你有权查看的内容。",
   "aiSuggestion1": "总结本周数据的变化",
   "aiSuggestion2": "今天有哪些记录需要关注？",
   "aiSuggestion3": "按金额显示前 10 条记录",
@@ -672,5 +669,13 @@
   "inboxLoansDueFold": "{count} 笔还款今天到期",
   "inboxAgo": "{n, plural, =0{今天} =1{昨天} other{{n} 天前}}",
   "inboxOldest": "{n, plural, =1{最早昨天} other{最早 {n} 天前}}",
-  "inboxUpToLate": "最长 {n} 天"
+  "inboxUpToLate": "最长 {n} 天",
+  "aiHello": "你想了解什么？",
+  "aiHistory": "历史对话",
+  "aiLatest": "回到最新",
+  "aiOptions": "回答方式",
+  "aiReasoningSub": "先想清楚再回答",
+  "aiDeepDiveSub": "深入分析你的数据，回答更全面",
+  "aiGeniusSub": "Token 消耗量高出 4 到 12 倍",
+  "aiModeOff": "关闭{mode}"
 }

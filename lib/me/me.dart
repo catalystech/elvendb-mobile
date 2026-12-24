@@ -12,7 +12,7 @@ import 'package:elvendb/apps/hr/remote_page.dart';
 import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/base/files_page.dart';
 import 'package:elvendb/base/tables_page.dart';
-import 'package:elvendb/chat/chats_page.dart';
+import 'package:elvendb/chat/chat_page.dart';
 import 'package:elvendb/chat/usage.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
