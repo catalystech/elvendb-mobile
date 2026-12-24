@@ -1082,7 +1082,6 @@
   "finPayUnableTitle": "This payment can't be recorded here",
   "finPayUnable": "Who is paying couldn't be read from the loan's account, so nothing was sent. Record the payment on the desktop.",
   "elvenAi": "ElvenAI",
-  "aiHeroLine": "Ask about your records, tasks and files, in your own words.",
   "aiAsk": "Ask anything",
   "aiNewChat": "New chat",
   "aiNoChats": "Nothing asked yet",
@@ -1114,8 +1113,6 @@
     }
   },
   "aiUsageOver": "This month's free questions are used up",
-  "aiGreeting": "What would you\nlike to know?",
-  "aiGreetingSub": "ElvenAI reads what you are allowed to see, and nothing more.",
   "aiSuggestion1": "Summarise what changed in my data this week",
   "aiSuggestion2": "Which records need attention today?",
   "aiSuggestion3": "Show the top 10 records by amount",
@@ -1924,5 +1921,20 @@
       }
     }
   },
-  "loading": "Loading"
+  "loading": "Loading",
+  "aiHello": "What would you like to know?",
+  "aiHistory": "History",
+  "aiLatest": "Jump to latest",
+  "aiOptions": "How ElvenAI answers",
+  "aiReasoningSub": "Thinks it through before answering",
+  "aiDeepDiveSub": "Digs deeper into your data for a fuller answer",
+  "aiGeniusSub": "Token usage is 4x - 12x higher",
+  "aiModeOff": "Turn off {mode}",
+  "@aiModeOff": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  }
 }

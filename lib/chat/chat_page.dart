@@ -1,8 +1,13 @@
-// One conversation with ElvenAI: what was asked, the answers as they
-// are written, and the box to ask the next thing.
+// ElvenAI: one page. It opens on a new conversation, the box to ask in
+// docked at its foot; the conversations already held slide in from the
+// left and are swapped into the same page.
+import 'dart:async';
+
+import 'package:appwrite/appwrite.dart' show ID;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/chat/chat_parts.dart';
-import 'package:elvendb/chat/chats_page.dart';
+import 'package:elvendb/chat/composer.dart';
+import 'package:elvendb/chat/history_drawer.dart';
 import 'package:elvendb/chat/markdown.dart';
 import 'package:elvendb/chat/markdown_view.dart';
 import 'package:elvendb/chat/modes.dart';
@@ -19,35 +24,49 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
+/// Opens ElvenAI over whatever is showing, on a new conversation.
+Future<void> openElvenAI(BuildContext context) =>
+    Navigator.of(context).push(deckRoute(builder: (_) => const ChatPage()));
+
 class ChatPage extends StatefulWidget {
-  const ChatPage({
-    super.key,
-    required this.store,
-    required this.conversation,
-    this.focus = false,
-  });
-
-  final ChatStore store;
-  final Conversation conversation;
-
-  /// Opens with the keyboard up: a new conversation.
-  final bool focus;
+  const ChatPage({super.key});
 
   @override
   State<ChatPage> createState() => _ChatPageState();
 }
 
-class _ChatPageState extends State<ChatPage> {
-  late final Talk _talk = Talk(widget.store, widget.conversation);
+class _ChatPageState extends State<ChatPage>
+    with SingleTickerProviderStateMixin {
+  ChatStore? _store;
+  bool _failed = false;
+
+  /// The conversation showing. Null only until the phone's store opens.
+  Talk? _talk;
+
+  /// What the drawer lists. Null until read.
+  List<Conversation>? _chats;
+
   final _box = TextEditingController();
   final _focus = FocusNode();
   final _scroll = ScrollController();
+
+  /// The drawer: 0 away, 1 fully in.
+  late final _drawer = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+
+  /// The drawer is in or on its way in: Back puts it away first.
+  bool _drawerOpen = false;
 
   /// The page follows the reply down while the person is at its foot.
   bool _stick = true;
   bool _first = true;
 
-  /// How the next question is asked. Reasoning and Deep dive are as
+  /// Scrolled far enough up that the way back down is offered.
+  final _away = ValueNotifier(false);
+
+  /// How the next question is asked. Reasoning and Analyst Mode are as
   /// they were left on this phone; Genius starts off on every visit.
   ChatModes _modes = ChatModes.remembered(Core.instance.prefs);
 
@@ -57,27 +76,104 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void initState() {
     super.initState();
-    _talk.addListener(_changed);
-    _talk.writing.addListener(_grew);
     ChatUsage.changed.addListener(_changed);
     _scroll.addListener(() {
-      if (_scroll.hasClients) _stick = _scroll.position.extentAfter < 72;
+      if (!_scroll.hasClients) return;
+      final after = _scroll.position.extentAfter;
+      _stick = after < 72;
+      _away.value = after > 200;
     });
-    _talk.open().then((_) {
-      if (mounted && widget.focus && ChatUsage.canChat) _focus.requestFocus();
+    _drawer.addStatusListener((_) {
+      // Built only while it shows.
+      if (mounted) setState(() {});
     });
+    _begin();
+  }
+
+  Future<void> _begin() async {
+    try {
+      final store = await ChatBook.open();
+      if (!mounted) return;
+      _store = store;
+      _new();
+      _list();
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
   }
 
   @override
   void dispose() {
-    _talk.removeListener(_changed);
-    _talk.writing.removeListener(_grew);
     ChatUsage.changed.removeListener(_changed);
-    _talk.dispose();
+    final talk = _talk;
+    if (talk != null) {
+      talk.removeListener(_changed);
+      talk.writing.removeListener(_grew);
+      talk.dispose();
+    }
+    _drawer.dispose();
+    _away.dispose();
     _box.dispose();
     _focus.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Puts [c] on the page in place of what is there. A reply still
+  /// being written for the old one goes on at the server, and is picked
+  /// up when that conversation is next shown.
+  void _show(Conversation c, {bool fresh = false}) {
+    final store = _store;
+    if (store == null) return;
+    final old = _talk;
+    if (old != null) {
+      old.removeListener(_changed);
+      old.writing.removeListener(_grew);
+      // Its last reply may still be listening until this frame is drawn.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    final talk = Talk(store, c)
+      ..addListener(_changed)
+      ..writing.addListener(_grew);
+    if (fresh) {
+      // Nothing to read for a conversation that starts now, so there
+      // is no wait, and no bones. Fees the balance covers are still
+      // paid on the way in.
+      talk.messages = [];
+      unawaited(
+        ChatUsage.load().then((_) => ChatUsage.settle()).catchError((_) {}),
+      );
+    } else {
+      talk.open();
+    }
+    _stick = true;
+    _first = true;
+    _away.value = false;
+    setState(() => _talk = talk);
+  }
+
+  void _new() {
+    final now = DateTime.now();
+    _show(
+      Conversation(id: ID.unique(), title: '', createdAt: now, updatedAt: now),
+      fresh: true,
+    );
+  }
+
+  /// A conversation with nothing asked in it yet: there is no newer one
+  /// to start.
+  bool get _blank => _talk == null || (_talk!.messages?.isEmpty ?? false);
+
+  Future<void> _list() async {
+    final store = _store;
+    if (store == null) return;
+    try {
+      final list = [...await store.conversations()];
+      if (mounted) setState(() => _chats = list);
+    } catch (_) {
+      // Nothing read is nothing kept.
+      if (mounted) setState(() => _chats ??= []);
+    }
   }
 
   void _changed() {
@@ -95,7 +191,9 @@ class _ChatPageState extends State<ChatPage> {
   // a guess until its foot is on screen: a few steps may be needed.
   void _toFoot([int more = 5]) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
+      // Scrolled away since this was asked for: the person is reading
+      // further up, and is not pulled back down.
+      if (!mounted || !_stick || !_scroll.hasClients) return;
       final at = _scroll.position;
       if (at.extentAfter <= 0) return;
       _scroll.jumpTo(at.maxScrollExtent);
@@ -103,17 +201,32 @@ class _ChatPageState extends State<ChatPage> {
     });
   }
 
+  /// Back down to the newest words, from wherever the page was left.
+  Future<void> _latest() async {
+    if (!_scroll.hasClients) return;
+    _stick = true;
+    await _scroll.animateTo(
+      _scroll.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+    _toFoot();
+  }
+
   void _send(String text) {
-    if (text.trim().isEmpty || _talk.working || !ChatUsage.canChat) return;
+    final talk = _talk;
+    if (talk == null || text.trim().isEmpty) return;
+    if (talk.working || !ChatUsage.canChat) return;
     HapticFeedback.lightImpact();
     _box.clear();
     _stick = true;
-    _talk.send(text, modes: _modes);
+    talk.send(text, modes: _modes);
   }
 
-  void _flip(ChatMode m) {
+  ChatModes _flip(ChatMode m) {
     setState(() => _modes = _modes.flip(m));
     if (m != ChatMode.genius) _modes.remember(Core.instance.prefs);
+    return _modes;
   }
 
   Future<void> _copy(String text) async {
@@ -131,16 +244,41 @@ class _ChatPageState extends State<ChatPage> {
     if (!ok && mounted) deckToast(context, S.of(context).aiLinkFailed);
   }
 
-  Future<void> _more() async {
+  void _openDrawer() {
+    // The keyboard would stand over the drawer's foot.
+    _focus.unfocus();
+    _list();
+    setState(() => _drawerOpen = true);
+    _drawer.animateTo(1, curve: Curves.easeOutCubic);
+  }
+
+  void _closeDrawer() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _drawerOpen = false);
+    _drawer.animateBack(0, curve: Curves.easeOutCubic);
+  }
+
+  void _pick(Conversation c) {
+    _closeDrawer();
+    if (c.id != _talk?.conversation.id) _show(c);
+  }
+
+  void _startNew() {
+    if (_drawerOpen) _closeDrawer();
+    if (!_blank) _new();
+  }
+
+  /// Rename or delete, from the drawer.
+  Future<void> _more(Conversation c) async {
     final s = S.of(context);
-    final c = widget.conversation;
+    final store = _store!;
     final what = await chatActions(context);
     if (!mounted) return;
     if (what == 'rename') {
       final name = (await askChatName(context, c.title))?.trim();
       if (name == null || name.isEmpty || name == c.title) return;
-      await widget.store.rename(c, name, DateTime.now());
-      if (mounted) setState(() {});
+      await store.rename(c, name, DateTime.now());
+      _list();
     } else if (what == 'delete') {
       final go = await deckConfirm(
         context,
@@ -149,12 +287,15 @@ class _ChatPageState extends State<ChatPage> {
         action: s.delete,
       );
       if (!go || !mounted) return;
+      final here = c.id == _talk?.conversation.id;
       // The reply being written is stopped on the server too.
-      _talk.stop();
-      await ChatBook.delete(widget.store, c);
+      if (here) _talk!.stop();
+      await ChatBook.delete(store, c);
       if (!mounted) return;
       deckToast(context, s.deleted);
-      Navigator.of(context).pop();
+      // The page cannot go on showing what is gone.
+      if (here) _new();
+      _list();
     }
   }
 
@@ -162,19 +303,26 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final c = widget.conversation;
-    final all = _talk.messages;
+    final talk = _talk;
+    final all = talk?.messages;
     final can = ChatUsage.canChat;
-    final working = _talk.working;
+    final working = talk?.working ?? false;
+    final blank = _blank;
 
     Widget body;
-    if (all == null) {
+    if (_failed) {
+      body = DeckEmpty(
+        icon: Iconsax.info_circle_outline,
+        title: s.couldNotLoad,
+        top: 64,
+      );
+    } else if (talk == null || blank) {
+      body = _Welcome(onAsk: can && talk != null ? _send : null);
+    } else if (all == null) {
       body = const Align(
         alignment: Alignment.topCenter,
         child: Shimmer(child: BoneTalk()),
       );
-    } else if (all.isEmpty) {
-      body = _Welcome(onAsk: can ? _send : null);
     } else {
       if (_first) {
         _first = false;
@@ -182,12 +330,12 @@ class _ChatPageState extends State<ChatPage> {
       }
       final wide = MediaQuery.sizeOf(context).width;
       Widget reply(ChatMessage m, bool last) => _Reply(
-        view: _talk.view(m),
-        retry: last && _talk.canRetry && can ? _talk.retry : null,
+        view: talk.view(m),
+        retry: last && talk.canRetry && can ? talk.retry : null,
         onLink: _link,
         onCopy: () => _copy(m.text),
         // The filled thumb is the answer; nothing else is said.
-        onRate: (r) => _talk.rate(m, r),
+        onRate: (r) => talk.rate(m, r),
       );
       // Only what is on screen is built, and of that only the reply
       // being written is drawn again as it grows.
@@ -202,7 +350,7 @@ class _ChatPageState extends State<ChatPage> {
           final last = i == all.length - 1;
           return Padding(
             key: ValueKey(m.id),
-            padding: EdgeInsets.only(top: i == 0 ? 0 : (m.mine ? 26 : 18)),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : (m.mine ? 28 : 16)),
             child: m.mine
                 ? Padding(
                     padding: const EdgeInsets.symmetric(horizontal: _edge),
@@ -212,9 +360,9 @@ class _ChatPageState extends State<ChatPage> {
                       onCopy: () => _copy(m.text),
                     ),
                   )
-                : m.id == _talk.liveId
+                : m.id == talk.liveId
                 ? ListenableBuilder(
-                    listenable: _talk.writing,
+                    listenable: talk.writing,
                     builder: (context, _) => reply(m, last),
                   )
                 : reply(m, last),
@@ -223,76 +371,121 @@ class _ChatPageState extends State<ChatPage> {
       );
     }
 
-    return DeckPage(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            DeckHead(
-              title: c.title.isEmpty ? s.aiNewChat : c.title,
-              actions: [
-                if (all != null && all.isNotEmpty)
-                  RoundButton(
-                    icon: Iconsax.more_outline,
-                    label: s.edit,
-                    onPressed: _more,
+    final page = SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          _Head(
+            title: blank ? '' : talk!.conversation.title,
+            onHistory: _store == null ? null : _openDrawer,
+            // Already on a conversation with nothing in it.
+            onNew: blank ? null : _startNew,
+          ),
+          Expanded(
+            child: Stack(
+              children: [
+                // What was read fades in where the bones were.
+                Positioned.fill(
+                  child: Arrive(
+                    key: ValueKey((talk?.conversation.id, all == null)),
+                    child: body,
                   ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 10,
+                  child: Center(
+                    child: ValueListenableBuilder(
+                      valueListenable: _away,
+                      builder: (context, away, _) =>
+                          _Latest(shown: away && !blank, onTap: _latest),
+                    ),
+                  ),
+                ),
               ],
             ),
-            Expanded(
-              // What was read fades in where the bones were.
-              child: Arrive(key: ValueKey(all == null), child: body),
-            ),
-            SafeArea(
-              top: false,
-              minimum: const EdgeInsets.only(bottom: 10),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // With nothing to be asked, the reason stands where
-                    // the box would. A reply still being written keeps
-                    // its Stop.
-                    if (!can && !working)
-                      const UsageNotice()
-                    else ...[
-                      // The one notice above the box. With nothing to
-                      // be asked the reason above takes its place, and
-                      // what asking costs stays in the line below.
-                      if (can && _modes.genius && !_geniusTold) ...[
-                        _GeniusNotice(
-                          onClose: () => setState(() => _geniusTold = true),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      _Composer(
-                        box: _box,
-                        focus: _focus,
-                        enabled: can,
-                        working: working,
-                        ready: can && all != null,
-                        modes: _modes,
-                        onFlip: can ? _flip : null,
-                        onSend: () => _send(_box.text),
-                        onStop: _talk.stop,
+          ),
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: 10),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // With nothing to be asked, the reason stands where
+                  // the box would. A reply still being written keeps
+                  // its Stop.
+                  if (!can && !working)
+                    const UsageNotice()
+                  else ...[
+                    // The one notice above the box. With nothing to be
+                    // asked the reason above takes its place, and what
+                    // asking costs stays in the line below.
+                    if (can && _modes.genius && !_geniusTold) ...[
+                      GeniusNotice(
+                        onClose: () => setState(() => _geniusTold = true),
                       ),
                       const SizedBox(height: 8),
-                      // Once asking costs, that is the line worth the
-                      // room under the box.
-                      Text(
-                        ChatUsage.billed ? ChatWords.billed(s) : s.aiDisclaimer,
-                        textAlign: TextAlign.center,
-                        style: DeckText.small(
-                          d,
-                        ).copyWith(fontSize: 11.5, height: 1.3),
-                      ),
                     ],
+                    Composer(
+                      box: _box,
+                      focus: _focus,
+                      working: working,
+                      ready: can && all != null,
+                      modes: _modes,
+                      onFlip: _flip,
+                      onOptions: () =>
+                          chatOptions(context, modes: _modes, onFlip: _flip),
+                      onSend: () => _send(_box.text),
+                      onStop: () => talk?.stop(),
+                    ),
+                    const SizedBox(height: 8),
+                    // Once asking costs, that is the line worth the
+                    // room under the box.
+                    Text(
+                      ChatUsage.billed ? ChatWords.billed(s) : s.aiDisclaimer,
+                      textAlign: TextAlign.center,
+                      style: DeckText.small(
+                        d,
+                      ).copyWith(fontSize: 11.5, height: 1.3),
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+
+    return PopScope(
+      // Back, and the swipe from the left edge, put the drawer away
+      // before they leave the page.
+      canPop: !_drawerOpen,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && _drawerOpen) _closeDrawer();
+      },
+      child: DeckPage(
+        body: Stack(
+          children: [
+            Positioned.fill(child: page),
+            if (!_drawer.isDismissed)
+              Positioned.fill(
+                child: _DrawerLayer(
+                  slide: _drawer,
+                  onClose: _closeDrawer,
+                  child: HistoryDrawer(
+                    chats: _chats,
+                    current: blank ? null : talk?.conversation.id,
+                    onPick: _pick,
+                    onNew: _startNew,
+                    onMore: _more,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -303,247 +496,191 @@ class _ChatPageState extends State<ChatPage> {
 /// How far a conversation's words stand in from the page's sides.
 const _edge = 20.0;
 
-/// The box a question is typed in. Under it, how it is to be answered
-/// and Send; while a reply is being written the button stops it instead.
-class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.box,
-    required this.focus,
-    required this.enabled,
-    required this.working,
-    required this.ready,
-    required this.modes,
-    required this.onFlip,
-    required this.onSend,
-    required this.onStop,
+/// The top of the page: the way back, the conversation's name once it
+/// has one, and the ways to another conversation. The name is centred
+/// on the page, not on the room the buttons leave, so it sits true.
+class _Head extends StatelessWidget {
+  const _Head({
+    required this.title,
+    required this.onHistory,
+    required this.onNew,
   });
 
-  final TextEditingController box;
-  final FocusNode focus;
-  final bool enabled;
-  final bool working;
+  final String title;
+  final VoidCallback? onHistory;
 
-  /// Send is on as soon as something is typed.
-  final bool ready;
-  final ChatModes modes;
+  /// Null when there is no newer conversation to start.
+  final VoidCallback? onNew;
 
-  /// Null when nothing can be asked.
-  final ValueChanged<ChatMode>? onFlip;
-  final VoidCallback onSend;
-  final VoidCallback onStop;
+  static const _gap = 8.0;
+
+  /// What the two buttons on the right take, which the name keeps
+  /// clear of on both sides.
+  static const _side = 20 + 44 + _gap + 44 + 8.0;
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    void Function()? flip(ChatMode m) =>
-        onFlip == null ? null : () => onFlip!(m);
-    return Container(
-      decoration: BoxDecoration(
-        color: d.card,
-        borderRadius: BorderRadius.circular(27),
-        border: Border.all(color: d.faint),
-        boxShadow: d.lift,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Stack(
+        alignment: Alignment.center,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 13, 18, 3),
-            child: IgnorePointer(
-              ignoring: !enabled,
-              child: Opacity(
-                opacity: enabled ? 1 : .5,
-                child: DeckField(
-                  controller: box,
-                  focusNode: focus,
-                  hint: s.aiAsk,
-                  minLines: 1,
-                  maxLines: 5,
-                  maxLength: 4000,
-                  keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.newline,
-                  style: const TextStyle(fontSize: 16, height: 1.35),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 5, 5),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                // The switches give way before Send does: with large
-                // type they slide under a finger.
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _ModeChip(
-                          label: s.aiReasoning,
-                          on: modes.reasoning,
-                          onTap: flip(ChatMode.reasoning),
-                        ),
-                        const SizedBox(width: 6),
-                        _ModeChip(
-                          label: s.aiDeepDive,
-                          on: modes.deepDive,
-                          onTap: flip(ChatMode.deepDive),
-                        ),
-                        const SizedBox(width: 2),
-                        _GeniusSwitch(
-                          label: s.aiGenius,
-                          on: modes.genius,
-                          onTap: flip(ChatMode.genius),
-                        ),
-                      ],
-                    ),
-                  ),
+                RoundButton(
+                  icon: Iconsax.arrow_left_2_outline,
+                  label: s.back,
+                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
-                const SizedBox(width: 6),
-                if (working)
-                  RoundAction(
-                    label: s.stop,
-                    filled: true,
-                    // In the dark the slab is the card's own colour, so
-                    // the disc is drawn in the ink there.
-                    color: d.isDark ? d.ink : d.slab,
-                    onPressed: onStop,
-                    child: Container(
-                      width: 13,
-                      height: 13,
-                      decoration: BoxDecoration(
-                        color: d.isDark ? d.ground : const Color(0xFFFFFFFF),
-                        borderRadius: BorderRadius.circular(3.5),
-                      ),
-                    ),
-                  )
-                else
-                  // Only this button cares whether anything is typed.
-                  ValueListenableBuilder(
-                    valueListenable: box,
-                    builder: (context, typed, _) => RoundAction(
-                      label: s.send,
-                      filled: true,
-                      onPressed: ready && typed.text.trim().isNotEmpty
-                          ? onSend
-                          : null,
-                      child: Icon(
-                        Iconsax.arrow_up_3_outline,
-                        size: 21,
-                        color: d.onAccent,
-                      ),
-                    ),
-                  ),
+                const Spacer(),
+                RoundAction(
+                  label: s.aiHistory,
+                  onPressed: onHistory,
+                  child: Icon(Iconsax.clock_outline, size: 21, color: d.ink),
+                ),
+                const SizedBox(width: _gap),
+                RoundAction(
+                  label: s.aiNewChat,
+                  onPressed: onNew,
+                  child: Icon(Iconsax.edit_outline, size: 20, color: d.ink),
+                ),
               ],
             ),
           ),
+          if (title.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _side),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  // Quiet: the page is the conversation, not its name.
+                  style: DeckText.label(d).copyWith(fontSize: 14),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-/// One way of answering, named: filled when it is on. A finger gets the
-/// full 44 points; the pill drawn inside is smaller.
-class _ModeChip extends StatelessWidget {
-  const _ModeChip({required this.label, required this.on, required this.onTap});
-
-  final String label;
-  final bool on;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = Deck.of(context);
-    return Semantics(
-      button: true,
-      toggled: on,
-      enabled: onTap != null,
-      child: Tap(
-        onTap: onTap == null
-            ? null
-            : () {
-                HapticFeedback.selectionClick();
-                onTap!();
-              },
-        child: SizedBox(
-          height: 44,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: on ? d.accentSoft : d.card,
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: on ? d.accentSoft : d.faint),
-              ),
-              child: Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.2,
-                  fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                  color: on ? d.onAccentSoft : d.muted,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Genius: the costly switch, so it is drawn apart from the other two,
-/// and warm when it is on.
-class _GeniusSwitch extends StatelessWidget {
-  const _GeniusSwitch({
-    required this.label,
-    required this.on,
-    required this.onTap,
+/// The drawer over the page: a scrim that puts it away at a tap, and
+/// the panel, which follows a finger dragging it back to the left.
+/// It is opened by its button only: a drag in from the left edge is
+/// already the way back to the page before.
+class _DrawerLayer extends StatelessWidget {
+  const _DrawerLayer({
+    required this.slide,
+    required this.onClose,
+    required this.child,
   });
 
-  final String label;
-  final bool on;
-  final VoidCallback? onTap;
+  final AnimationController slide;
+  final VoidCallback onClose;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      toggled: on,
-      enabled: onTap != null,
-      child: Tap(
-        onTap: onTap == null
-            ? null
-            : () {
-                HapticFeedback.selectionClick();
-                onTap!();
-              },
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: on ? d.warmSoft : d.card,
-                shape: BoxShape.circle,
-                border: Border.all(color: on ? d.warmSoft : d.faint),
+    final wide = MediaQuery.sizeOf(context).width;
+    // Enough of the page left showing to tap, and to say what is under.
+    final width = (wide * .84).clamp(0.0, 340.0);
+    return GestureDetector(
+      onHorizontalDragUpdate: (e) => slide.value += e.primaryDelta! / width,
+      onHorizontalDragEnd: (e) {
+        final fast = e.primaryVelocity!.abs() > 300;
+        final away = fast ? e.primaryVelocity! < 0 : slide.value < .5;
+        if (away) {
+          onClose();
+        } else {
+          slide.animateTo(1, curve: Curves.easeOutCubic);
+        }
+      },
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Semantics(
+              button: true,
+              label: S.of(context).close,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onClose,
+                child: FadeTransition(
+                  opacity: slide,
+                  child: const ColoredBox(color: Color(0x660F172A)),
+                ),
               ),
-              child: Icon(
-                on ? Iconsax.lamp_charge_bold : Iconsax.lamp_charge_outline,
-                size: 18,
-                color: on ? d.onWarmSoft : d.muted,
+            ),
+          ),
+          AnimatedBuilder(
+            animation: slide,
+            builder: (context, child) => Positioned(
+              left: -width * (1 - slide.value),
+              top: 0,
+              bottom: 0,
+              width: width,
+              child: child!,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: d.ground,
+                borderRadius: const BorderRadius.horizontal(
+                  right: Radius.circular(26),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The way back down to the newest words, offered once the page has
+/// been scrolled well up from them.
+class _Latest extends StatelessWidget {
+  const _Latest({required this.shown, required this.onTap});
+
+  final bool shown;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return IgnorePointer(
+      ignoring: !shown,
+      child: AnimatedOpacity(
+        opacity: shown ? 1 : 0,
+        duration: const Duration(milliseconds: 160),
+        child: AnimatedScale(
+          scale: shown ? 1 : .85,
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          child: Semantics(
+            button: true,
+            label: S.of(context).aiLatest,
+            child: Tap(
+              onTap: onTap,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: d.card,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: d.faint),
+                  boxShadow: d.lift,
+                ),
+                child: Icon(Iconsax.arrow_down_outline, size: 19, color: d.ink),
               ),
             ),
           ),
@@ -553,62 +690,10 @@ class _GeniusSwitch extends StatelessWidget {
   }
 }
 
-/// What Genius costs, said while it is on until it is closed.
-class _GeniusNotice extends StatelessWidget {
-  const _GeniusNotice({required this.onClose});
-
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = Deck.of(context);
-    final s = S.of(context);
-    return Container(
-      padding: const EdgeInsets.only(left: 14),
-      decoration: BoxDecoration(
-        color: d.warmSoft,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          Icon(Iconsax.lamp_charge_bold, size: 17, color: d.onWarmSoft),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(
-                s.aiGeniusNotice,
-                style: DeckText.small(
-                  d,
-                ).copyWith(fontSize: 13, height: 1.35, color: d.onWarmSoft),
-              ),
-            ),
-          ),
-          Semantics(
-            button: true,
-            label: s.close,
-            child: Tap(
-              onTap: onClose,
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: Icon(
-                  Iconsax.close_circle_outline,
-                  size: 19,
-                  color: d.onWarmSoft,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A conversation with nothing in it yet: a greeting, and a few things
-/// worth asking that send at a tap. They are left out when nothing can
-/// be asked.
+/// A conversation with nothing in it yet: the mark, a greeting, and a
+/// few things worth asking that send at a tap. They are left out when
+/// nothing can be asked. Held a little above the middle of the room
+/// there is, and scrolled when the keyboard leaves too little.
 class _Welcome extends StatelessWidget {
   const _Welcome({required this.onAsk});
 
@@ -618,70 +703,88 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: d.accentSoft,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Iconsax.magic_star_bold, size: 26, color: d.accent),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Semantics(
-          header: true,
-          child: Text(s.aiGreeting, style: DeckText.headline(d)),
-        ),
-        const SizedBox(height: 10),
-        Text(s.aiGreetingSub, style: DeckText.body(d).copyWith(color: d.muted)),
-        const SizedBox(height: 26),
-        for (final q in [
-          if (onAsk != null) ...[
-            s.aiSuggestion1,
-            s.aiSuggestion2,
-            s.aiSuggestion3,
-            s.aiSuggestion4,
-          ],
-        ])
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Semantics(
-              button: true,
-              child: Tap(
-                onTap: () => onAsk!(q),
-                child: Tray(
-                  radius: 18,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          q,
-                          style: DeckText.body(
-                            d,
-                          ).copyWith(fontWeight: FontWeight.w500),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Icon(
-                        Iconsax.arrow_right_3_outline,
-                        size: 18,
-                        color: d.muted,
-                      ),
-                    ],
+    final asks = [
+      if (onAsk != null) ...[
+        s.aiSuggestion1,
+        s.aiSuggestion2,
+        s.aiSuggestion3,
+        s.aiSuggestion4,
+      ],
+    ];
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(_edge, 16, _edge, 16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight - 32),
+          child: Align(
+            alignment: const Alignment(0, -.3),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: d.accentSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Iconsax.magic_star_bold,
+                      size: 22,
+                      color: d.accent,
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 18),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    s.aiHello,
+                    textAlign: TextAlign.center,
+                    style: DeckText.title(d).copyWith(fontSize: 22),
+                  ),
+                ),
+                if (asks.isNotEmpty) const SizedBox(height: 30),
+                for (final (i, q) in asks.indexed) ...[
+                  // Light rows, parted by a hair: the page stays calm.
+                  Container(height: 1, color: d.faint),
+                  Semantics(
+                    button: true,
+                    child: Tap(
+                      onTap: () => onAsk!(q),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 52),
+                        // The whole row answers a tap.
+                        color: const Color(0x00000000),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(q, style: DeckText.body(d))),
+                            const SizedBox(width: 12),
+                            Icon(
+                              Iconsax.arrow_up_3_outline,
+                              size: 16,
+                              color: d.muted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (i == asks.length - 1)
+                    Container(height: 1, color: d.faint),
+                ],
+              ],
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
@@ -728,7 +831,8 @@ class _Mine extends StatelessWidget {
   }
 }
 
-/// One reply, straight on the page: the line saying what is being done,
+/// One reply, straight on the page with no bubble and no name over it
+/// (only the person's own words are boxed): what is being done,
 /// the answer, what it rests on, and what can be done with it.
 class _Reply extends StatelessWidget {
   const _Reply({
@@ -872,31 +976,11 @@ class _Reply extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        inset(
-          Row(
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: d.accentSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Iconsax.magic_star_bold, size: 13, color: d.accent),
-              ),
-              const SizedBox(width: 8),
-              Text(s.elvenAi, style: DeckText.label(d).copyWith(color: d.ink)),
-            ],
-          ),
-        ),
         for (var i = 0; i < parts.length; i++) ...[
-          SizedBox(
-            height:
-                ((i == 0 ? 10.0 : 14.0) -
-                        parts[i].$2 -
-                        (i == 0 ? 0 : parts[i - 1].$3))
-                    .clamp(0.0, 14.0),
-          ),
+          if (i > 0)
+            SizedBox(
+              height: (14.0 - parts[i].$2 - parts[i - 1].$3).clamp(0.0, 14.0),
+            ),
           // The buttons reach into the margin, so the first one's
           // drawing still starts where the words do.
           inset(

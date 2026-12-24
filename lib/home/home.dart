@@ -11,7 +11,7 @@ import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/base_board.dart';
 import 'package:elvendb/base/tables_repo.dart';
-import 'package:elvendb/chat/chats_page.dart';
+import 'package:elvendb/chat/chat_page.dart';
 import 'package:elvendb/chat/usage.dart';
 import 'package:elvendb/apps/hr/pages/data.dart';
 import 'package:elvendb/apps/hr/self_repo.dart';

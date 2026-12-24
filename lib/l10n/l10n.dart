@@ -2500,12 +2500,6 @@ abstract class S {
   /// **'ElvenAI'**
   String get elvenAi;
 
-  /// No description provided for @aiHeroLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask about your records, tasks and files, in your own words.'**
-  String get aiHeroLine;
-
   /// No description provided for @aiAsk.
   ///
   /// In en, this message translates to:
@@ -2589,18 +2583,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'This month\'s free questions are used up'**
   String get aiUsageOver;
-
-  /// No description provided for @aiGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'What would you\nlike to know?'**
-  String get aiGreeting;
-
-  /// No description provided for @aiGreetingSub.
-  ///
-  /// In en, this message translates to:
-  /// **'ElvenAI reads what you are allowed to see, and nothing more.'**
-  String get aiGreetingSub;
 
   /// No description provided for @aiSuggestion1.
   ///
@@ -4119,6 +4101,54 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loading;
+
+  /// No description provided for @aiHello.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to know?'**
+  String get aiHello;
+
+  /// No description provided for @aiHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get aiHistory;
+
+  /// No description provided for @aiLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get aiLatest;
+
+  /// No description provided for @aiOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'How ElvenAI answers'**
+  String get aiOptions;
+
+  /// No description provided for @aiReasoningSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinks it through before answering'**
+  String get aiReasoningSub;
+
+  /// No description provided for @aiDeepDiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Digs deeper into your data for a fuller answer'**
+  String get aiDeepDiveSub;
+
+  /// No description provided for @aiGeniusSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Token usage is 4x - 12x higher'**
+  String get aiGeniusSub;
+
+  /// No description provided for @aiModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off {mode}'**
+  String aiModeOff(String mode);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

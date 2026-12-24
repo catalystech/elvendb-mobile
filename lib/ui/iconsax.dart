@@ -164,4 +164,7 @@ class Iconsax {
   static const user_square_bold = IconData(0xfe5e, fontFamily: 'Iconsax');
   static const lamp_charge_outline = IconData(0xed6d, fontFamily: 'Iconsax');
   static const lamp_charge_bold = IconData(0xfccd, fontFamily: 'Iconsax');
+  static const clock_outline = IconData(0xec69, fontFamily: 'Iconsax');
+  static const edit_outline = IconData(0xecd2, fontFamily: 'Iconsax');
+  static const arrow_down_outline = IconData(0xebcf, fontFamily: 'Iconsax');
 }

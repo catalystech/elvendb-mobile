@@ -1513,10 +1513,6 @@ class SEn extends S {
   String get elvenAi => 'ElvenAI';
 
   @override
-  String get aiHeroLine =>
-      'Ask about your records, tasks and files, in your own words.';
-
-  @override
   String get aiAsk => 'Ask anything';
 
   @override
@@ -1562,13 +1558,6 @@ class SEn extends S {
 
   @override
   String get aiUsageOver => 'This month\'s free questions are used up';
-
-  @override
-  String get aiGreeting => 'What would you\nlike to know?';
-
-  @override
-  String get aiGreetingSub =>
-      'ElvenAI reads what you are allowed to see, and nothing more.';
 
   @override
   String get aiSuggestion1 => 'Summarise what changed in my data this week';
@@ -2561,4 +2550,30 @@ class SEn extends S {
 
   @override
   String get loading => 'Loading';
+
+  @override
+  String get aiHello => 'What would you like to know?';
+
+  @override
+  String get aiHistory => 'History';
+
+  @override
+  String get aiLatest => 'Jump to latest';
+
+  @override
+  String get aiOptions => 'How ElvenAI answers';
+
+  @override
+  String get aiReasoningSub => 'Thinks it through before answering';
+
+  @override
+  String get aiDeepDiveSub => 'Digs deeper into your data for a fuller answer';
+
+  @override
+  String get aiGeniusSub => 'Token usage is 4x - 12x higher';
+
+  @override
+  String aiModeOff(String mode) {
+    return 'Turn off $mode';
+  }
 }
