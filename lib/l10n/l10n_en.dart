@@ -2462,4 +2462,29 @@ class SEn extends S {
   String pmHrMin(int h, int m) {
     return '$h h $m min';
   }
+
+  @override
+  String get searchHome => 'Search';
+
+  @override
+  String get searchHomeHint => 'Search this workspace';
+
+  @override
+  String get searchHomeSub =>
+      'Type a name, a number or a word to look through your tables.';
+
+  @override
+  String get searchRecent => 'Recent searches';
+
+  @override
+  String searchSeeAllIn(String name) {
+    return 'See all in $name';
+  }
+
+  @override
+  String get searchSomeFailed =>
+      'Some places could not be searched. Tap to try again.';
+
+  @override
+  String get searchNowhere => 'Nothing here can be searched yet';
 }

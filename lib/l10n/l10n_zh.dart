@@ -2295,4 +2295,27 @@ class SZh extends S {
   String pmHrMin(int h, int m) {
     return '$h 小时 $m 分钟';
   }
+
+  @override
+  String get searchHome => '搜索';
+
+  @override
+  String get searchHomeHint => '搜索这个工作区';
+
+  @override
+  String get searchHomeSub => '输入名称、编号或关键词，在你的表格里查找。';
+
+  @override
+  String get searchRecent => '最近搜索';
+
+  @override
+  String searchSeeAllIn(String name) {
+    return '查看“$name”中的全部结果';
+  }
+
+  @override
+  String get searchSomeFailed => '有些内容没能搜索到，点一下重试。';
+
+  @override
+  String get searchNowhere => '这里还没有可以搜索的内容';
 }

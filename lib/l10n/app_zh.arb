@@ -644,5 +644,12 @@
   "pmEstimated": "预计 {hours}",
   "pmMin": "{n} 分钟",
   "pmHr": "{n} 小时",
-  "pmHrMin": "{h} 小时 {m} 分钟"
+  "pmHrMin": "{h} 小时 {m} 分钟",
+  "searchHome": "搜索",
+  "searchHomeHint": "搜索这个工作区",
+  "searchHomeSub": "输入名称、编号或关键词，在你的表格里查找。",
+  "searchRecent": "最近搜索",
+  "searchSeeAllIn": "查看“{name}”中的全部结果",
+  "searchSomeFailed": "有些内容没能搜索到，点一下重试。",
+  "searchNowhere": "这里还没有可以搜索的内容"
 }

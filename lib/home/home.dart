@@ -22,6 +22,7 @@ import 'package:elvendb/apps/hr/people_repo.dart';
 import 'package:elvendb/apps/projects/work_page.dart' show workToday;
 import 'package:elvendb/apps/projects/work_repo.dart';
 import 'package:elvendb/home/inbox.dart';
+import 'package:elvendb/home/search_page.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/apps/projects/task_page.dart';
@@ -332,6 +333,19 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     const SizedBox(width: 12),
+                    RoundAction(
+                      label: s.searchHome,
+                      size: _Bell.size,
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).push(deckRoute(builder: (_) => const SearchPage())),
+                      child: Icon(
+                        Iconsax.search_normal_1_outline,
+                        size: 21,
+                        color: d.ink,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     // ElvenAI, for those whose plan and role include it.
                     if (ChatUsage.offered) ...[
                       RoundAction(

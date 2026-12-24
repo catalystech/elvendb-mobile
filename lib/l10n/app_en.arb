@@ -1832,5 +1832,19 @@
         "type": "int"
       }
     }
-  }
+  },
+  "searchHome": "Search",
+  "searchHomeHint": "Search this workspace",
+  "searchHomeSub": "Type a name, a number or a word to look through your tables.",
+  "searchRecent": "Recent searches",
+  "searchSeeAllIn": "See all in {name}",
+  "@searchSeeAllIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSomeFailed": "Some places could not be searched. Tap to try again.",
+  "searchNowhere": "Nothing here can be searched yet"
 }

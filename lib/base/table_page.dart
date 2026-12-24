@@ -17,9 +17,12 @@ import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
 class TablePage extends StatefulWidget {
-  const TablePage({super.key, required this.table});
+  const TablePage({super.key, required this.table, this.search = ''});
 
   final DBTable table;
+
+  /// What to open already searched for, when coming from Home's search.
+  final String search;
 
   @override
   State<TablePage> createState() => _TablePageState();
@@ -37,7 +40,7 @@ class _TablePageState extends State<TablePage> {
   Map<Object, int> _tally = const {};
 
   late final _paged = PagedController<aw.Row>(
-    initial: const PageAsk(sort: _newest),
+    initial: PageAsk(sort: _newest, search: Paged.query(widget.search)),
     load: (ask, {required total}) => TablesRepo.page(_t, ask, total: total),
     // With nothing searched or chosen the list is the whole table, and
     // its total is the count the server keeps for it.
@@ -49,6 +52,8 @@ class _TablePageState extends State<TablePage> {
   @override
   void initState() {
     super.initState();
+    // The field shows what the list was opened searched for.
+    _paged.typed = widget.search;
     _paged.addListener(_changed);
     _paged.start();
     _count();

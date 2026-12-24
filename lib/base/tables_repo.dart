@@ -276,6 +276,48 @@ class TablesRepo {
     return out;
   }
 
+  /// Whether Home's search can look in [t]: the table has a full-text
+  /// index on a column this person may read.
+  static bool finds(DBTable t) => _indexed(t).isNotEmpty;
+
+  /// The first few records of [t] matching [text], for Home's search:
+  /// one request for each indexed column, since the server cannot ask
+  /// "this column or that" of full-text indexes, put together so each
+  /// record is there once. Throws when every request failed.
+  static Future<PageOf<aw.Row>> find(
+    DBTable t,
+    String text, {
+    int limit = 10,
+  }) async {
+    if (kDemo) {
+      final rows = await DemoBase.search(t.$id, text);
+      return PagedRows.merge([rows.take(limit).toList()], limit);
+    }
+    Object? fault;
+    final answers = await Future.wait([
+      for (final c in _indexed(t))
+        Core.instance.tablesDB
+            .listRows(
+              databaseId: t.databaseId,
+              tableId: t.$id,
+              queries: [
+                Query.search(c, text),
+                Query.limit(limit),
+                Query.select(_select(t)),
+              ],
+              total: false,
+            )
+            .then<List<aw.Row>?>(
+              (r) => r.rows,
+              onError: (Object e) {
+                fault = e;
+                return null;
+              },
+            ),
+    ]);
+    return PagedRows.merge(answers, limit, fault: fault);
+  }
+
   static Future<aw.Row> get(DBTable t, String id) async {
     if (kDemo) return DemoBase.row(t.$id, id);
     return Core.instance.tablesDB.getRow(

@@ -1406,6 +1406,7 @@ class DeckSearch extends StatelessWidget {
     required this.hint,
     required this.onChanged,
     this.controller,
+    this.focusNode,
     this.onSubmitted,
     this.busy = false,
     this.onClear,
@@ -1413,6 +1414,7 @@ class DeckSearch extends StatelessWidget {
   });
 
   final String hint;
+  final FocusNode? focusNode;
   final ValueChanged<String> onChanged;
   final TextEditingController? controller;
   final ValueChanged<String>? onSubmitted;
@@ -1444,6 +1446,7 @@ class DeckSearch extends StatelessWidget {
           Expanded(
             child: DeckField(
               controller: controller,
+              focusNode: focusNode,
               hint: hint,
               autocorrect: false,
               textInputAction: TextInputAction.search,

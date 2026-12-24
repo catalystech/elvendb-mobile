@@ -3963,6 +3963,48 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{h} h {m} min'**
   String pmHrMin(int h, int m);
+
+  /// No description provided for @searchHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHome;
+
+  /// No description provided for @searchHomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this workspace'**
+  String get searchHomeHint;
+
+  /// No description provided for @searchHomeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name, a number or a word to look through your tables.'**
+  String get searchHomeSub;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecent;
+
+  /// No description provided for @searchSeeAllIn.
+  ///
+  /// In en, this message translates to:
+  /// **'See all in {name}'**
+  String searchSeeAllIn(String name);
+
+  /// No description provided for @searchSomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some places could not be searched. Tap to try again.'**
+  String get searchSomeFailed;
+
+  /// No description provided for @searchNowhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here can be searched yet'**
+  String get searchNowhere;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {
