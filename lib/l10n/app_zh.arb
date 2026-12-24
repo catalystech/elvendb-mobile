@@ -644,5 +644,9 @@
   "pmEstimated": "预计 {hours}",
   "pmMin": "{n} 分钟",
   "pmHr": "{n} 小时",
-  "pmHrMin": "{h} 小时 {m} 分钟"
+  "pmHrMin": "{h} 小时 {m} 分钟",
+  "aiReasoning": "推理",
+  "aiDeepDive": "分析模式",
+  "aiGenius": "天才模式",
+  "aiGeniusNotice": "你正在使用 Elven AI 天才模式，Token 消耗量将高出 4 到 12 倍。"
 }

@@ -2462,4 +2462,17 @@ class SEn extends S {
   String pmHrMin(int h, int m) {
     return '$h h $m min';
   }
+
+  @override
+  String get aiReasoning => 'Reasoning';
+
+  @override
+  String get aiDeepDive => 'Analyst Mode';
+
+  @override
+  String get aiGenius => 'Genius Mode';
+
+  @override
+  String get aiGeniusNotice =>
+      'You are using Elven AI Genius, token usage is 4x - 12x higher.';
 }

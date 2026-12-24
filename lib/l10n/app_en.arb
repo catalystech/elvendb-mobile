@@ -1832,5 +1832,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "aiReasoning": "Reasoning",
+  "aiDeepDive": "Analyst Mode",
+  "aiGenius": "Genius Mode",
+  "aiGeniusNotice": "You are using Elven AI Genius, token usage is 4x - 12x higher."
 }
