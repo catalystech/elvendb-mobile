@@ -606,5 +606,7 @@
   "finSearchLoans": "搜索借款人或账户",
   "finNoLoans": "这里没有贷款",
   "noPeople": "还没有同事",
-  "recordsShown": "{shown} 条记录"
+  "recordsShown": "{shown} 条记录",
+  "finCardOf": "第 {i} 张，共 {n} 张",
+  "finVaultCount": "{n, plural, other{{n} 个金库}}"
 }

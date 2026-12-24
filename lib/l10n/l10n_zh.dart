@@ -2150,4 +2150,19 @@ class SZh extends S {
   String recordsShown(String shown, num count) {
     return '$shown 条记录';
   }
+
+  @override
+  String finCardOf(int i, int n) {
+    return '第 $i 张，共 $n 张';
+  }
+
+  @override
+  String finVaultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个金库',
+    );
+    return '$_temp0';
+  }
 }

@@ -3735,6 +3735,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 record} other{{shown} records}}'**
   String recordsShown(String shown, num count);
+
+  /// No description provided for @finCardOf.
+  ///
+  /// In en, this message translates to:
+  /// **'card {i} of {n}'**
+  String finCardOf(int i, int n);
+
+  /// No description provided for @finVaultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 vault} other{{n} vaults}}'**
+  String finVaultCount(int n);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

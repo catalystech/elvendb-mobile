@@ -1610,5 +1610,9 @@
   "finNoLoans": "No loans here",
   "noPeople": "Nobody here yet",
   "recordsShown": "{count, plural, =1{1 record} other{{shown} records}}",
-  "@recordsShown": { "placeholders": { "shown": { "type": "String" }, "count": { "type": "num" } } }
+  "@recordsShown": { "placeholders": { "shown": { "type": "String" }, "count": { "type": "num" } } },
+  "finCardOf": "card {i} of {n}",
+  "@finCardOf": { "placeholders": { "i": { "type": "int" }, "n": { "type": "int" } } },
+  "finVaultCount": "{n, plural, =1{1 vault} other{{n} vaults}}",
+  "@finVaultCount": { "placeholders": { "n": { "type": "int" } } }
 }

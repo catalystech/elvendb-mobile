@@ -61,8 +61,8 @@ class MePage extends StatelessWidget {
     (DemoUsage.blocked, 'Blocked', 'Blocked, as someone not the admin'),
   ];
 
-  // The demo's vaults: one, the book's two, a full stack, or more
-  // than Money's stack has room for.
+  // The demo's vaults: one, the book's two, a deck that shows a dot
+  // for each, or more than that.
   static const _shelves = [
     (DemoShelf.one, 'One'),
     (DemoShelf.two, 'Two'),
@@ -72,7 +72,7 @@ class MePage extends StatelessWidget {
   ];
 
   /// Demo only: how many vaults Money has, so its cards can be seen
-  /// alone, as a pair, as a stack and as more than the stack holds.
+  /// alone, as a pair, and as a deck short and long.
   Future<void> _pickShelf(BuildContext context) async {
     final d = Deck.of(context);
     final got = await deckSheet<DemoShelf>(

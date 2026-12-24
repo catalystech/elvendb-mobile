@@ -1,12 +1,12 @@
 // Money: today's collections on the slab, the loans that are late or
-// waiting, then what each vault holds, as cards stacked like those in
-// a wallet. A part the person's role may not see is not there.
+// waiting, then what each vault holds, as a deck of cards to swipe
+// through. A part the person's role may not see is not there.
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/loans_page.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/finaxt/vault_page.dart';
-import 'package:elvendb/apps/finaxt/vault_stack.dart';
+import 'package:elvendb/apps/finaxt/vault_deck.dart';
 import 'package:elvendb/apps/finaxt/vaults_page.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
@@ -30,10 +30,6 @@ class MoneyPageState extends State<MoneyPage> {
   /// Whose loans: null until the first read has chosen.
   bool? _everyone;
   int _asked = 0;
-
-  /// The vault whose card is open, for the page of all of them to
-  /// open on the same one.
-  String? _lifted;
 
   @override
   void initState() {
@@ -187,14 +183,7 @@ class MoneyPageState extends State<MoneyPage> {
                   ),
                 ),
               if (can.vaults) ...[
-                inset(
-                  DeckSection(
-                    s.finVaults,
-                    trailing: vaults == null || vaults.isEmpty
-                        ? null
-                        : '${vaults.length}',
-                  ),
-                ),
+                inset(DeckSection(s.finVaults)),
                 if (m.vaultsFailed)
                   inset(MoneyRetry(onRetry: load))
                 else if (vaults == null || vaults.isEmpty)
@@ -206,14 +195,11 @@ class MoneyPageState extends State<MoneyPage> {
                   )
                 else
                   inset(
-                    VaultStack(
+                    VaultDeck(
                       vaults: vaults,
-                      most: VaultPile.shown(vaults.length),
-                      onLift: (id) => _lifted = id,
                       onOpen: (vault, tone) =>
                           _open(VaultPage(vault: vault, tone: tone)),
-                      onAll: () =>
-                          _open(VaultsPage(vaults: vaults, open: _lifted)),
+                      onAll: () => _open(VaultsPage(vaults: vaults)),
                     ),
                   ),
               ],

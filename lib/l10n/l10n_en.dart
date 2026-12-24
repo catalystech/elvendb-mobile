@@ -2310,4 +2310,20 @@ class SEn extends S {
     );
     return '$_temp0';
   }
+
+  @override
+  String finCardOf(int i, int n) {
+    return 'card $i of $n';
+  }
+
+  @override
+  String finVaultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n vaults',
+      one: '1 vault',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,21 +1,19 @@
-// Every vault, where there are more than Money's stack has room for:
-// the same cards, all of them, to bring out and open.
+// Every vault at once, for a workspace with more than a deck is good
+// for: one short row each, with the colour its card wears.
+import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/finaxt/vault_page.dart';
-import 'package:elvendb/apps/finaxt/vault_stack.dart';
 import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
 class VaultsPage extends StatefulWidget {
-  const VaultsPage({super.key, required this.vaults, this.open});
+  const VaultsPage({super.key, required this.vaults});
 
   /// The vaults as Money had them, shown until they are read again.
   final List<Vault> vaults;
-
-  /// The id of the vault whose card was out on Money.
-  final String? open;
 
   @override
   State<VaultsPage> createState() => _VaultsPageState();
@@ -54,12 +52,13 @@ class _VaultsPageState extends State<VaultsPage> {
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
+    final tones = vaultTones(_vaults);
     return DeckPage(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            DeckHead(title: s.finVaults),
+            const DeckHead(),
             Expanded(
               child: DeckRefresh(
                 color: d.accent,
@@ -68,26 +67,171 @@ class _VaultsPageState extends State<VaultsPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
                   children: [
-                    if (_vaults.isEmpty)
+                    Semantics(
+                      header: true,
+                      child: Text(s.finVaults, style: DeckText.headline(d)),
+                    ),
+                    // Read again and found empty, the page says so as
+                    // Money does, and counts nothing.
+                    if (_vaults.isEmpty) ...[
+                      const SizedBox(height: 18),
                       Text(
                         s.finNoVaults,
                         style: DeckText.body(d).copyWith(color: d.muted),
-                      )
-                    else
-                      VaultStack(
-                        vaults: _vaults,
-                        open: widget.open,
-                        onOpen: (vault, tone) => Navigator.of(context).push(
-                          deckRoute(
-                            builder: (_) => VaultPage(vault: vault, tone: tone),
-                          ),
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        s.finVaultCount(_vaults.length),
+                        style: DeckText.small(d).copyWith(fontSize: 14),
+                      ),
+                      const SizedBox(height: 18),
+                      Tray(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, v) in _vaults.indexed) ...[
+                              if (i > 0)
+                                // From under the names, not the swatches.
+                                Container(
+                                  height: 1,
+                                  margin: const EdgeInsets.only(left: 50),
+                                  color: d.sunk,
+                                ),
+                              _Row(
+                                vault: v,
+                                tone: tones[v.id] ?? 0,
+                                onTap: () => Navigator.of(context).push(
+                                  deckRoute(
+                                    builder: (_) => VaultPage(
+                                      vault: v,
+                                      tone: tones[v.id] ?? 0,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One vault: its card's colour, its name over where the money is
+/// kept, and what it holds.
+class _Row extends StatelessWidget {
+  const _Row({required this.vault, required this.tone, required this.onTap});
+
+  final Vault vault;
+  final int tone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final where = vaultWhere(vault);
+    final sum = fxMoney(vault.balance);
+    return Semantics(
+      button: true,
+      label: [vault.name, sum, where].where((x) => x.isNotEmpty).join(', '),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Tap(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 66),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                children: [
+                  // The card, small: the colour to know it by.
+                  VaultFace(
+                    tone: tone,
+                    radius: 7,
+                    // Its edge catches the light, so a dark tone
+                    // keeps its shape on the dark tray.
+                    lit: true,
+                    child: const SizedBox(width: 36, height: 26),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // The sum shares the name's line only, so the
+                        // bank and the account's last four, which
+                        // tell vaults apart, have the row's width.
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                vault.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DeckText.strong(
+                                  d,
+                                ).copyWith(fontSize: 16),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            // The sum is never cut short: a long one
+                            // is set smaller, and the name gives way.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: box.maxWidth * .42,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: Text(
+                                  sum,
+                                  maxLines: 1,
+                                  style: DeckText.strong(d).copyWith(
+                                    fontSize: 16,
+                                    letterSpacing: -.3,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (where.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            where,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DeckText.small(d).copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(Iconsax.arrow_right_3_outline, size: 16, color: d.muted),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
