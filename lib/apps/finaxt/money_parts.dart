@@ -53,6 +53,7 @@ String listName(S s, LoanList list, {bool short = false}) => switch (list) {
   LoanList.delinquent => s.finDelinquent,
   LoanList.approved => short ? s.statusApproved : s.finToDisburse,
   LoanList.pending => short ? s.statusPending : s.finPendingApproval,
+  LoanList.drafts => short ? s.finDrafts : s.finDraftsToFinish,
 };
 
 /// The colour of each step of lateness, mild to grave.
@@ -78,22 +79,28 @@ Color lateHue(Deck d, LoanList list) => switch (list) {
   };
 }
 
+/// A length of time in words: "12 months".
+String loanSpan(S s, int n, String? unit) => switch (LoanPeriod.byName(unit)) {
+  LoanPeriod.week => s.finWeeks(n),
+  LoanPeriod.month => s.finMonths(n),
+  LoanPeriod.quarter => s.finQuarters(n),
+  LoanPeriod.year => s.finYears(n),
+};
+
+/// How often installments fall, in a word: "monthly". Empty for a gap
+/// the app does not know.
+String loanEvery(S s, String? measure) => switch (measure) {
+  'week' => s.finWeekly,
+  'month' => s.finMonthly,
+  'quarter' => s.finQuarterly,
+  'year' => s.finYearly,
+  _ => '',
+};
+
 /// The terms the role may read, as label and value.
 List<(String, String)> loanTerms(BuildContext context, Loan loan) {
   final s = S.of(context);
-  String span(int n, String? unit) => switch (LoanPeriod.byName(unit)) {
-    LoanPeriod.week => s.finWeeks(n),
-    LoanPeriod.month => s.finMonths(n),
-    LoanPeriod.quarter => s.finQuarters(n),
-    LoanPeriod.year => s.finYears(n),
-  };
-  final every = switch (loan.measure) {
-    'week' => s.finWeekly,
-    'month' => s.finMonthly,
-    'quarter' => s.finQuarterly,
-    'year' => s.finYearly,
-    _ => '',
-  };
+  final every = loanEvery(s, loan.measure);
   return [
     if (loan.principal != null) (s.finPrincipal, fxMoney(loan.principal)),
     if (loan.rate != null)
@@ -104,7 +111,7 @@ List<(String, String)> loanTerms(BuildContext context, Loan loan) {
           if (loan.compounded) s.finCompound,
         ].join(' · '),
       ),
-    if (loan.term != null) (s.finTerm, span(loan.term!, loan.unit)),
+    if (loan.term != null) (s.finTerm, loanSpan(s, loan.term!, loan.unit)),
     if (loan.installments != null)
       (
         s.finInstallments,

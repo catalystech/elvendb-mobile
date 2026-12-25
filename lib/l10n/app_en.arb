@@ -2223,5 +2223,118 @@
   "finCodeFailed": "The server ran into a problem.",
   "finOutVaultNone": "Not chosen yet",
   "finWaiveOnly": "A fee of zero can only be waived",
-  "finOutNeedsWaiver": "A fee of zero has to be waived by someone who may waive fees."
+  "finOutNeedsWaiver": "A fee of zero has to be waived by someone who may waive fees.",
+  "finNewLoan": "New loan",
+  "finEditLoan": "Edit loan",
+  "finDrafts": "Drafts",
+  "finNoDrafts": "No drafts",
+  "finDraftsToFinish": "Drafts to finish",
+  "finBorrower": "Borrower",
+  "finChooseBorrower": "Choose borrower",
+  "finBorrowerHint": "Who is this loan for?",
+  "finGuarantor": "Guarantor",
+  "finPeople": "People",
+  "finSearchAccounts": "Search name or account",
+  "finSearchPeople": "Search by name",
+  "finUnitWeeks": "Weeks",
+  "finUnitMonths": "Months",
+  "finUnitQuarters": "Quarters",
+  "finUnitYears": "Years",
+  "finEveryWeek": "Weekly",
+  "finEveryMonth": "Monthly",
+  "finEveryQuarter": "Quarterly",
+  "finEveryYear": "Yearly",
+  "finCompoundInterest": "Compound interest",
+  "finCompoundSub": "Interest is charged on interest",
+  "finFormHint": "Enter the principal, rate and term to see what the loan comes to.",
+  "finEachInstallment": "Each installment",
+  "finAdjusted": "Adjusted",
+  "finAdjustInstallment": "Adjust installment",
+  "finUseCalculated": "Back to {amount}",
+  "@finUseCalculated": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finAdjustNote": "The formula gives {amount}. Changing the principal, rate, term or number of installments brings that back.",
+  "@finAdjustNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finAdjustSet": "Set installment",
+  "finAdjustUnder": "That repays less than the principal, so no interest is counted.",
+  "finAdjustCount": "{n, plural, =1{1 installment} other{{n} installments}}",
+  "@finAdjustCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finCountNotPositive": "The number of installments must be more than zero.",
+  "finCountTooLong": "{gap} between installments is longer than the whole term of {term}.",
+  "@finCountTooLong": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "finCountTooMany": "{most, plural, =1{Only 1 installment fits} other{At most {most} installments fit}} in {term}, paid {every}.",
+  "@finCountTooMany": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      },
+      "term": {
+        "type": "String"
+      },
+      "every": {
+        "type": "String"
+      }
+    }
+  },
+  "finNeedBorrower": "Choose who the loan is for.",
+  "finNeedGuarantor": "Choose a guarantor.",
+  "finNeedOfficer": "Choose the loan officer.",
+  "finNeedPrincipal": "Enter the amount to lend.",
+  "finNeedRate": "Enter the yearly rate.",
+  "finNeedTerm": "Enter how long the loan runs.",
+  "finNeedInstallments": "Enter how many installments.",
+  "finNeedMoreThanZero": "This must be more than zero.",
+  "finSaveDraft": "Save draft",
+  "finSubmit": "Submit for approval",
+  "finDraftSaved": "Draft saved",
+  "finSubmitted": "Sent for approval",
+  "finFormMoved": "This loan has moved on and can no longer be changed here.",
+  "finFormDenied": "You can't change this loan.",
+  "finFormRefused": "The server did not take this loan. Check what you entered and try again.",
+  "finFormUnsent": "Nothing was sent. Try again in a moment.",
+  "finSaveUnknownTitle": "This loan may not have been saved",
+  "finSaveUnknown": "No answer came back, so it may or may not be saved. Look for it in the loans list before trying again.",
+  "finEditUnknown": "No answer came back, so the change may or may not be saved. Check the loan before trying again.",
+  "finOpenLoans": "Open loans",
+  "finBackToForm": "Back to the form",
+  "finSubmitTitle": "Submit for approval?",
+  "finSubmitNote": "It then waits for someone who may approve it.",
+  "finSubmitMoved": "This loan is no longer a draft.",
+  "finSubmitMissing": "This loan isn't finished yet. Tap Edit and fill in what is missing.",
+  "finSubmitFailed": "Couldn't send it for approval. Check the loan before trying again.",
+  "finFormMore": "Also needed",
+  "finFormDesktop": "{name} can only be filled in on the desktop, so this loan has to be added there.",
+  "@finFormDesktop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

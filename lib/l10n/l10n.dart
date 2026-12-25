@@ -4995,6 +4995,378 @@ abstract class S {
   /// In en, this message translates to:
   /// **'A fee of zero has to be waived by someone who may waive fees.'**
   String get finOutNeedsWaiver;
+
+  /// No description provided for @finNewLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'New loan'**
+  String get finNewLoan;
+
+  /// No description provided for @finEditLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit loan'**
+  String get finEditLoan;
+
+  /// No description provided for @finDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get finDrafts;
+
+  /// No description provided for @finNoDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'No drafts'**
+  String get finNoDrafts;
+
+  /// No description provided for @finDraftsToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts to finish'**
+  String get finDraftsToFinish;
+
+  /// No description provided for @finBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrower'**
+  String get finBorrower;
+
+  /// No description provided for @finChooseBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose borrower'**
+  String get finChooseBorrower;
+
+  /// No description provided for @finBorrowerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this loan for?'**
+  String get finBorrowerHint;
+
+  /// No description provided for @finGuarantor.
+  ///
+  /// In en, this message translates to:
+  /// **'Guarantor'**
+  String get finGuarantor;
+
+  /// No description provided for @finPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get finPeople;
+
+  /// No description provided for @finSearchAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or account'**
+  String get finSearchAccounts;
+
+  /// No description provided for @finSearchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get finSearchPeople;
+
+  /// No description provided for @finUnitWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks'**
+  String get finUnitWeeks;
+
+  /// No description provided for @finUnitMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get finUnitMonths;
+
+  /// No description provided for @finUnitQuarters.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarters'**
+  String get finUnitQuarters;
+
+  /// No description provided for @finUnitYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get finUnitYears;
+
+  /// No description provided for @finEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get finEveryWeek;
+
+  /// No description provided for @finEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get finEveryMonth;
+
+  /// No description provided for @finEveryQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get finEveryQuarter;
+
+  /// No description provided for @finEveryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get finEveryYear;
+
+  /// No description provided for @finCompoundInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Compound interest'**
+  String get finCompoundInterest;
+
+  /// No description provided for @finCompoundSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest is charged on interest'**
+  String get finCompoundSub;
+
+  /// No description provided for @finFormHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the principal, rate and term to see what the loan comes to.'**
+  String get finFormHint;
+
+  /// No description provided for @finEachInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Each installment'**
+  String get finEachInstallment;
+
+  /// No description provided for @finAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted'**
+  String get finAdjusted;
+
+  /// No description provided for @finAdjustInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust installment'**
+  String get finAdjustInstallment;
+
+  /// No description provided for @finUseCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {amount}'**
+  String finUseCalculated(String amount);
+
+  /// No description provided for @finAdjustNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The formula gives {amount}. Changing the principal, rate, term or number of installments brings that back.'**
+  String finAdjustNote(String amount);
+
+  /// No description provided for @finAdjustSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set installment'**
+  String get finAdjustSet;
+
+  /// No description provided for @finAdjustUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'That repays less than the principal, so no interest is counted.'**
+  String get finAdjustUnder;
+
+  /// No description provided for @finAdjustCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 installment} other{{n} installments}}'**
+  String finAdjustCount(int n);
+
+  /// No description provided for @finCountNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'The number of installments must be more than zero.'**
+  String get finCountNotPositive;
+
+  /// No description provided for @finCountTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{gap} between installments is longer than the whole term of {term}.'**
+  String finCountTooLong(String gap, String term);
+
+  /// No description provided for @finCountTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{most, plural, =1{Only 1 installment fits} other{At most {most} installments fit}} in {term}, paid {every}.'**
+  String finCountTooMany(int most, String term, String every);
+
+  /// No description provided for @finNeedBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who the loan is for.'**
+  String get finNeedBorrower;
+
+  /// No description provided for @finNeedGuarantor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a guarantor.'**
+  String get finNeedGuarantor;
+
+  /// No description provided for @finNeedOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the loan officer.'**
+  String get finNeedOfficer;
+
+  /// No description provided for @finNeedPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount to lend.'**
+  String get finNeedPrincipal;
+
+  /// No description provided for @finNeedRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the yearly rate.'**
+  String get finNeedRate;
+
+  /// No description provided for @finNeedTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how long the loan runs.'**
+  String get finNeedTerm;
+
+  /// No description provided for @finNeedInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many installments.'**
+  String get finNeedInstallments;
+
+  /// No description provided for @finNeedMoreThanZero.
+  ///
+  /// In en, this message translates to:
+  /// **'This must be more than zero.'**
+  String get finNeedMoreThanZero;
+
+  /// No description provided for @finSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get finSaveDraft;
+
+  /// No description provided for @finSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for approval'**
+  String get finSubmit;
+
+  /// No description provided for @finDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get finDraftSaved;
+
+  /// No description provided for @finSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for approval'**
+  String get finSubmitted;
+
+  /// No description provided for @finFormMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has moved on and can no longer be changed here.'**
+  String get finFormMoved;
+
+  /// No description provided for @finFormDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change this loan.'**
+  String get finFormDenied;
+
+  /// No description provided for @finFormRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not take this loan. Check what you entered and try again.'**
+  String get finFormRefused;
+
+  /// No description provided for @finFormUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was sent. Try again in a moment.'**
+  String get finFormUnsent;
+
+  /// No description provided for @finSaveUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan may not have been saved'**
+  String get finSaveUnknownTitle;
+
+  /// No description provided for @finSaveUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back, so it may or may not be saved. Look for it in the loans list before trying again.'**
+  String get finSaveUnknown;
+
+  /// No description provided for @finEditUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back, so the change may or may not be saved. Check the loan before trying again.'**
+  String get finEditUnknown;
+
+  /// No description provided for @finOpenLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Open loans'**
+  String get finOpenLoans;
+
+  /// No description provided for @finBackToForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the form'**
+  String get finBackToForm;
+
+  /// No description provided for @finSubmitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for approval?'**
+  String get finSubmitTitle;
+
+  /// No description provided for @finSubmitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It then waits for someone who may approve it.'**
+  String get finSubmitNote;
+
+  /// No description provided for @finSubmitMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan is no longer a draft.'**
+  String get finSubmitMoved;
+
+  /// No description provided for @finSubmitMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan isn\'t finished yet. Tap Edit and fill in what is missing.'**
+  String get finSubmitMissing;
+
+  /// No description provided for @finSubmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send it for approval. Check the loan before trying again.'**
+  String get finSubmitFailed;
+
+  /// No description provided for @finFormMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Also needed'**
+  String get finFormMore;
+
+  /// No description provided for @finFormDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can only be filled in on the desktop, so this loan has to be added there.'**
+  String finFormDesktop(String name);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -2,12 +2,15 @@
 // waiting, then what each vault holds, as a deck of cards to swipe
 // through. A part the person's role may not see is not there.
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/loan_form.dart';
+import 'package:elvendb/apps/finaxt/loan_form_page.dart';
 import 'package:elvendb/apps/finaxt/loans_page.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/apps/finaxt/vault_page.dart';
 import 'package:elvendb/apps/finaxt/vault_deck.dart';
 import 'package:elvendb/apps/finaxt/vaults_page.dart';
+import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/paged.dart';
@@ -38,11 +41,14 @@ class MoneyPageState extends State<MoneyPage> {
     load();
     // A payment or an approval made from a page above this one.
     MoneyRepo.changes.addListener(load);
+    // The demo's switches change what this person may do here.
+    if (kDemo) Demo.flips.addListener(load);
   }
 
   @override
   void dispose() {
     MoneyRepo.changes.removeListener(load);
+    if (kDemo) Demo.flips.removeListener(load);
     super.dispose();
   }
 
@@ -128,6 +134,22 @@ class MoneyPageState extends State<MoneyPage> {
                     const SizedBox(height: 44),
                   if (can.loans && can.everyone && m != null)
                     _Scope(everyone: _everyone ?? false, onChanged: _scope),
+                  if (can.loans && LoanForms.canAdd) ...[
+                    const SizedBox(width: 10),
+                    RoundAction(
+                      label: s.finNewLoan,
+                      filled: true,
+                      color: d.slab,
+                      // The page reads again by itself when a loan is
+                      // saved.
+                      onPressed: () => openNewLoan(context),
+                      child: const Icon(
+                        Iconsax.add_outline,
+                        size: 22,
+                        color: Color(0xFFFFFFFF),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -219,6 +241,15 @@ class MoneyPageState extends State<MoneyPage> {
                               ],
                             ),
                           ),
+                          // Loans begun and not sent: only said when
+                          // there are some.
+                          if (book.count(LoanList.drafts) > 0) ...[
+                            const SizedBox(height: 12),
+                            _Drafts(
+                              count: book.said([LoanList.drafts]),
+                              onTap: () => _loans(LoanList.drafts),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -473,6 +504,44 @@ class _Late extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The loans begun and not yet sent for approval, in one line.
+class _Drafts extends StatelessWidget {
+  const _Drafts({required this.count, required this.onTap});
+
+  final String count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    return Semantics(
+      button: true,
+      child: Tap(
+        onTap: onTap,
+        child: Tray(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              HueDisc(icon: Iconsax.edit_2_outline, hue: d.muted),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  s.finDraftsToFinish,
+                  style: DeckText.body(d).copyWith(fontSize: 16),
+                ),
+              ),
+              Figure(count, size: 20),
+              const SizedBox(width: 10),
+              Icon(Iconsax.arrow_right_3_outline, size: 18, color: d.muted),
+            ],
+          ),
+        ),
       ),
     );
   }

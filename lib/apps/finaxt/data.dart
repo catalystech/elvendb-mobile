@@ -21,6 +21,9 @@ enum LoanList {
   delinquent,
   approved,
   pending,
+
+  /// Not sent for approval yet: begun, and still being filled in.
+  drafts,
 }
 
 // ── the rules ─────────────────────────────────────────────────────
@@ -69,6 +72,11 @@ class FxCalc {
   static LoanList? tier(String? status, DateTime? due, DateTime now) {
     if (status == 'approved') return LoanList.approved;
     if (status == 'pending') return LoanList.pending;
+    // A loan with no status yet has not been finished (desktop:
+    // actions/loans.dart 204-206).
+    if (status == null || status.isEmpty || status == 'incomplete') {
+      return LoanList.drafts;
+    }
     if (status != 'overdue') return null;
     if (due == null) return LoanList.overdue;
     final days = daysOverdue(due, now);
@@ -137,6 +145,7 @@ class LoanWindow {
     this.after,
     this.upTo,
     this.undated = false,
+    this.blank = false,
   });
 
   /// The loans on [list] as of [now]; every loan that is not over when
@@ -174,6 +183,10 @@ class LoanWindow {
       ),
       LoanList.approved => const LoanWindow(statuses: ['approved']),
       LoanList.pending => const LoanWindow(statuses: ['pending']),
+      LoanList.drafts => const LoanWindow(
+        statuses: ['incomplete'],
+        blank: true,
+      ),
     };
   }
 
@@ -193,13 +206,18 @@ class LoanWindow {
   /// A loan with no due date is on the list all the same.
   final bool undated;
 
+  /// A loan with no status at all is on the list too: the desktop reads
+  /// one as incomplete.
+  final bool blank;
+
   bool get _dated =>
       from != null || to != null || after != null || upTo != null;
 
   /// Whether a loan with this [status] and [due] date is on the list.
   bool admits(String? status, DateTime? due) {
     if (statuses.isEmpty) return !Fx.hidden.contains(status);
-    if (!statuses.contains(status)) return false;
+    final none = status == null || status.isEmpty;
+    if (!(blank && none) && !statuses.contains(status)) return false;
     if (!_dated) return true;
     if (due == null) return undated;
     return (from == null || !due.isBefore(from!)) &&
@@ -216,6 +234,14 @@ class LoanWindow {
       if (statuses.isEmpty)
         // As the desktop's own list of loans asks it.
         Query.notContains(status, Fx.hidden)
+      else if (blank)
+        Query.or([
+          Query.isNull(status),
+          Query.equal(
+            status,
+            statuses.length == 1 ? statuses.single : statuses,
+          ),
+        ])
       else
         Query.equal(status, statuses.length == 1 ? statuses.single : statuses),
     ];
@@ -250,14 +276,18 @@ class LoanWindow {
 /// The length a loan's term and the gap between its installments are
 /// counted in.
 enum LoanPeriod {
-  week(52),
-  month(12),
-  quarter(4),
-  year(1);
+  week(52, 1),
+  month(12, 4),
+  quarter(4, 13),
+  year(1, 52);
 
-  const LoanPeriod(this.perYear);
+  const LoanPeriod(this.perYear, this.weeks);
 
   final int perYear;
+
+  /// How many weeks one is taken to be when installments are counted
+  /// against a term (desktop: actions/loan_calculator.dart 148-159).
+  final int weeks;
 
   /// A name the app does not know counts as months, as on the desktop.
   static LoanPeriod byName(String? name) =>
@@ -293,6 +323,80 @@ class LoanCalc {
       installment: installments > 0 ? (amount / installments).round() : 0,
     );
   }
+
+  /// Whether the sums are worked out at all: only while the loan has
+  /// not been approved, and once it has a principal, a rate and a term
+  /// (desktop: actions/loan_capability_handler.dart 42-57).
+  static bool runs({
+    required String? status,
+    required int? principal,
+    required double? rate,
+    required int? term,
+    required String? unit,
+  }) =>
+      (status == null || status == 'incomplete' || status == 'pending') &&
+      (principal ?? 0) > 0 &&
+      (rate ?? 0) > 0 &&
+      (term ?? 0) > 0 &&
+      unit != null;
+
+  /// The sums when the installment is set by hand: the total is that
+  /// many installments, and the interest whatever it leaves over the
+  /// principal, never less than nothing (desktop: actions/
+  /// loan_calculator.dart 90-113).
+  static ({int amount, int interest, int installment}) manual({
+    required int installment,
+    required int installments,
+    required int principal,
+  }) {
+    if (installments <= 0) {
+      return (amount: principal, interest: 0, installment: installment);
+    }
+    final amount = installment * installments;
+    final interest = amount - principal;
+    return (
+      amount: amount,
+      interest: interest < 0 ? 0 : interest,
+      installment: installment,
+    );
+  }
+
+  /// The most installments, one every [measure], that fit in [term]
+  /// [unit]s.
+  static int mostInstallments({
+    required int term,
+    required LoanPeriod unit,
+    required LoanPeriod measure,
+  }) => term * unit.weeks ~/ measure.weeks;
+
+  /// What is wrong with the number of installments, or null (desktop:
+  /// actions/loan_calculator.dart 115-146). The desktop only remarks on
+  /// it, and so does the phone: a loan is saved all the same.
+  static CountFault? countFault({
+    required int installments,
+    required LoanPeriod measure,
+    required int term,
+    required LoanPeriod unit,
+  }) {
+    if (installments <= 0) return CountFault.notPositive;
+    if (term <= 0) return null;
+    final most = mostInstallments(term: term, unit: unit, measure: measure);
+    if (most <= 0) return CountFault.intervalTooLong;
+    if (installments > most) return CountFault.tooMany;
+    return null;
+  }
+}
+
+/// Why a number of installments does not sit well with a loan's term.
+enum CountFault {
+  /// Nought, or less.
+  notPositive,
+
+  /// One interval between installments is longer than the whole term.
+  intervalTooLong,
+
+  /// More installments than the term has room for.
+  tooMany,
 }
 
 /// Why a payment may not be sent as it stands.

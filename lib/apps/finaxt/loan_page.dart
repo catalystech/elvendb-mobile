@@ -4,6 +4,9 @@
 // bottom, the one thing this person may do to it next: approve it, take
 // the next step of paying it out, or take a repayment.
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/loan_form.dart';
+import 'package:elvendb/apps/finaxt/loan_form_page.dart';
+import 'package:elvendb/apps/finaxt/loan_form_sheets.dart';
 import 'package:elvendb/apps/finaxt/loan_actions.dart';
 import 'package:elvendb/apps/finaxt/loan_sheets.dart';
 import 'package:elvendb/apps/finaxt/payout_list.dart';
@@ -161,6 +164,35 @@ class _LoanPageState extends State<LoanPage> {
     if (ended == ApproveState.denied) _moved();
   }
 
+  /// Opens the form on this loan. What it saves is heard of by _moved.
+  Future<void> _edit() async {
+    final loan = _loan;
+    if (loan == null || _asking) return;
+    _asking = true;
+    await openEditLoan(context, loan.id);
+    _asking = false;
+  }
+
+  Future<void> _submit() async {
+    final loan = _loan;
+    if (loan == null || _asking) return;
+    final s = S.of(context);
+    _asking = true;
+    final ended = await submitLoan(context, loan);
+    _asking = false;
+    if (ended == null || !mounted) return;
+    deckToast(context, switch (ended) {
+      SaveState.done => s.finSubmitted,
+      SaveState.moved => s.finSubmitMoved,
+      SaveState.denied => s.finFormDenied,
+      SaveState.missing => s.finSubmitMissing,
+      SaveState.unsent => s.finFormUnsent,
+      SaveState.refused || SaveState.unknown => s.finSubmitFailed,
+    });
+    // A refusal made no write; the loan is read again all the same.
+    if (ended != SaveState.done && ended != SaveState.unsent) _moved();
+  }
+
   void _copy(String number) {
     Clipboard.setData(ClipboardData(text: number));
     deckToast(context, S.of(context).copied);
@@ -189,6 +221,13 @@ class _LoanPageState extends State<LoanPage> {
           height: 56,
           radius: 20,
           onPressed: _approve,
+        );
+      } else if (detail.canSubmit) {
+        action = DeckButton(
+          label: s.finSubmit,
+          height: 56,
+          radius: 20,
+          onPressed: _submit,
         );
       } else if (payout != null) {
         // One thing at a time: the first step left that this person
@@ -414,6 +453,15 @@ class _LoanPageState extends State<LoanPage> {
               actions: [
                 if (loan != null)
                   DeckPill(loanStatus(s, loan), color: pill, onColor: onPill),
+                // A loan not approved yet can still be put right.
+                if (detail != null && detail.canEdit && !_stale) ...[
+                  const SizedBox(width: 10),
+                  RoundAction(
+                    label: s.edit,
+                    onPressed: _edit,
+                    child: Icon(Iconsax.edit_2_outline, size: 20, color: d.ink),
+                  ),
+                ],
               ],
             ),
             Expanded(

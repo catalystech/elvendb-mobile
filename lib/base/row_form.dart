@@ -1,6 +1,7 @@
 // Adding a record or changing one: a field per column, each with the
 // input its kind of value calls for. Saving a change writes only the
-// fields that differ.
+// fields that differ. A page with a form of its own borrows the same
+// inputs for the columns it has no field for ([ColumnInput]).
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/base/cells.dart';
@@ -32,6 +33,40 @@ enum _Kind {
   rowOf,
   files,
   desktop,
+}
+
+/// How [c] is filled in; [held] is what a record already has in it.
+_Kind _kindOf(DBColumn c, Object? held) {
+  if (c is ColumnRelationship) {
+    final related = Cells.table(c.relatedTable);
+    return related != null && TablesRepo.canOpen(related.$id)
+        ? _Kind.link
+        : _Kind.desktop;
+  }
+  if (Cells.isFile(c)) return _Kind.files;
+  if (c.array) return _Kind.desktop;
+  if (c.rowOf != null) {
+    final related = Cells.table(c.rowOf!);
+    return related != null && TablesRepo.canOpen(related.$id)
+        ? _Kind.rowOf
+        : _Kind.desktop;
+  }
+  if (Cells.choices(c).isNotEmpty) return _Kind.choice;
+  if (c is ColumnBoolean) return _Kind.tick;
+  if (c is ColumnCurrency) return _Kind.money;
+  if (c is ColumnInteger) return _Kind.whole;
+  if (c is ColumnFloat) return _Kind.decimal;
+  if (c is ColumnDateTime) return _Kind.moment;
+  if (Cells.isLongText(c)) return _Kind.longText;
+  if (c is ColumnString ||
+      c is ColumnVarchar ||
+      c is ColumnEmail ||
+      c is ColumnPhone ||
+      c is ColumnCountry) {
+    // Places and shapes come through as text columns holding lists.
+    return held == null || held is String ? _Kind.text : _Kind.desktop;
+  }
+  return _Kind.desktop;
 }
 
 class RowForm extends StatefulWidget {
@@ -142,39 +177,7 @@ class _RowFormState extends State<RowForm> {
     return raw;
   }
 
-  _Kind _kind(DBColumn c) {
-    if (c is ColumnRelationship) {
-      final related = Cells.table(c.relatedTable);
-      return related != null && TablesRepo.canOpen(related.$id)
-          ? _Kind.link
-          : _Kind.desktop;
-    }
-    if (Cells.isFile(c)) return _Kind.files;
-    if (c.array) return _Kind.desktop;
-    if (c.rowOf != null) {
-      final related = Cells.table(c.rowOf!);
-      return related != null && TablesRepo.canOpen(related.$id)
-          ? _Kind.rowOf
-          : _Kind.desktop;
-    }
-    if (Cells.choices(c).isNotEmpty) return _Kind.choice;
-    if (c is ColumnBoolean) return _Kind.tick;
-    if (c is ColumnCurrency) return _Kind.money;
-    if (c is ColumnInteger) return _Kind.whole;
-    if (c is ColumnFloat) return _Kind.decimal;
-    if (c is ColumnDateTime) return _Kind.moment;
-    if (Cells.isLongText(c)) return _Kind.longText;
-    if (c is ColumnString ||
-        c is ColumnVarchar ||
-        c is ColumnEmail ||
-        c is ColumnPhone ||
-        c is ColumnCountry) {
-      // Places and shapes come through as text columns holding lists.
-      final held = widget.row?.data[c.key];
-      return held == null || held is String ? _Kind.text : _Kind.desktop;
-    }
-    return _Kind.desktop;
-  }
+  _Kind _kind(DBColumn c) => _kindOf(c, widget.row?.data[c.key]);
 
   bool _locked(DBColumn c) =>
       _kind(c) == _Kind.desktop || !TablesRepo.canEditColumn(_t, c);
@@ -1049,5 +1052,334 @@ class _RowPickerState extends State<_RowPicker> {
             )
           : null,
     );
+  }
+}
+
+/// One column's input on its own, for a page that has a form of its own
+/// and still has to ask for a column it knows nothing about. It holds
+/// the same boxes and pickers as the record form, and hands back the
+/// value in the shape it is stored in: a link as an id (a list of ids
+/// where the column takes several), money as whole minor units, a
+/// moment as it reads on the wall. A number that does not read as one
+/// comes back as its text.
+class ColumnInput extends StatefulWidget {
+  const ColumnInput({
+    super.key,
+    required this.table,
+    required this.column,
+    required this.value,
+    required this.onChanged,
+    this.known = const {},
+  });
+
+  final DBTable table;
+  final DBColumn column;
+  final Object? value;
+  final ValueChanged<Object?> onChanged;
+
+  /// Linked records already read, by id, for showing their names.
+  final Map<String, Map<String, dynamic>> known;
+
+  /// Whether the phone can fill [c] in for this person: it has an input
+  /// for that kind of value, and their role may change the column.
+  static bool can(DBTable t, DBColumn c) =>
+      !const {_Kind.desktop, _Kind.files}.contains(_kindOf(c, null)) &&
+      TablesRepo.canEditColumn(t, c);
+
+  /// A value as read from a record, in the shape this input holds.
+  static Object? stored(DBColumn c, Object? raw) {
+    if (raw == null) return null;
+    if (c is ColumnRelationship) {
+      String id(Object? v) => v is Map
+          ? '${v[r'$id']}'
+          : v is aw.Row
+          ? v.$id
+          : '$v';
+      if (raw is List) return [for (final v in raw) id(v)];
+      return _RowFormState._many(c) ? [id(raw)] : id(raw);
+    }
+    if (c is ColumnDateTime && !c.array) return Cells.moment(raw);
+    return raw;
+  }
+
+  /// What a new record starts with in [c].
+  static Object? initial(DBColumn c) {
+    final value = stored(c, c.defaultValue);
+    // A tick that must be given starts as No, which is what the switch
+    // shows.
+    if (value == null && c.required && _kindOf(c, null) == _Kind.tick) {
+      return false;
+    }
+    return value;
+  }
+
+  @override
+  State<ColumnInput> createState() => _ColumnInputState();
+}
+
+class _ColumnInputState extends State<ColumnInput> {
+  TextEditingController? _text;
+  late final _linked = <String, Map<String, dynamic>>{...widget.known};
+
+  DBColumn get _c => widget.column;
+  late final _Kind _kind = _kindOf(_c, widget.value);
+
+  bool get _typed => const {
+    _Kind.text,
+    _Kind.longText,
+    _Kind.whole,
+    _Kind.decimal,
+    _Kind.money,
+  }.contains(_kind);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_typed) return;
+    final value = widget.value;
+    _text = TextEditingController(
+      text: _kind == _Kind.money && value is num
+          ? Cells.major(value, (_c as ColumnCurrency).minorUnitsPerMajor)
+          : (value == null ? '' : '$value'),
+    );
+  }
+
+  @override
+  void dispose() {
+    _text?.dispose();
+    super.dispose();
+  }
+
+  void _read(String text) {
+    final typed = text.trim();
+    if (typed.isEmpty) return widget.onChanged(null);
+    widget.onChanged(switch (_kind) {
+      _Kind.whole => switch (Cells.number(typed)) {
+        final n? when n == n.truncateToDouble() && n.isFinite => n.toInt(),
+        _ => typed,
+      },
+      _Kind.decimal => Cells.number(typed) ?? typed,
+      _Kind.money =>
+        Cells.minor(typed, (_c as ColumnCurrency).minorUnitsPerMajor) ?? typed,
+      _ => text,
+    });
+  }
+
+  Future<void> _choose() async {
+    final picked = await _pickFrom<Object>(
+      context,
+      title: _c.label ?? _c.key,
+      options: Cells.choices(_c),
+      current: widget.value,
+      clear: _c.required ? null : S.of(context).clear,
+    );
+    if (picked == null) return;
+    widget.onChanged(picked == _cleared ? null : picked);
+  }
+
+  Future<void> _moment(ColumnDateTime c) async {
+    final s = S.of(context);
+    final had = widget.value as DateTime?;
+    final today = DateTime.now();
+    var day = had ?? DateTime(today.year, today.month, today.day, 9);
+    if (c.mode != DateTimeMode.time) {
+      final picked = await pickDay(
+        context,
+        title: c.label ?? c.key,
+        initial: day,
+        first: DateTime(1900),
+        last: DateTime(2100, 12, 31),
+      );
+      if (picked == null || !mounted) return;
+      day = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        day.hour,
+        day.minute,
+      );
+      if (c.mode == DateTimeMode.date) {
+        return widget.onChanged(
+          DateTime(picked.year, picked.month, picked.day),
+        );
+      }
+    }
+    final time = await _pickTime(context, s.time, day.hour, day.minute);
+    if (time == null) {
+      if (c.mode == DateTimeMode.datetime) widget.onChanged(day);
+      return;
+    }
+    widget.onChanged(DateTime(day.year, day.month, day.day, time.$1, time.$2));
+  }
+
+  Future<void> _link(DBTable related, {required bool many}) async {
+    final value = widget.value;
+    final current = many
+        ? [...(value as List? ?? const [])].cast<String>()
+        : [if (value case final String id) id];
+    final picked = await Navigator.of(context).push<List<aw.Row>>(
+      deckRoute(
+        fullscreenDialog: true,
+        builder: (_) => _RowPicker(
+          table: related,
+          many: many,
+          chosen: current.toSet(),
+          known: _linked,
+          clearable: !_c.required,
+        ),
+      ),
+    );
+    if (picked == null) return;
+    for (final r in picked) {
+      _linked[r.$id] = {...r.data, r'$id': r.$id};
+    }
+    final ids = [for (final r in picked) r.$id];
+    widget.onChanged(many ? ids : (ids.isEmpty ? null : ids.first));
+  }
+
+  String _name(DBTable related, String id) {
+    final data = _linked[id];
+    return data == null ? id : Cells.title(related, data, id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    final c = _c;
+    final value = widget.value;
+    switch (_kind) {
+      case _Kind.text || _Kind.longText || _Kind.whole || _Kind.decimal:
+        final long = _kind == _Kind.longText;
+        return _Box(
+          padded: false,
+          child: DeckField(
+            controller: _text,
+            hint: c.description,
+            minLines: long ? 3 : null,
+            maxLines: long ? 8 : 1,
+            maxLength: switch (c) {
+              ColumnString(:final size) => size,
+              ColumnVarchar(:final size) => size,
+              _ => null,
+            },
+            autocorrect: long,
+            onChanged: _read,
+            keyboardType: switch (_kind) {
+              _Kind.whole => const TextInputType.numberWithOptions(
+                signed: true,
+              ),
+              _Kind.decimal => const TextInputType.numberWithOptions(
+                signed: true,
+                decimal: true,
+              ),
+              _ when c is ColumnEmail => TextInputType.emailAddress,
+              _ when c is ColumnPhone => TextInputType.phone,
+              _ when long => TextInputType.multiline,
+              _ => TextInputType.text,
+            },
+          ),
+        );
+      case _Kind.money:
+        return _Box(
+          padded: false,
+          child: Row(
+            children: [
+              Text(
+                (c as ColumnCurrency).sign,
+                style: DeckText.body(d).copyWith(color: d.muted),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DeckField(
+                  controller: _text,
+                  hint: '0',
+                  onChanged: _read,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    signed: true,
+                    decimal: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      case _Kind.tick:
+        return _Box(
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  value == null ? s.notSet : (value == true ? s.yes : s.no),
+                  style: DeckText.body(
+                    d,
+                  ).copyWith(color: value == null ? d.muted : d.ink),
+                ),
+              ),
+              DeckSwitch(value: value == true, onChanged: widget.onChanged),
+            ],
+          ),
+        );
+      case _Kind.choice:
+        return _Box(
+          onTap: _choose,
+          child: _Picked(
+            text: value == null ? null : Cells.choiceLabel(c, value),
+            hint: s.choose,
+          ),
+        );
+      case _Kind.moment:
+        final at = c as ColumnDateTime;
+        return _Box(
+          onTap: () => _moment(at),
+          onClear: value == null || c.required
+              ? null
+              : () => widget.onChanged(null),
+          child: _Picked(
+            text: value == null ? null : Cells.date(at, value),
+            hint: at.mode == DateTimeMode.time ? s.time : s.date,
+            icon: Iconsax.calendar_1_outline,
+          ),
+        );
+      case _Kind.link:
+        final rel = c as ColumnRelationship;
+        final related = Cells.table(rel.relatedTable)!;
+        final many = _RowFormState._many(rel);
+        final ids = many
+            ? (value as List? ?? const []).cast<String>()
+            : [?(value as String?)];
+        return _Box(
+          onTap: () => _link(related, many: many),
+          child: _Picked(
+            text: ids.isEmpty
+                ? null
+                : ids.map((id) => _name(related, id)).join(', '),
+            hint: s.chooseRecord,
+            icon: Iconsax.link_2_outline,
+          ),
+        );
+      case _Kind.rowOf:
+        final related = Cells.table(c.rowOf!)!;
+        final id = value as String?;
+        return _Box(
+          onTap: () => _link(related, many: false),
+          child: id == null || _linked.containsKey(id)
+              ? _Picked(
+                  text: id == null ? null : _name(related, id),
+                  hint: s.chooseRecord,
+                  icon: Iconsax.link_2_outline,
+                )
+              : FutureBuilder<String>(
+                  future: TablesRepo.nameOf(related, id),
+                  builder: (_, snap) => _Picked(
+                    text: snap.data ?? '…',
+                    hint: s.chooseRecord,
+                    icon: Iconsax.link_2_outline,
+                  ),
+                ),
+        );
+      case _Kind.files || _Kind.desktop:
+        return const SizedBox();
+    }
   }
 }
