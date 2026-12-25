@@ -1,4 +1,5 @@
 // The few building blocks every page shares.
+import 'package:elvendb/apps/shared/employee_photos.dart';
 import 'package:elvendb/apps/shared/person_name.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
@@ -182,10 +183,19 @@ class PersonDisc extends StatelessWidget {
     required this.name,
     this.size = 40,
     this.solid = false,
+    this.photo,
+    this.plain = false,
   });
 
   final String name;
   final double size;
+
+  /// The file id of the person's picture. Without one, the picture of
+  /// the one employee of this name is used, if a page has read them.
+  final String? photo;
+
+  /// Initials only, whatever picture there is.
+  final bool plain;
 
   /// Keep the light tint whatever the theme: for a disc on a dark block.
   final bool solid;
@@ -207,7 +217,7 @@ class PersonDisc extends StatelessWidget {
       sum = (sum * 31 + c) & 0xFFFF;
     }
     final (soft, deep) = _tints[sum % _tints.length];
-    return Container(
+    final letters = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -223,6 +233,37 @@ class PersonDisc extends StatelessWidget {
           color: dark && !solid ? soft : deep,
           height: 1,
         ),
+      ),
+    );
+    final id = plain ? null : photo ?? EmployeePhotos.named(name);
+    if (id == null) return letters;
+    // The initials stay under the picture: they show while it loads and
+    // if it cannot be had.
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          letters,
+          FutureBuilder<Uint8List?>(
+            key: ValueKey('disc.photo.$id'),
+            future: EmployeePhotos.bytes(id),
+            builder: (context, snap) {
+              final bytes = snap.data;
+              if (bytes == null) return const SizedBox.shrink();
+              return ClipOval(
+                child: Image.memory(
+                  bytes,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                  cacheWidth: (size * 3).round(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

@@ -9,6 +9,7 @@ import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/hr/pages/data.dart' show PeopleSearch;
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/apps/projects/settings.dart';
+import 'package:elvendb/apps/shared/employee_photos.dart';
 import 'package:elvendb/apps/shared/employees.dart';
 import 'package:elvendb/models/db.dart';
 
@@ -116,9 +117,12 @@ class PmData {
     if (data == null) return '';
     String at(String c) => '${data[emp(c)] ?? ''}'.trim();
     final full = at('fullname');
-    return full.isNotEmpty
+    final name = full.isNotEmpty
         ? full
         : PersonName.join(at('firstname'), at('lastname'));
+    // So a disc drawn from this name finds the person's picture.
+    EmployeePhotos.noteRow(value, name);
+    return name;
   }
 
   // ── a project ────────────────────────────────────────────────────────

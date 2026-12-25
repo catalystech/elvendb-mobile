@@ -6,6 +6,7 @@ import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/hr/keys.dart';
+import 'package:elvendb/apps/shared/employee_photos.dart';
 import 'package:elvendb/apps/shared/employees.dart';
 import 'package:elvendb/models/db.dart';
 
@@ -160,13 +161,16 @@ class HrData {
       _ => const <String, dynamic>{},
     };
     final full = '${data[emp('fullname')] ?? ''}'.trim();
-    if (full.isNotEmpty) return full;
-    final both = PersonName.join(
-      '${data[emp('firstname')] ?? ''}',
-      '${data[emp('lastname')] ?? ''}',
-    );
-    if (both.isNotEmpty) return both;
-    return Hr.idOf(employee) ?? '';
+    final both = full.isNotEmpty
+        ? full
+        : PersonName.join(
+            '${data[emp('firstname')] ?? ''}',
+            '${data[emp('lastname')] ?? ''}',
+          );
+    if (both.isEmpty) return Hr.idOf(employee) ?? '';
+    // So a disc drawn from this name finds the person's picture.
+    EmployeePhotos.noteRow(employee, both);
+    return both;
   }
 
   /// Someone who works here now: active, or with no status set.

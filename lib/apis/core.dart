@@ -7,6 +7,7 @@ import 'package:appwrite/appwrite.dart' hide Locale;
 import 'package:appwrite/models.dart' hide Locale, Account;
 import 'package:elvendb/apis/central.dart';
 import 'package:elvendb/apps/helpers/permission_resolver.dart';
+import 'package:elvendb/apps/shared/employee_photos.dart';
 import 'package:elvendb/base/files_repo.dart';
 import 'package:elvendb/base/tables_repo.dart';
 import 'package:elvendb/chat/talk.dart';
@@ -237,6 +238,7 @@ class Core with ChangeNotifier {
     PermissionResolver.instance.clear();
     permissionsFailed = false;
     TablesRepo.forget();
+    EmployeePhotos.forget();
     FilesRepo.forget();
     ChatBook.forget();
     notifyListeners();
