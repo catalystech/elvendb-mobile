@@ -1,8 +1,11 @@
 // The records of one table, a page at a time: newest first unless
 // another order is chosen, searched where the table's indexes allow,
-// and narrowed by the record's state where it has one.
+// and narrowed by rules the person builds, with the record's state as
+// quick chips where it has one.
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/base/cells.dart';
+import 'package:elvendb/base/filter_page.dart';
+import 'package:elvendb/base/filter_rules.dart';
 import 'package:elvendb/base/flat.dart';
 import 'package:elvendb/base/row_form.dart';
 import 'package:elvendb/base/row_page.dart';
@@ -36,6 +39,19 @@ class _TablePageState extends State<TablePage> {
 
   late final _state = TablesRepo.stateColumn(_t);
 
+  /// What the list can be filtered by.
+  late final _columns = TablesRepo.filterable(_t);
+
+  /// The state column as something to make a rule of: its quick chips
+  /// and the rules are one mechanism.
+  late final FilterColumn? _stateRule = _columns
+      .where((c) => c.key == _state?.key)
+      .firstOrNull;
+
+  /// The rules the list is narrowed by. They last for the visit, as on
+  /// the desktop: nothing is saved.
+  List<FilterRule> _rules = const [];
+
   /// How many records hold each state; empty until counted, and left
   /// empty where counting would read the whole table.
   Map<Object, int> _tally = const {};
@@ -67,7 +83,40 @@ class _TablePageState extends State<TablePage> {
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    // A read that failed left the list on its old question: the rules
+    // shown go back to the ones the rows answer.
+    if (!_paged.busy) _rules = TablesRepo.rules(_paged.ask);
+    setState(() {});
+  }
+
+  /// Asks for the list again by [rules], from its first page.
+  void _apply(List<FilterRule> rules) {
+    setState(() => _rules = rules);
+    _paged.setFilter(
+      TablesRepo.rulesKey,
+      rules.isEmpty ? null : FilterSet(rules),
+    );
+  }
+
+  Future<void> _filter() async {
+    final rules = await FilterPage.open(
+      context,
+      columns: _columns,
+      rules: _rules,
+    );
+    if (rules != null && mounted) _apply(rules);
+  }
+
+  /// Changes one rule from its chip, without going through the builder.
+  Future<void> _editRule(FilterRule rule) async {
+    final made = await ConditionPage.open(
+      context,
+      columns: _columns,
+      rule: rule,
+    );
+    if (made == null || !mounted) return;
+    _apply([for (final r in _rules) identical(r, rule) ? made : r]);
   }
 
   /// Counts the states for the chips, where the column has an index.
@@ -86,39 +135,35 @@ class _TablePageState extends State<TablePage> {
 
   Future<void> _sort() async {
     final s = S.of(context);
-    final columns = [
-      for (final c in TablesRepo.readable(_t))
-        if (c is! ColumnRelationship && !c.array && !Cells.isFile(c)) c,
-    ];
-    final options = <(String, bool, String)>[
-      (r'$createdAt', false, s.newestFirst),
-      (r'$createdAt', true, s.oldestFirst),
-      (r'$updatedAt', false, s.recentlyUpdated),
-      for (final c in columns) ...[
-        (c.key, true, s.ascendingBy(c.label ?? c.key)),
-        (c.key, false, s.descendingBy(c.label ?? c.key)),
-      ],
-    ];
-    final now = _paged.ask.sort ?? _newest;
-    final pick = await deckSheet<PageSort>(
+    await deckSheet<void>(
       context,
       title: s.sortBy,
-      (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (key, asc, label) in options)
-            SheetOption(
-              title: label,
-              selected: key == now.column && asc == now.ascending,
-              onTap: () =>
-                  Navigator.pop(context, (column: key, ascending: asc)),
-            ),
+      footer: (context) => DeckButton(
+        label: s.done,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      (context) => _SortSheet(
+        sort: _paged.ask.sort ?? _newest,
+        options: [
+          (r'$createdAt', s.createdOn, _SortKind.date),
+          (r'$updatedAt', s.updatedOn, _SortKind.date),
+          for (final c in TablesRepo.readable(_t))
+            if (c is! ColumnRelationship && !c.array && !Cells.isFile(c))
+              (
+                c.key,
+                c.label ?? c.key,
+                switch (c) {
+                  ColumnDateTime() => _SortKind.date,
+                  ColumnInteger() ||
+                  ColumnFloat() ||
+                  ColumnCurrency() => _SortKind.number,
+                  _ => _SortKind.text,
+                },
+              ),
         ],
+        onChanged: _paged.setSort,
       ),
     );
-    if (pick == null || !mounted) return;
-    _paged.setSort(pick);
   }
 
   Future<void> _open(aw.Row row) async {
@@ -161,11 +206,59 @@ class _TablePageState extends State<TablePage> {
     return s.recordsShown(countText(total, plus: span.plus), total);
   }
 
+  /// Over the rows: the state's quick chips, then the rules they do
+  /// not already show. Null where there is neither.
+  Widget? _filters(S s) {
+    final state = _state;
+    final chip = _stateRule;
+    final beside = FilterRules.beside(_rules, chip?.key);
+    if ((state == null || chip == null) && beside.isEmpty) return null;
+    final counted = _rules.every((r) => r.key == chip?.key);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state != null && chip != null)
+          DeckChips<Object?>(
+            // A tap on a chip writes the rule "state is this", and
+            // "All" takes every rule on the state away; a rule no chip
+            // can say leaves them all unlit.
+            value: FilterRules.chipValue(_rules, chip.key),
+            onChanged: (value) =>
+                _apply(FilterRules.withChip(_rules, chip, value)),
+            choices: [
+              ChipChoice(null, s.pgAll),
+              for (final (value, label) in Cells.choices(state))
+                ChipChoice(
+                  value,
+                  label,
+                  // The counts are of the whole table: with a rule on
+                  // another column they would promise more than the
+                  // list then holds.
+                  count: switch (_tally[value]) {
+                    final n? when counted => cappedCount(n, Paged.cap),
+                    _ => null,
+                  },
+                ),
+            ],
+          ),
+        if (beside.isNotEmpty)
+          RuleChips(
+            rules: beside,
+            onEdit: _editRule,
+            onRemove: (rule) => _apply([
+              for (final r in _rules)
+                if (!identical(r, rule)) r,
+            ]),
+            onClear: () => _apply(const []),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
-    final state = _state;
     final line = _countLine(s);
 
     return DeckPage(
@@ -180,6 +273,21 @@ class _TablePageState extends State<TablePage> {
                   label: s.sortBy,
                   onPressed: _sort,
                 ),
+                if (_columns.isNotEmpty)
+                  RoundAction(
+                    label: _rules.isEmpty
+                        ? s.filterTitle
+                        : s.filterActive(_rules.length),
+                    onPressed: _filter,
+                    child: _Counted(
+                      count: _rules.length,
+                      child: Icon(
+                        Iconsax.filter_outline,
+                        size: 20,
+                        color: d.ink,
+                      ),
+                    ),
+                  ),
                 if (TablesRepo.canCreate(_t))
                   RoundAction(
                     label: s.newRecord,
@@ -233,29 +341,10 @@ class _TablePageState extends State<TablePage> {
                     trailing: true,
                   ),
                   searchHint: TablesRepo.plan(_t).any ? s.searchRecords : null,
-                  filters: state == null
-                      ? null
-                      : DeckChips<Object?>(
-                          title: s.pgFilterBy(state.label ?? state.key),
-                          value: _paged.ask.filters[TablesRepo.stateKey],
-                          onChanged: (value) =>
-                              _paged.setFilter(TablesRepo.stateKey, value),
-                          choices: [
-                            ChipChoice(null, s.pgAll),
-                            for (final (value, label) in Cells.choices(state))
-                              ChipChoice(
-                                value,
-                                label,
-                                count: switch (_tally[value]) {
-                                  final n? => cappedCount(n, Paged.cap),
-                                  null => null,
-                                },
-                              ),
-                          ],
-                        ),
+                  filters: _filters(s),
                   empty: DeckEmpty(
                     icon: _paged.ask.filtered
-                        ? Iconsax.setting_4_outline
+                        ? Iconsax.filter_outline
                         : Iconsax.document_text_outline,
                     title: _paged.ask.filtered ? s.noMatches : s.noRecords,
                     top: 56,
@@ -274,6 +363,131 @@ class _TablePageState extends State<TablePage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// An icon with how many are in force at its shoulder; nothing there
+/// for none.
+class _Counted extends StatelessWidget {
+  const _Counted({required this.count, required this.child});
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return SizedBox.expand(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Center(child: child),
+          if (count > 0)
+            Positioned(
+              top: -3,
+              right: -3,
+              child: Container(
+                height: 18,
+                constraints: const BoxConstraints(minWidth: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: d.accent,
+                  borderRadius: BorderRadius.circular(9),
+                  // A ring of the page keeps it apart from the button.
+                  border: Border.all(
+                    color: d.ground,
+                    width: 1.5,
+                    strokeAlign: BorderSide.strokeAlignOutside,
+                  ),
+                ),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    color: d.onAccent,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _SortKind { date, number, text }
+
+/// The one order a list is in: which column, and which way. A change
+/// reaches the list at once; the sheet stays for another.
+class _SortSheet extends StatefulWidget {
+  const _SortSheet({
+    required this.sort,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final PageSort sort;
+  final List<(String, String, _SortKind)> options;
+  final ValueChanged<PageSort> onChanged;
+
+  @override
+  State<_SortSheet> createState() => _SortSheetState();
+}
+
+class _SortSheetState extends State<_SortSheet> {
+  late PageSort _now = widget.sort;
+
+  void _set(PageSort sort) {
+    setState(() => _now = sort);
+    widget.onChanged(sort);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final kind = widget.options
+        .where((o) => o.$1 == _now.column)
+        .map((o) => o.$3)
+        .firstOrNull;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Which way, in the words of what is being put in order.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: DeckSegments<bool>(
+            value: _now.ascending,
+            onChanged: (asc) => _set((column: _now.column, ascending: asc)),
+            options: switch (kind) {
+              _SortKind.date ||
+              null => [(false, s.newestFirst), (true, s.oldestFirst)],
+              _SortKind.number => [
+                (true, s.sortLowHigh),
+                (false, s.sortHighLow),
+              ],
+              _SortKind.text => [(true, s.sortAZ), (false, s.sortZA)],
+            },
+          ),
+        ),
+        for (final (key, label, kind) in widget.options)
+          SheetOption(
+            title: label,
+            selected: key == _now.column,
+            // A date starts newest first, anything else from its low
+            // end.
+            onTap: () => _set((
+              column: key,
+              ascending: key == _now.column
+                  ? _now.ascending
+                  : kind != _SortKind.date,
+            )),
+          ),
+      ],
     );
   }
 }

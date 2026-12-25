@@ -4233,6 +4233,252 @@ abstract class S {
   /// In en, this message translates to:
   /// **'All rights reserved'**
   String get aboutRights;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterTitle;
+
+  /// No description provided for @filterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only the records that meet every condition.'**
+  String get filterSub;
+
+  /// No description provided for @filterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No conditions yet'**
+  String get filterEmpty;
+
+  /// No description provided for @filterAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add condition'**
+  String get filterAdd;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get filterApply;
+
+  /// No description provided for @filterClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get filterClearAll;
+
+  /// No description provided for @filterAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get filterAnd;
+
+  /// No description provided for @filterWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Show records where'**
+  String get filterWhere;
+
+  /// No description provided for @filterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Which field?'**
+  String get filterField;
+
+  /// No description provided for @filterTypeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a value'**
+  String get filterTypeValue;
+
+  /// No description provided for @filterAddValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get filterAddValue;
+
+  /// No description provided for @filterAnyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add several to match any of them.'**
+  String get filterAnyNote;
+
+  /// No description provided for @filterNoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add several to leave out each of them.'**
+  String get filterNoneNote;
+
+  /// No description provided for @filterChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get filterChooseDate;
+
+  /// No description provided for @filterChooseRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a record'**
+  String get filterChooseRecord;
+
+  /// No description provided for @filterRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove condition'**
+  String get filterRemove;
+
+  /// No description provided for @filterNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing more to fill in for this one.'**
+  String get filterNoValue;
+
+  /// No description provided for @filterOpIs.
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get filterOpIs;
+
+  /// No description provided for @filterOpIsNot.
+  ///
+  /// In en, this message translates to:
+  /// **'is not'**
+  String get filterOpIsNot;
+
+  /// No description provided for @filterOpEquals.
+  ///
+  /// In en, this message translates to:
+  /// **'equals'**
+  String get filterOpEquals;
+
+  /// No description provided for @filterOpNotEquals.
+  ///
+  /// In en, this message translates to:
+  /// **'does not equal'**
+  String get filterOpNotEquals;
+
+  /// No description provided for @filterOpContains.
+  ///
+  /// In en, this message translates to:
+  /// **'contains'**
+  String get filterOpContains;
+
+  /// No description provided for @filterOpNotContains.
+  ///
+  /// In en, this message translates to:
+  /// **'does not contain'**
+  String get filterOpNotContains;
+
+  /// No description provided for @filterOpStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'starts with'**
+  String get filterOpStarts;
+
+  /// No description provided for @filterOpEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'ends with'**
+  String get filterOpEnds;
+
+  /// No description provided for @filterOpGreater.
+  ///
+  /// In en, this message translates to:
+  /// **'greater than'**
+  String get filterOpGreater;
+
+  /// No description provided for @filterOpGreaterEq.
+  ///
+  /// In en, this message translates to:
+  /// **'at least'**
+  String get filterOpGreaterEq;
+
+  /// No description provided for @filterOpLess.
+  ///
+  /// In en, this message translates to:
+  /// **'less than'**
+  String get filterOpLess;
+
+  /// No description provided for @filterOpLessEq.
+  ///
+  /// In en, this message translates to:
+  /// **'at most'**
+  String get filterOpLessEq;
+
+  /// No description provided for @filterOpAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'after'**
+  String get filterOpAfter;
+
+  /// No description provided for @filterOpOnAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'on or after'**
+  String get filterOpOnAfter;
+
+  /// No description provided for @filterOpBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'before'**
+  String get filterOpBefore;
+
+  /// No description provided for @filterOpOnBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'on or before'**
+  String get filterOpOnBefore;
+
+  /// No description provided for @filterOpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'is empty'**
+  String get filterOpEmpty;
+
+  /// No description provided for @filterOpNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'is not empty'**
+  String get filterOpNotEmpty;
+
+  /// No description provided for @sortLowHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Low to high'**
+  String get sortLowHigh;
+
+  /// No description provided for @sortHighLow.
+  ///
+  /// In en, this message translates to:
+  /// **'High to low'**
+  String get sortHighLow;
+
+  /// No description provided for @sortAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'A to Z'**
+  String get sortAZ;
+
+  /// No description provided for @sortZA.
+  ///
+  /// In en, this message translates to:
+  /// **'Z to A'**
+  String get sortZA;
+
+  /// No description provided for @filterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Filter, 1 condition} other{Filter, {n} conditions}}'**
+  String filterActive(int n);
+
+  /// No description provided for @filterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Or start from a field'**
+  String get filterStart;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

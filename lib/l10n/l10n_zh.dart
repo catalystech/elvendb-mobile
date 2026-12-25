@@ -2467,4 +2467,129 @@ class SZh extends S {
 
   @override
   String get aboutRights => '保留所有权利';
+
+  @override
+  String get filterTitle => '筛选';
+
+  @override
+  String get filterSub => '只显示同时满足所有条件的记录。';
+
+  @override
+  String get filterEmpty => '还没有筛选条件';
+
+  @override
+  String get filterAdd => '添加条件';
+
+  @override
+  String get filterApply => '应用';
+
+  @override
+  String get filterClearAll => '全部清除';
+
+  @override
+  String get filterAnd => '且';
+
+  @override
+  String get filterWhere => '显示符合以下条件的记录';
+
+  @override
+  String get filterField => '按哪个字段筛选？';
+
+  @override
+  String get filterTypeValue => '输入内容';
+
+  @override
+  String get filterAddValue => '添加';
+
+  @override
+  String get filterAnyNote => '可以添加多个，符合其中一个即可。';
+
+  @override
+  String get filterNoneNote => '可以添加多个，全部排除。';
+
+  @override
+  String get filterChooseDate => '选择日期';
+
+  @override
+  String get filterChooseRecord => '选择记录';
+
+  @override
+  String get filterRemove => '移除条件';
+
+  @override
+  String get filterNoValue => '这个条件不需要再填内容。';
+
+  @override
+  String get filterOpIs => '是';
+
+  @override
+  String get filterOpIsNot => '不是';
+
+  @override
+  String get filterOpEquals => '等于';
+
+  @override
+  String get filterOpNotEquals => '不等于';
+
+  @override
+  String get filterOpContains => '包含';
+
+  @override
+  String get filterOpNotContains => '不包含';
+
+  @override
+  String get filterOpStarts => '开头是';
+
+  @override
+  String get filterOpEnds => '结尾是';
+
+  @override
+  String get filterOpGreater => '大于';
+
+  @override
+  String get filterOpGreaterEq => '不小于';
+
+  @override
+  String get filterOpLess => '小于';
+
+  @override
+  String get filterOpLessEq => '不大于';
+
+  @override
+  String get filterOpAfter => '晚于';
+
+  @override
+  String get filterOpOnAfter => '不早于';
+
+  @override
+  String get filterOpBefore => '早于';
+
+  @override
+  String get filterOpOnBefore => '不晚于';
+
+  @override
+  String get filterOpEmpty => '为空';
+
+  @override
+  String get filterOpNotEmpty => '不为空';
+
+  @override
+  String get sortLowHigh => '从低到高';
+
+  @override
+  String get sortHighLow => '从高到低';
+
+  @override
+  String get sortAZ => '升序';
+
+  @override
+  String get sortZA => '降序';
+
+  @override
+  String filterActive(int n) {
+    return '筛选，$n 个条件';
+  }
+
+  @override
+  String get filterStart => '或从一个字段开始';
 }

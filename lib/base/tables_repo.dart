@@ -10,6 +10,7 @@ import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/apps/projects/keys.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/files_repo.dart';
+import 'package:elvendb/base/filter_rules.dart';
 import 'package:elvendb/base/paged_rows.dart';
 import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/config/environment.dart';
@@ -129,8 +130,25 @@ class TablesRepo {
     return null;
   }
 
-  /// The filter that holds the state chosen.
-  static const stateKey = 'state';
+  /// The filter that holds the rules a list is narrowed by.
+  static const rulesKey = 'rules';
+
+  /// The rules [ask] carries, in the order they were made.
+  static List<FilterRule> rules(PageAsk ask) => switch (ask.filters[rulesKey]) {
+    FilterSet(:final rules) => rules,
+    _ => const [],
+  };
+
+  /// What a list of [t] can be filtered by: only columns this person's
+  /// role may view, as for everything else the list shows.
+  static List<FilterColumn> filterable(DBTable t) => [
+    for (final c in FilterRules.columns(
+      t,
+      hidden: (key) => Cells.hidden(t, key),
+    ))
+      // A link is offered only where its table is there to choose from.
+      if (c.related == null || Cells.table(c.related!) != null) c,
+  ];
 
   /// Whether [key] leads an index of [t], so that asking for one value
   /// of it, or counting one, does not read the whole table.
@@ -146,13 +164,21 @@ class TablesRepo {
   static LiveCount live(DBTable t) =>
       kDemo ? DemoBase.live(t.$id) : PagedRows.live(t.$id);
 
-  static List<String> _where(DBTable t, PageAsk ask) => [
-    if (stateColumn(t) case final c?)
-      if (ask.filters[stateKey] case final value?) Query.equal(c.key, value),
-  ];
+  static List<String> _where(PageAsk ask) => FilterRules.queries(rules(ask));
+
+  /// Whether counting what [ask]'s rules match is cheap: each rule on
+  /// a column an index leads, compared in a way an index can answer.
+  static bool _cheap(DBTable t, PageAsk ask) => rules(ask).every(
+    (r) =>
+        indexed(t, r.key) &&
+        r.op != FilterOp.contains &&
+        r.op != FilterOp.notContains &&
+        r.op != FilterOp.endsWith,
+  );
 
   /// One page of a table's records, or what a search of it finds. A
-  /// search looks through the whole table, whatever state is chosen.
+  /// search looks through the whole table, whatever rules are set, as
+  /// on the desktop.
   static Future<PageOf<aw.Row>> page(
     DBTable t,
     PageAsk ask, {
@@ -164,7 +190,7 @@ class TablesRepo {
         t.$id,
         ask,
         sort: sort,
-        state: stateColumn(t)?.key,
+        rules: rules(ask),
         plan: plan(t),
       );
     }
@@ -177,7 +203,7 @@ class TablesRepo {
       return PagedRows.page(
         t.$id,
         ask,
-        where: _where(t, ask),
+        where: _where(ask),
         select: _select(t),
         order: order,
         total: total,
@@ -199,22 +225,21 @@ class TablesRepo {
 
   /// How many records [ask] matches, without reading them; null when
   /// that cannot be asked (a search over several columns), or would
-  /// read the whole table (a state whose column has no index).
+  /// read the whole table (a rule on a column with no index).
   static Future<int?> count(DBTable t, PageAsk ask) async {
     if (kDemo) {
       final page = await DemoBase.page(
         t.$id,
         ask.at(0),
         sort: (column: r'$createdAt', ascending: false),
-        state: stateColumn(t)?.key,
+        rules: rules(ask),
         plan: plan(t),
       );
       return page.total;
     }
     if (!ask.searching) {
-      final state = stateColumn(t);
-      if (ask.filtered && state != null && !indexed(t, state.key)) return null;
-      return PagedRows.count(t.$id, _where(t, ask));
+      if (!_cheap(t, ask)) return null;
+      return PagedRows.count(t.$id, _where(ask));
     }
     final search = plan(t);
     if (!search.paged) return null;
