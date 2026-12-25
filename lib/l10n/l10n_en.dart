@@ -2596,4 +2596,135 @@ class SEn extends S {
 
   @override
   String get aiGeniusShort => 'Genius';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get filterSub => 'Show only the records that meet every condition.';
+
+  @override
+  String get filterEmpty => 'No conditions yet';
+
+  @override
+  String get filterAdd => 'Add condition';
+
+  @override
+  String get filterApply => 'Apply';
+
+  @override
+  String get filterClearAll => 'Clear all';
+
+  @override
+  String get filterAnd => 'and';
+
+  @override
+  String get filterWhere => 'Show records where';
+
+  @override
+  String get filterField => 'Which field?';
+
+  @override
+  String get filterTypeValue => 'Type a value';
+
+  @override
+  String get filterAddValue => 'Add';
+
+  @override
+  String get filterAnyNote => 'Add several to match any of them.';
+
+  @override
+  String get filterNoneNote => 'Add several to leave out each of them.';
+
+  @override
+  String get filterChooseDate => 'Choose a date';
+
+  @override
+  String get filterChooseRecord => 'Choose a record';
+
+  @override
+  String get filterRemove => 'Remove condition';
+
+  @override
+  String get filterNoValue => 'Nothing more to fill in for this one.';
+
+  @override
+  String get filterOpIs => 'is';
+
+  @override
+  String get filterOpIsNot => 'is not';
+
+  @override
+  String get filterOpEquals => 'equals';
+
+  @override
+  String get filterOpNotEquals => 'does not equal';
+
+  @override
+  String get filterOpContains => 'contains';
+
+  @override
+  String get filterOpNotContains => 'does not contain';
+
+  @override
+  String get filterOpStarts => 'starts with';
+
+  @override
+  String get filterOpEnds => 'ends with';
+
+  @override
+  String get filterOpGreater => 'greater than';
+
+  @override
+  String get filterOpGreaterEq => 'at least';
+
+  @override
+  String get filterOpLess => 'less than';
+
+  @override
+  String get filterOpLessEq => 'at most';
+
+  @override
+  String get filterOpAfter => 'after';
+
+  @override
+  String get filterOpOnAfter => 'on or after';
+
+  @override
+  String get filterOpBefore => 'before';
+
+  @override
+  String get filterOpOnBefore => 'on or before';
+
+  @override
+  String get filterOpEmpty => 'is empty';
+
+  @override
+  String get filterOpNotEmpty => 'is not empty';
+
+  @override
+  String get sortLowHigh => 'Low to high';
+
+  @override
+  String get sortHighLow => 'High to low';
+
+  @override
+  String get sortAZ => 'A to Z';
+
+  @override
+  String get sortZA => 'Z to A';
+
+  @override
+  String filterActive(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Filter, $n conditions',
+      one: 'Filter, 1 condition',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterStart => 'Or start from a field';
 }

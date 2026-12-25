@@ -903,6 +903,29 @@ Future<(int, int)?> _pickTime(
   );
 }
 
+/// Chooses one record of [table] with the form's own picker, for a
+/// page that asks about a record rather than filling one in. Null when
+/// the person backed out.
+Future<aw.Row?> pickRow(
+  BuildContext context,
+  DBTable table, {
+  String? chosen,
+}) async {
+  final picked = await Navigator.of(context).push<List<aw.Row>>(
+    deckRoute(
+      fullscreenDialog: true,
+      builder: (_) => _RowPicker(
+        table: table,
+        many: false,
+        chosen: {?chosen},
+        known: const {},
+        clearable: false,
+      ),
+    ),
+  );
+  return picked?.firstOrNull;
+}
+
 /// Choosing records of a table to link to, with search.
 class _RowPicker extends StatefulWidget {
   const _RowPicker({

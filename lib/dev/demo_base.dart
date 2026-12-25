@@ -10,6 +10,7 @@ import 'package:appwrite/appwrite.dart' show AppwriteException;
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/files_repo.dart';
+import 'package:elvendb/base/filter_rules.dart';
 import 'package:elvendb/base/paged_rows.dart';
 import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/dev/demo_lists.dart';
@@ -618,15 +619,52 @@ class DemoBase {
     return value;
   }
 
-  /// One page of a table as the server would give it: narrowed to one
-  /// [state], in [sort] order, with its total; or what a search by
+  /// Whether a stored record passes [rule], the way the server would
+  /// judge it: text without regard to case, a day as the whole of it,
+  /// a link by the linked record's id. A record with nothing in the
+  /// column passes only the rules that say what the column is not.
+  static bool passes(FilterRule rule, Map<String, dynamic> row) {
+    if (!rule.isComplete) return true;
+    final raw = row[rule.key];
+    final op = rule.op;
+    if (op == FilterOp.isNull) return raw == null;
+    if (op == FilterOp.isNotNull) return raw != null;
+    if (raw == null) return op.negative;
+    final type = rule.column.type;
+    int against(Object v) {
+      if (type == FilterType.date) {
+        final at = Cells.moment(raw);
+        final to = FilterRule.dayBound(op, v as DateTime);
+        return at == null ? -1 : at.compareTo(to);
+      }
+      return _cmp(raw, v);
+    }
+
+    final text = '$raw'.toLowerCase();
+    bool holds(Object v) => switch (op) {
+      FilterOp.equal || FilterOp.notEqual => against(v) == 0,
+      FilterOp.contains ||
+      FilterOp.notContains => text.contains('$v'.toLowerCase()),
+      FilterOp.startsWith => text.startsWith('$v'.toLowerCase()),
+      FilterOp.endsWith => text.endsWith('$v'.toLowerCase()),
+      FilterOp.greaterThan => against(v) > 0,
+      FilterOp.greaterThanEqual => against(v) >= 0,
+      FilterOp.lessThan => against(v) < 0,
+      FilterOp.lessThanEqual => against(v) <= 0,
+      FilterOp.isNull || FilterOp.isNotNull => false,
+    };
+    return op.negative ? !rule.values.any(holds) : rule.values.any(holds);
+  }
+
+  /// One page of a table as the server would give it: narrowed by
+  /// [rules], in [sort] order, with its total; or what a search by
   /// [plan] finds, which is a short list unless one column of the
   /// table's own is all there is to search.
   static Future<PageOf<aw.Row>> page(
     String table,
     PageAsk ask, {
     required PageSort sort,
-    required String? state,
+    required List<FilterRule> rules,
     required SearchPlan plan,
   }) async {
     await DemoLists.reach();
@@ -649,12 +687,9 @@ class DemoBase {
         id: (row) => row.$id,
       );
     }
-    final wanted = ask.filters['state'];
     final on = ask.searching
         ? hits(plan.probes.single)
-        : all.where(
-            (r) => state == null || wanted == null || r[state] == wanted,
-          );
+        : all.where((r) => rules.every((rule) => passes(rule, r)));
     final sorted = _sorted(on, sort);
     return PageOf([
       for (final r in sorted.skip(ask.offset).take(ask.size)) _out(table, r),
