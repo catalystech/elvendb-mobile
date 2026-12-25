@@ -2,6 +2,8 @@
 // that wait on a decision, and all of them. Each list is read from the
 // server a page at a time, and a search looks through them all.
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/loan_form.dart';
+import 'package:elvendb/apps/finaxt/loan_form_page.dart';
 import 'package:elvendb/apps/finaxt/loan_page.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
@@ -188,15 +190,31 @@ class _LoansPageState extends State<LoansPage> {
     }
   }
 
+  /// Opens the form on a new loan; back from it, or from the loan it
+  /// made, the list and its counts are read again.
+  Future<void> _add() async {
+    await openNewLoan(context);
+    if (!mounted || _changes == MoneyRepo.changes.value) return;
+    _changes = MoneyRepo.changes.value;
+    final before = _counted;
+    await _paged.refresh();
+    if (mounted && _counted == before) _count(again: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
+    final adds = LoanForms.canAdd;
     // Delinquency is a matter of accounts, so that list is only offered
-    // when there is one to look at.
+    // when there is one to look at; and the drafts to whoever can write
+    // a loan, or has one to look at.
     final lists = <LoanList?>[
       for (final l in LoanList.values)
-        if (l != LoanList.delinquent || _list == l || (_counts[l] ?? 0) > 0) l,
+        if (_list == l ||
+            (_counts[l] ?? 0) > 0 ||
+            (l != LoanList.delinquent && (l != LoanList.drafts || adds)))
+          l,
       null,
     ];
     final list = _list;
@@ -206,7 +224,22 @@ class _LoansPageState extends State<LoansPage> {
         bottom: false,
         child: Column(
           children: [
-            const DeckHead(),
+            DeckHead(
+              actions: [
+                if (adds)
+                  RoundAction(
+                    label: s.finNewLoan,
+                    filled: true,
+                    color: d.slab,
+                    onPressed: _add,
+                    child: const Icon(
+                      Iconsax.add_outline,
+                      size: 22,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
+              ],
+            ),
             Expanded(
               child: PagedDock<Loan>(
                 controller: _paged,
@@ -255,6 +288,7 @@ class _LoansPageState extends State<LoansPage> {
                       LoanList.due => Iconsax.calendar_1_outline,
                       LoanList.approved => Iconsax.card_send_outline,
                       LoanList.pending => Iconsax.timer_outline,
+                      LoanList.drafts => Iconsax.edit_2_outline,
                       null => Iconsax.document_text_outline,
                       _ => Iconsax.tick_circle_outline,
                     },
@@ -266,6 +300,7 @@ class _LoansPageState extends State<LoansPage> {
                       LoanList.delinquent => s.finNoneDelinquent,
                       LoanList.approved => s.finNoneApproved,
                       LoanList.pending => s.finNonePending,
+                      LoanList.drafts => s.finNoDrafts,
                       null => s.finNoLoans,
                     },
                     top: 56,

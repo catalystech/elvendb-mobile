@@ -16,7 +16,9 @@ void main() {
     // Only a loan marked overdue is late, whatever its date says.
     expect(FxCalc.tier('ongoing', ago(200), now), isNull);
     expect(FxCalc.tier('cleared', ago(200), now), isNull);
-    expect(FxCalc.tier(null, null, now), isNull);
+    // A loan with no status is read as incomplete, as on the desktop.
+    expect(FxCalc.tier(null, null, now), LoanList.drafts);
+    expect(FxCalc.tier('incomplete', null, now), LoanList.drafts);
     expect(FxCalc.tier('overdue', null, now), LoanList.overdue);
     expect(FxCalc.tier('overdue', ago(0, 3), now), LoanList.overdue);
     expect(FxCalc.tier('overdue', ago(29, 23), now), LoanList.overdue);

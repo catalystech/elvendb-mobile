@@ -2879,4 +2879,202 @@ class SZh extends S {
 
   @override
   String get finOutNeedsWaiver => '金额为零的费用需要由有权免除费用的人来免除。';
+
+  @override
+  String get finNewLoan => '新建贷款';
+
+  @override
+  String get finEditLoan => '编辑贷款';
+
+  @override
+  String get finDrafts => '草稿';
+
+  @override
+  String get finNoDrafts => '没有草稿';
+
+  @override
+  String get finDraftsToFinish => '待完成的草稿';
+
+  @override
+  String get finBorrower => '借款人';
+
+  @override
+  String get finChooseBorrower => '选择借款人';
+
+  @override
+  String get finBorrowerHint => '这笔贷款贷给谁？';
+
+  @override
+  String get finGuarantor => '担保人';
+
+  @override
+  String get finPeople => '相关人员';
+
+  @override
+  String get finSearchAccounts => '搜索姓名或账户';
+
+  @override
+  String get finSearchPeople => '按姓名搜索';
+
+  @override
+  String get finUnitWeeks => '周';
+
+  @override
+  String get finUnitMonths => '月';
+
+  @override
+  String get finUnitQuarters => '季度';
+
+  @override
+  String get finUnitYears => '年';
+
+  @override
+  String get finEveryWeek => '每周';
+
+  @override
+  String get finEveryMonth => '每月';
+
+  @override
+  String get finEveryQuarter => '每季';
+
+  @override
+  String get finEveryYear => '每年';
+
+  @override
+  String get finCompoundInterest => '复利计息';
+
+  @override
+  String get finCompoundSub => '利息计入下期本金';
+
+  @override
+  String get finFormHint => '填写本金、利率和期限后，这里会算出应还总额。';
+
+  @override
+  String get finEachInstallment => '每期还款';
+
+  @override
+  String get finAdjusted => '已调整';
+
+  @override
+  String get finAdjustInstallment => '调整每期金额';
+
+  @override
+  String finUseCalculated(String amount) {
+    return '恢复为 $amount';
+  }
+
+  @override
+  String finAdjustNote(String amount) {
+    return '按公式计算为 $amount。修改本金、利率、期限或期数后，会恢复为计算值。';
+  }
+
+  @override
+  String get finAdjustSet => '确定';
+
+  @override
+  String get finAdjustUnder => '这样应还总额低于本金，利息按零计算。';
+
+  @override
+  String finAdjustCount(int n) {
+    return '共 $n 期';
+  }
+
+  @override
+  String get finCountNotPositive => '期数必须大于零。';
+
+  @override
+  String finCountTooLong(String gap, String term) {
+    return '还款间隔为 $gap，已超过 $term的贷款期限。';
+  }
+
+  @override
+  String finCountTooMany(int most, String term, String every) {
+    return '$term的期限，按$every还款最多可分 $most 期。';
+  }
+
+  @override
+  String get finNeedBorrower => '请选择借款人。';
+
+  @override
+  String get finNeedGuarantor => '请选择担保人。';
+
+  @override
+  String get finNeedOfficer => '请选择信贷员。';
+
+  @override
+  String get finNeedPrincipal => '请填写贷款本金。';
+
+  @override
+  String get finNeedRate => '请填写年利率。';
+
+  @override
+  String get finNeedTerm => '请填写贷款期限。';
+
+  @override
+  String get finNeedInstallments => '请填写期数。';
+
+  @override
+  String get finNeedMoreThanZero => '必须大于零。';
+
+  @override
+  String get finSaveDraft => '保存草稿';
+
+  @override
+  String get finSubmit => '提交审批';
+
+  @override
+  String get finDraftSaved => '草稿已保存';
+
+  @override
+  String get finSubmitted => '已提交审批';
+
+  @override
+  String get finFormMoved => '这笔贷款的状态已变化，不能再在这里修改。';
+
+  @override
+  String get finFormDenied => '你无权修改这笔贷款。';
+
+  @override
+  String get finFormRefused => '服务器没有接受这笔贷款，请检查你填写的内容后重试。';
+
+  @override
+  String get finFormUnsent => '没有发送任何内容，请稍后重试。';
+
+  @override
+  String get finSaveUnknownTitle => '这笔贷款可能没有保存成功';
+
+  @override
+  String get finSaveUnknown => '没有收到服务器的答复，无法确定是否已保存。请先到贷款列表里找一找，再决定是否重试。';
+
+  @override
+  String get finEditUnknown => '没有收到服务器的答复，无法确定修改是否已保存。请先查看这笔贷款，再决定是否重试。';
+
+  @override
+  String get finOpenLoans => '查看贷款列表';
+
+  @override
+  String get finBackToForm => '返回表单';
+
+  @override
+  String get finSubmitTitle => '提交审批？';
+
+  @override
+  String get finSubmitNote => '提交后，将等待有权限的人审批。';
+
+  @override
+  String get finSubmitMoved => '这笔贷款已不是草稿。';
+
+  @override
+  String get finSubmitMissing => '这笔贷款还没填完，请点“编辑”补全缺少的内容。';
+
+  @override
+  String get finSubmitFailed => '未能提交审批，请先查看这笔贷款再重试。';
+
+  @override
+  String get finFormMore => '其他必填项';
+
+  @override
+  String finFormDesktop(String name) {
+    return '“$name”只能在桌面端填写，所以这笔贷款需要在桌面端添加。';
+  }
 }

@@ -3087,4 +3087,223 @@ class SEn extends S {
   @override
   String get finOutNeedsWaiver =>
       'A fee of zero has to be waived by someone who may waive fees.';
+
+  @override
+  String get finNewLoan => 'New loan';
+
+  @override
+  String get finEditLoan => 'Edit loan';
+
+  @override
+  String get finDrafts => 'Drafts';
+
+  @override
+  String get finNoDrafts => 'No drafts';
+
+  @override
+  String get finDraftsToFinish => 'Drafts to finish';
+
+  @override
+  String get finBorrower => 'Borrower';
+
+  @override
+  String get finChooseBorrower => 'Choose borrower';
+
+  @override
+  String get finBorrowerHint => 'Who is this loan for?';
+
+  @override
+  String get finGuarantor => 'Guarantor';
+
+  @override
+  String get finPeople => 'People';
+
+  @override
+  String get finSearchAccounts => 'Search name or account';
+
+  @override
+  String get finSearchPeople => 'Search by name';
+
+  @override
+  String get finUnitWeeks => 'Weeks';
+
+  @override
+  String get finUnitMonths => 'Months';
+
+  @override
+  String get finUnitQuarters => 'Quarters';
+
+  @override
+  String get finUnitYears => 'Years';
+
+  @override
+  String get finEveryWeek => 'Weekly';
+
+  @override
+  String get finEveryMonth => 'Monthly';
+
+  @override
+  String get finEveryQuarter => 'Quarterly';
+
+  @override
+  String get finEveryYear => 'Yearly';
+
+  @override
+  String get finCompoundInterest => 'Compound interest';
+
+  @override
+  String get finCompoundSub => 'Interest is charged on interest';
+
+  @override
+  String get finFormHint =>
+      'Enter the principal, rate and term to see what the loan comes to.';
+
+  @override
+  String get finEachInstallment => 'Each installment';
+
+  @override
+  String get finAdjusted => 'Adjusted';
+
+  @override
+  String get finAdjustInstallment => 'Adjust installment';
+
+  @override
+  String finUseCalculated(String amount) {
+    return 'Back to $amount';
+  }
+
+  @override
+  String finAdjustNote(String amount) {
+    return 'The formula gives $amount. Changing the principal, rate, term or number of installments brings that back.';
+  }
+
+  @override
+  String get finAdjustSet => 'Set installment';
+
+  @override
+  String get finAdjustUnder =>
+      'That repays less than the principal, so no interest is counted.';
+
+  @override
+  String finAdjustCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n installments',
+      one: '1 installment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finCountNotPositive =>
+      'The number of installments must be more than zero.';
+
+  @override
+  String finCountTooLong(String gap, String term) {
+    return '$gap between installments is longer than the whole term of $term.';
+  }
+
+  @override
+  String finCountTooMany(int most, String term, String every) {
+    String _temp0 = intl.Intl.pluralLogic(
+      most,
+      locale: localeName,
+      other: 'At most $most installments fit',
+      one: 'Only 1 installment fits',
+    );
+    return '$_temp0 in $term, paid $every.';
+  }
+
+  @override
+  String get finNeedBorrower => 'Choose who the loan is for.';
+
+  @override
+  String get finNeedGuarantor => 'Choose a guarantor.';
+
+  @override
+  String get finNeedOfficer => 'Choose the loan officer.';
+
+  @override
+  String get finNeedPrincipal => 'Enter the amount to lend.';
+
+  @override
+  String get finNeedRate => 'Enter the yearly rate.';
+
+  @override
+  String get finNeedTerm => 'Enter how long the loan runs.';
+
+  @override
+  String get finNeedInstallments => 'Enter how many installments.';
+
+  @override
+  String get finNeedMoreThanZero => 'This must be more than zero.';
+
+  @override
+  String get finSaveDraft => 'Save draft';
+
+  @override
+  String get finSubmit => 'Submit for approval';
+
+  @override
+  String get finDraftSaved => 'Draft saved';
+
+  @override
+  String get finSubmitted => 'Sent for approval';
+
+  @override
+  String get finFormMoved =>
+      'This loan has moved on and can no longer be changed here.';
+
+  @override
+  String get finFormDenied => 'You can\'t change this loan.';
+
+  @override
+  String get finFormRefused =>
+      'The server did not take this loan. Check what you entered and try again.';
+
+  @override
+  String get finFormUnsent => 'Nothing was sent. Try again in a moment.';
+
+  @override
+  String get finSaveUnknownTitle => 'This loan may not have been saved';
+
+  @override
+  String get finSaveUnknown =>
+      'No answer came back, so it may or may not be saved. Look for it in the loans list before trying again.';
+
+  @override
+  String get finEditUnknown =>
+      'No answer came back, so the change may or may not be saved. Check the loan before trying again.';
+
+  @override
+  String get finOpenLoans => 'Open loans';
+
+  @override
+  String get finBackToForm => 'Back to the form';
+
+  @override
+  String get finSubmitTitle => 'Submit for approval?';
+
+  @override
+  String get finSubmitNote => 'It then waits for someone who may approve it.';
+
+  @override
+  String get finSubmitMoved => 'This loan is no longer a draft.';
+
+  @override
+  String get finSubmitMissing =>
+      'This loan isn\'t finished yet. Tap Edit and fill in what is missing.';
+
+  @override
+  String get finSubmitFailed =>
+      'Couldn\'t send it for approval. Check the loan before trying again.';
+
+  @override
+  String get finFormMore => 'Also needed';
+
+  @override
+  String finFormDesktop(String name) {
+    return '$name can only be filled in on the desktop, so this loan has to be added there.';
+  }
 }

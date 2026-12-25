@@ -6,6 +6,8 @@
 import 'dart:async';
 
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/loan_draft.dart';
+import 'package:elvendb/apps/finaxt/loan_form.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/dev/demo_hr.dart';
 import 'package:elvendb/dev/demo_lists.dart';
@@ -835,6 +837,10 @@ class DemoFinaxt {
         addsTransactions: true,
       ),
       canApprove: FxPay.mayApprove(status: loan.status, approver: true),
+      // The plain role looks at loans and takes payments; it does not
+      // write them.
+      canEdit: LoanRules.open.contains(loan.status) && !DemoHr.limited,
+      canSubmit: loan.status == 'incomplete' && !DemoHr.limited,
       payout: loan.status != 'approved'
           ? null
           : Payout(
@@ -955,6 +961,159 @@ class DemoFinaxt {
     seed.status = 'approved';
     seed.updated = fxNow();
     return true;
+  }
+
+  // ── writing a loan ──────────────────────────────────────────────
+
+  /// People with an account and no loan yet, for a new loan to go to.
+  static const _fresh = [
+    (id: 'c1', last: '顾', first: '晓东', firm: '', account: '个人经营贷 6120'),
+    (id: 'c2', last: '沈', first: '雨桐', firm: '', account: '消费贷 4471'),
+    (id: 'c3', last: '', first: '', firm: '绍兴明远包装有限公司', account: '流动资金贷 0091'),
+    (id: 'c4', last: 'Rossi', first: 'Sofia', firm: '', account: '消费贷 2806'),
+    (id: 'c5', last: '司马', first: '思远', firm: '', account: '车辆抵押贷 7318'),
+  ];
+
+  /// Who stands behind a loan.
+  static const _backers = [
+    (id: 'p1', name: '顾建国', mobile: '138 5712 0046'),
+    (id: 'p2', name: '沈秀兰', mobile: '139 0574 8821'),
+    (id: 'p3', name: '张志强', mobile: '136 1620 3357'),
+    (id: 'p4', name: '刘海燕', mobile: '158 2166 7402'),
+    (id: 'p5', name: 'Marco Bianchi', mobile: '186 6741 0915'),
+    (id: 'p6', name: '欧阳明轩', mobile: '177 0571 2268'),
+    (id: 'p7', name: '周红梅', mobile: '150 5740 6639'),
+  ];
+
+  static const _posts = ['信贷主管', '信贷员', '信贷员', '风控专员', '客户经理'];
+
+  /// Every account a loan can be made to: those new to the lender, then
+  /// those of the loans written out.
+  static List<
+    ({String id, String last, String first, String firm, String account})
+  >
+  get _clients => [
+    ..._fresh,
+    for (final s in _written())
+      (
+        id: 'a${s.id}',
+        last: s.last,
+        first: s.first,
+        firm: s.firm,
+        account: s.account,
+      ),
+  ];
+
+  static LoanParty _client(
+    ({String id, String last, String first, String firm, String account}) c,
+  ) => LoanParty(
+    id: c.id,
+    name: FxCalc.borrower(first: c.first, last: c.last, entity: c.firm),
+    line: c.account,
+    company: c.firm.isNotEmpty,
+  );
+
+  /// Who can be chosen for a loan's [field], narrowed by [text].
+  static List<LoanParty> parties(String field, String text) {
+    final all = switch (field) {
+      LoanKey.account => [for (final c in _clients) _client(c)],
+      LoanKey.guarantor => [
+        for (final p in _backers)
+          LoanParty(id: p.id, name: p.name, line: p.mobile),
+      ],
+      _ => [
+        for (final (i, name) in _officers.indexed)
+          LoanParty(id: name, name: name, line: _posts[i]),
+      ],
+    };
+    String bare(String v) => v.toLowerCase().replaceAll(' ', '');
+    final q = bare(text);
+    return [
+      for (final p in all)
+        if (q.isEmpty || bare(p.name).contains(q) || bare(p.line).contains(q))
+          p,
+    ];
+  }
+
+  /// The demo person as a loan's officer.
+  static LoanParty officer() =>
+      parties(LoanKey.officer, '').firstWhere((p) => p.id == me);
+
+  /// Adds a loan as the form wrote it, under the name [id].
+  static void create(String id, LoanDraft d, {required bool submit}) {
+    if (_all.any((s) => s.id == id)) return;
+    final seed = _Seed(
+      id: id,
+      account: '',
+      principal: 0,
+      rate: 0,
+      term: 0,
+      count: 0,
+      status: submit ? 'pending' : 'incomplete',
+      officer: me,
+    );
+    seed.take(d);
+    _all.add(seed);
+  }
+
+  /// The loan [id] as the form opens on it.
+  static LoanOpened opened(String id) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    final made = seed.sums;
+    // What the loan came to goes with it, so that an installment set by
+    // hand is known for one.
+    final d = seed.draft == null
+        ? seed.asDraft()
+        : (seed.draft!.copy()
+            ..amount = made.amount
+            ..interest = made.interest
+            ..installment = made.installment);
+    LoanParty? find(String field, String? id) {
+      for (final p in parties(field, '')) {
+        if (p.id == id) return p;
+      }
+      return null;
+    }
+
+    final account = find(LoanKey.account, d.account);
+    final loan = seed.loan;
+    return LoanOpened(
+      draft: LoanRules.opened(d..status = seed.status),
+      parties: {
+        LoanKey.account:
+            account ??
+            LoanParty(
+              id: d.account ?? 'a$id',
+              name: loan.borrower,
+              line: loan.account,
+              company: loan.company,
+            ),
+        LoanKey.guarantor: ?find(LoanKey.guarantor, d.guarantor),
+        LoanKey.officer: ?find(LoanKey.officer, d.officer),
+      },
+    );
+  }
+
+  /// Changes a loan to what the form holds; false when it has been
+  /// approved in the meantime.
+  static bool update(String id, LoanDraft now, {required bool submit}) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    if (!LoanRules.open.contains(seed.status)) return false;
+    seed.take(now);
+    if (submit && seed.status == 'incomplete') seed.status = 'pending';
+    seed.updated = fxNow();
+    return true;
+  }
+
+  /// Sends an incomplete loan for approval.
+  static SaveState submit(String id) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    if (seed.status != 'incomplete') return SaveState.moved;
+    final d = seed.draft ?? seed.asDraft();
+    if (LoanRules.faults(d, submit: false).isNotEmpty) return SaveState.missing;
+    seed.status = 'pending';
+    seed.updated = fxNow();
+    return SaveState.done;
   }
 
   // Money in and out of each vault through 2026, in yuan.
@@ -1147,24 +1306,84 @@ class _Seed {
     }
   }
 
-  final String id, first, last, firm, account;
+  final String id;
+  String first, last, firm, account;
 
   /// The vault the loan is paid out from; null until one is chosen.
   String? vault;
   String officer;
-  final String unit, measure;
-  final String? mobile;
+  String unit, measure;
+  String? mobile;
   String status;
 
   /// Minor units.
-  final int principal;
+  int principal;
 
   /// The two fees, a hundredth and a two-hundredth of the principal
   /// unless written otherwise; nothing once waived.
   int processingFee, insuranceFee;
-  final double rate;
-  final int term, count;
-  final bool compounded;
+  double rate;
+  int term, count;
+  bool compounded;
+
+  /// The loan as the phone's form wrote it, for one made or changed
+  /// there: it knows what was left empty, and an installment set by
+  /// hand.
+  LoanDraft? draft;
+
+  /// Who the loan is to and who stands behind it, where the form chose
+  /// them.
+  String? accountId, guarantor;
+
+  /// Takes on what the form holds.
+  void take(LoanDraft d) {
+    draft = d.copy()
+      ..amount = null
+      ..interest = null
+      ..installment = null;
+    for (final c in DemoFinaxt._clients) {
+      if (c.id != d.account) continue;
+      first = c.first;
+      last = c.last;
+      firm = c.firm;
+      account = c.account;
+    }
+    accountId = d.account ?? accountId;
+    guarantor = d.guarantor;
+    officer = d.officer ?? officer;
+    principal = d.principal ?? 0;
+    rate = d.rate ?? 0;
+    term = d.term ?? 0;
+    unit = d.unit ?? 'month';
+    count = d.installments ?? 0;
+    measure = d.measure ?? 'month';
+    compounded = d.compounded;
+    processingFee = d.processingFee ?? 0;
+    insuranceFee = d.insurance ?? 0;
+    updated = fxNow();
+  }
+
+  /// The loan as the form would hold it, for one written out here.
+  LoanDraft asDraft() => LoanDraft(
+    account: accountId ?? 'a$id',
+    // The loans written out all have someone behind them.
+    guarantor: guarantor ?? 'p${id.codeUnits.last % 7 + 1}',
+    officer: officer,
+    principal: principal,
+    rate: rate,
+    term: term,
+    unit: unit,
+    installments: count,
+    measure: measure,
+    compounded: compounded,
+    processingFee: processingFee,
+    insurance: insuranceFee,
+    status: status,
+    due: count,
+    amount: sums.amount,
+    interest: sums.interest,
+    installment: sums.installment,
+  );
   DateTime? issued;
   bool processingPaid, insurancePaid;
   DateTime? updated;
@@ -1175,14 +1394,23 @@ class _Seed {
   /// Paid in on this loan today, in minor units.
   int today = 0;
 
-  late final sums = LoanCalc.calculate(
-    principal: principal,
-    rateDecimal: rate,
-    repaymentTerm: term,
-    unit: LoanPeriod.byName(unit),
-    compounded: compounded,
-    installments: count,
-  );
+  /// What the loan comes to: as the form left it where it wrote the
+  /// loan, else by the formula.
+  ({int amount, int interest, int installment}) get sums =>
+      _written ??
+      LoanCalc.calculate(
+        principal: principal,
+        rateDecimal: rate,
+        repaymentTerm: term,
+        unit: LoanPeriod.byName(unit),
+        compounded: compounded,
+        installments: count,
+      );
+
+  LoanSums? get _written => switch (draft) {
+    final d? => LoanRules.sums(d.copy()..status = null),
+    null => null,
+  };
 
   DateTime _dueOf(int k) {
     final from = issued!;
@@ -1228,23 +1456,24 @@ class _Seed {
     ),
     status: status,
     account: account,
-    accountId: 'a$id',
+    accountId: accountId ?? 'a$id',
     company: firm.isNotEmpty,
     mobile: mobile,
-    principal: principal,
-    rate: rate,
-    term: term,
+    // What the form left empty is empty here too.
+    principal: draft == null ? principal : draft!.principal,
+    rate: draft == null ? rate : draft!.rate,
+    term: draft == null ? term : draft!.term,
     unit: unit,
-    installments: count,
+    installments: draft == null ? count : draft!.installments,
     measure: measure,
     compounded: compounded,
-    installment: sums.installment,
-    interest: sums.interest,
-    amount: sums.amount,
+    installment: draft == null ? sums.installment : _written?.installment,
+    interest: draft == null ? sums.interest : _written?.interest,
+    amount: draft == null ? sums.amount : _written?.amount,
     paid: legs.fold<int>(0, (n, leg) => n + leg.paid),
-    processingFee: processingFee,
+    processingFee: draft == null ? processingFee : draft!.processingFee,
     processingPaid: issued != null || processingPaid,
-    insurance: insuranceFee,
+    insurance: draft == null ? insuranceFee : draft!.insurance,
     insurancePaid: issued != null || insurancePaid,
     officer: officer,
     officerId: officer,

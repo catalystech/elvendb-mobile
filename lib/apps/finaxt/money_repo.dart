@@ -7,7 +7,9 @@ import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/finaxt/loan_form.dart';
 import 'package:elvendb/apps/helpers/access.dart';
+import 'package:elvendb/apps/helpers/permission_resolver.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/paged_rows.dart';
@@ -15,6 +17,7 @@ import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
 import 'package:elvendb/models/db.dart';
+import 'package:elvendb/models/roles.dart' as roles;
 import 'package:elvendb/ui/paged.dart';
 import 'package:flutter/foundation.dart';
 
@@ -403,6 +406,8 @@ class LoanDetail {
     this.basis = const PayBasis(),
     this.canPay = false,
     this.canApprove = false,
+    this.canEdit = false,
+    this.canSubmit = false,
     this.payout,
   });
 
@@ -429,6 +434,14 @@ class LoanDetail {
 
   /// This person may approve the loan, as it stands.
   final bool canApprove;
+
+  /// This person may change the loan: it is not approved yet, theirs
+  /// to update, and not locked.
+  final bool canEdit;
+
+  /// This person may send the loan for approval: it is incomplete, and
+  /// theirs to change.
+  final bool canSubmit;
 
   /// What paying the loan out still needs; null for a loan that is not
   /// approved and waiting for its money.
@@ -696,7 +709,12 @@ class MoneyRepo {
     final reading = (
       read(FxData.listWhere(LoanList.due, now, officer: officer)),
       Future.wait([
-        for (final l in LoanList.values) _count(table, l, now, officer),
+        for (final l in LoanList.values)
+          // The drafts are a convenience: the day's book does not
+          // fail for want of their count.
+          l == LoanList.drafts
+              ? _count(table, l, now, officer).catchError((_) => 0)
+              : _count(table, l, now, officer),
       ]),
       // Home's notices are a person's own, and only the last few days'.
       officer == null || dueKey == null
@@ -971,6 +989,18 @@ class MoneyRepo {
       seesLoans: Fx.shows(Fx.loans),
       addsTransactions: Fx.adds(Fx.transactions),
     );
+    final table = Fx.tableOrNull(Fx.loans);
+    // Asked of the row as stored, so the app's lock rule sees the
+    // status the server has.
+    final canEdit =
+        table != null &&
+        LoanForms.mayChange(
+          table,
+          row.data,
+          FxData.text(row.data[FxData.l('status')]),
+        );
+    final canSubmit =
+        canEdit && loan.status == 'incomplete' && _writes(table, 'status');
     try {
       final rows = await FxData.schedule(id);
       final steps = [for (final r in rows) _step(r)];
@@ -988,6 +1018,8 @@ class MoneyRepo {
         basis: _basis(row, current),
         canPay: canPay,
         canApprove: canApprove,
+        canEdit: canEdit,
+        canSubmit: canSubmit,
         payout: payout,
       );
     } catch (_) {
@@ -996,10 +1028,29 @@ class MoneyRepo {
         schedule: const [],
         scheduleFailed: true,
         canApprove: canApprove,
+        canEdit: canEdit,
+        canSubmit: canSubmit,
         payout: payout,
       );
     }
   }
+
+  /// Whether this person's role may write the loans' [column].
+  static bool _writes(DBTable table, String column) {
+    final key = FxData.l(column);
+    return key != null &&
+        !PermissionResolver.instance.columnDenied(
+          table.$id,
+          key,
+          roles.Action.update,
+        );
+  }
+
+  /// A company's name, from the row an account links to.
+  static String firmName(Object? firm) => _firm(firm);
+
+  /// An employee's name, from their row.
+  static String personName(Object? employee) => _person(employee);
 
   /// Where an approved loan's payout stands, and what this person may
   /// do about it. Read as the desktop reads them, past what the role
