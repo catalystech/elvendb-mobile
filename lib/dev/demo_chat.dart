@@ -138,7 +138,12 @@ class DemoChat {
                     'on a loan you look after can be recorded from the phone.',
           refs: [
             for (final l in late.take(4))
-              ChatRef(tableId: 'loans', rowId: l.id, display: l.borrower),
+              // Named as the real assistant names them: who, then how much.
+              ChatRef(
+                tableId: 'loans',
+                rowId: l.id,
+                display: '${l.borrower} — ${_money(l.balance)}',
+              ),
           ],
         );
       case 'leave':

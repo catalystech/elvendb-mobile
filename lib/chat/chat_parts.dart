@@ -369,40 +369,42 @@ class _SourceChipsState extends State<SourceChips> {
         Text(s.aiSources, style: DeckText.label(d).copyWith(fontSize: 12.5)),
         const SizedBox(height: 8 - SourceChips.slack),
         // The slots touch, which leaves the chips their usual gap.
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final r in shown) _Source(r),
-            if (refs.length > _first)
-              Semantics(
-                button: true,
-                child: Tap(
-                  onTap: () => setState(() => _all = !_all),
-                  child: SizedBox(
-                    height: _slot,
-                    child: Center(
-                      widthFactor: 1,
-                      child: Container(
-                        height: _chip,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: d.faint),
-                        ),
-                        // As wide as its words, like the chips beside it.
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            _all ? s.aiShowFewer : s.aiShowAll(refs.length),
-                            style: DeckText.label(d).copyWith(color: d.ink),
+        LayoutBuilder(
+          builder: (context, box) => Wrap(
+            spacing: 8,
+            children: [
+              for (final r in shown) _Source(r, width: box.maxWidth),
+              if (refs.length > _first)
+                Semantics(
+                  button: true,
+                  child: Tap(
+                    onTap: () => setState(() => _all = !_all),
+                    child: SizedBox(
+                      height: _slot,
+                      child: Center(
+                        widthFactor: 1,
+                        child: Container(
+                          height: _chip,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: d.faint),
+                          ),
+                          // As wide as its words, like the chips beside it.
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(
+                              _all ? s.aiShowFewer : s.aiShowAll(refs.length),
+                              style: DeckText.label(d).copyWith(color: d.ink),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -414,9 +416,12 @@ const _chip = 34.0;
 const _slot = 44.0;
 
 class _Source extends StatelessWidget {
-  const _Source(this.ref);
+  const _Source(this.ref, {required this.width});
 
   final ChatRef ref;
+
+  /// The room the reply has across the page.
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -424,9 +429,13 @@ class _Source extends StatelessWidget {
     final s = S.of(context);
     final file = ChatSources.isFile(ref);
     final opens = ChatSources.opens(ref);
+    // A source is often a name and a figure, and the figure at the end
+    // is what tells two apart. So a chip takes the page's full width
+    // when it needs it, and a second line after that, before any of it
+    // is cut.
     final chip = Container(
-      height: _chip,
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+      constraints: BoxConstraints(minHeight: _chip, maxWidth: width),
+      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
       decoration: BoxDecoration(
         color: opens ? d.card : null,
         borderRadius: BorderRadius.circular(12),
@@ -445,11 +454,10 @@ class _Source extends StatelessWidget {
             color: opens ? d.accent : d.muted,
           ),
           const SizedBox(width: 7),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
+          Flexible(
             child: Text(
               ref.display.trim().isEmpty ? s.aiSourceUnnamed : ref.display,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: DeckText.small(d).copyWith(
                 fontSize: 13.5,
@@ -461,9 +469,12 @@ class _Source extends StatelessWidget {
         ],
       ),
     );
-    final slot = SizedBox(
-      height: _slot,
-      child: Center(widthFactor: 1, child: chip),
+    final slot = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _slot),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: (_slot - _chip) / 2),
+        child: chip,
+      ),
     );
     if (!opens) return slot;
     return Semantics(

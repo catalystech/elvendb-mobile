@@ -166,15 +166,17 @@ class HueDisc extends StatelessWidget {
   );
 }
 
-/// The colours a vault's card is cut from, top left to bottom right:
-/// deep cuts of the hues the app already uses.
+/// The colours a vault's card is cut from, top left to bottom right.
+/// One cool family round the app's indigo and ink, all about as deep as
+/// each other, so a pile of cards reads as one set and no card shouts.
+/// Warm browns, magentas and greens were tried and sat badly together.
 const _tones = [
-  (Color(0xFF4F46E5), Color(0xFF312E81)),
-  (Color(0xFF0E7490), Color(0xFF164E63)),
-  (Color(0xFFA8500B), Color(0xFF74300F)),
-  (Color(0xFF475569), Color(0xFF1E293B)),
-  (Color(0xFF9D1D5A), Color(0xFF6A1140)),
-  (Color(0xFF15803D), Color(0xFF14532D)),
+  (Color(0xFF4F46E5), Color(0xFF312E81)), // indigo, the app's own
+  (Color(0xFF27344E), Color(0xFF0F172A)), // ink
+  (Color(0xFF0F766E), Color(0xFF134E4A)), // deep teal
+  (Color(0xFF6D3FD6), Color(0xFF43208F)), // violet
+  (Color(0xFF2456C9), Color(0xFF1B3478)), // blue
+  (Color(0xFF0E7490), Color(0xFF164E63)), // petrol
 ];
 
 /// The tone each vault wears, by its id. A vault keeps the tone its id
