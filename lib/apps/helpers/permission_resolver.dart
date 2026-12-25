@@ -20,8 +20,12 @@ class PermissionResolver {
   bool _loaded = false;
   bool get isLoaded => _loaded;
 
+  /// The roles the signed-in person holds now.
+  final Set<String> heldRoles = {};
+
   void clear() {
     _ledger = AccessLedger();
+    heldRoles.clear();
     _loaded = false;
   }
 
@@ -80,6 +84,9 @@ class PermissionResolver {
           .map((ur) => ur.role!.$id)
           .toSet()
           .toList();
+      heldRoles
+        ..clear()
+        ..addAll(roleIds);
 
       // 5. Fetch role permission links for all active roles in one query
       final Map<String, List<DBRolePermission>> permsByRole = {};

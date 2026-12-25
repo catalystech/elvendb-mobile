@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:elvendb/apps/projects/task_page.dart';
 import 'package:elvendb/apps/projects/tasks_repo.dart';
 import 'package:elvendb/base/files_page.dart';
+import 'package:elvendb/base/storage_access.dart';
 import 'package:elvendb/base/tables_page.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/money_page.dart';
@@ -96,13 +97,15 @@ class _ShellState extends State<Shell> {
           _font(Iconsax.grid_1_bold),
           const TablesPage(),
         ),
-        (
-          'files',
-          s.storage,
-          _font(Iconsax.folder_2_outline),
-          _font(Iconsax.folder_2_bold),
-          const FilesPage(),
-        ),
+        // Storage is for administrators and roles that allow it.
+        if (StorageAccess.canOpen)
+          (
+            'files',
+            s.storage,
+            _font(Iconsax.folder_2_outline),
+            _font(Iconsax.folder_2_bold),
+            const FilesPage(),
+          ),
       ],
       if (pm)
         (

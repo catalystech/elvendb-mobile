@@ -7,6 +7,7 @@ class Bucket {
   Bucket({
     this.parent,
     this.size = 0,
+    this.roles = const [],
     required this.$id,
     required this.name,
     required this.$createdAt,
@@ -18,11 +19,19 @@ class Bucket {
     name: '${row.data['name'] ?? ''}',
     parent: row.data['parent'],
     size: (row.data['size'] as num?)?.toInt() ?? 0,
+    roles: [
+      for (final r in (row.data['roles'] as List?) ?? const [])
+        if (r is String && r.isNotEmpty) r,
+    ],
     $createdAt: DateTime.parse(row.$createdAt),
     $updatedAt: DateTime.parse(row.$updatedAt),
   );
 
   int size;
+
+  /// The roles the folder is kept to; empty when it is open to all who
+  /// may open Storage.
+  List<String> roles;
   String $id;
   String name;
   String? parent;

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/base/storage_access.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_base.dart';
@@ -45,12 +46,36 @@ class FilesRepo {
     }
   }
 
+  // Who may see what follows the desktop's rules, which need every
+  // folder: a folder is closed when any folder it sits in is. They are
+  // read once and kept until the files are forgotten.
+  static Future<StorageRules>? _rules;
+
+  static Future<StorageRules> rules() {
+    if (kDemo || Core.instance.current?.isAdmin == true) {
+      return Future.value(const StorageRules(admin: true));
+    }
+    return _rules ??= _all(Environment.buckets, const [])
+        .then(
+          (rows) =>
+              StorageAccess.rules([for (final r in rows) Bucket.fromRow(r)]),
+        )
+        .onError((Object e, StackTrace st) {
+          _rules = null;
+          Error.throwWithStackTrace(e, st);
+        });
+  }
+
   /// What is in [folder], or at the top with none. Files put at the top
   /// through a table carry the bucket's id as their folder, so the top
-  /// takes those in too.
+  /// takes those in too. Only what this person may see is given.
   static Future<Listing> list(String? folder) async {
     if (kDemo) return Demo.read(() => DemoBase.list(folder));
+    // Opening Storage is one permission; a folder shown elsewhere (a
+    // project's files) is read by these rules alone, as on the desktop.
     final bucket = Core.instance.bucket;
+    final seen = await rules();
+    if (folder != null && !seen.folder(folder)) return const Listing();
     final results = await Future.wait([
       _all(Environment.buckets, [
         folder == null ? Query.isNull('parent') : Query.equal('parent', folder),
@@ -61,21 +86,39 @@ class FilesRepo {
             : Query.equal('parent', folder),
       ]),
     ]);
+    final folders = [for (final r in results[0]) Bucket.fromRow(r)];
+    final files = [for (final r in results[1]) ElvenFile.fromRow(r)];
     return Listing(
-      folders: [for (final r in results[0]) Bucket.fromRow(r)],
-      files: [for (final r in results[1]) ElvenFile.fromRow(r)],
+      folders: [
+        for (final f in folders)
+          if (seen.folder(f.$id)) f,
+      ],
+      files: [
+        for (final f in files)
+          if (seen.file(parent: f.parent, createdBy: f.createdBy)) f,
+      ],
     );
   }
 
-  /// The newest files anywhere in the workspace.
+  /// The newest files anywhere in the workspace that this person may
+  /// see.
   static Future<List<ElvenFile>> recent([int count = 5]) async {
     if (kDemo) return DemoBase.recent(count);
+    if (!StorageAccess.canOpen) return const [];
+    final seen = await rules();
     final res = await Core.instance.tablesDB.listRows(
       databaseId: Core.instance.db,
       tableId: Environment.files,
-      queries: [Query.orderDesc(r'$createdAt'), Query.limit(count)],
+      // More than are wanted, since some may not be this person's to see.
+      queries: [
+        Query.orderDesc(r'$createdAt'),
+        Query.limit(seen.admin ? count : count * 8),
+      ],
     );
-    return [for (final r in res.rows) ElvenFile.fromRow(r)];
+    return [for (final r in res.rows) ElvenFile.fromRow(r)]
+        .where((f) => seen.file(parent: f.parent, createdBy: f.createdBy))
+        .take(count)
+        .toList();
   }
 
   static final _known = <String, ElvenFile>{};
@@ -197,6 +240,7 @@ class FilesRepo {
 
   /// Drops what was remembered, for a refresh or another person.
   static void forget() {
+    _rules = null;
     _known.clear();
     _thumbs.clear();
   }

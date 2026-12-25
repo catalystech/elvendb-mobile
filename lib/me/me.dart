@@ -11,6 +11,7 @@ import 'package:elvendb/apps/hr/person_page.dart';
 import 'package:elvendb/apps/hr/remote_page.dart';
 import 'package:elvendb/apps/hr/self_repo.dart';
 import 'package:elvendb/base/files_page.dart';
+import 'package:elvendb/base/storage_access.dart';
 import 'package:elvendb/base/tables_page.dart';
 import 'package:elvendb/chat/chat_page.dart';
 import 'package:elvendb/chat/usage.dart';
@@ -220,13 +221,14 @@ class MePage extends StatelessWidget {
                 context,
               ).push(deckRoute(builder: (_) => const TablesPage(pushed: true))),
             ),
-            _Row(
-              icon: Iconsax.folder_2_outline,
-              title: s.storage,
-              onTap: () => Navigator.of(
-                context,
-              ).push(deckRoute(builder: (_) => const FilesPage(pushed: true))),
-            ),
+            if (StorageAccess.canOpen)
+              _Row(
+                icon: Iconsax.folder_2_outline,
+                title: s.storage,
+                onTap: () => Navigator.of(context).push(
+                  deckRoute(builder: (_) => const FilesPage(pushed: true)),
+                ),
+              ),
           ],
           section(s.general),
           _Row(
