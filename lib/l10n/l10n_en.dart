@@ -2619,13 +2619,7 @@ class SEn extends S {
   String get aboutSignedInAs => 'Signed in as';
 
   @override
-  String get aboutServer => 'Server';
-
-  @override
   String get aboutCopyVersion => 'Copy version';
-
-  @override
-  String get aboutLicences => 'Open-source licences';
 
   @override
   String aboutPackages(int n) {
@@ -2634,17 +2628,6 @@ class SEn extends S {
       locale: localeName,
       other: '$n packages',
       one: '1 package',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String aboutLicenceCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n licences',
-      one: '1 licence',
     );
     return '$_temp0';
   }

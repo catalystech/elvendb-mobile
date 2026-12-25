@@ -722,7 +722,11 @@ Future<DateTime?> pickDay(
   (context) => Center(
     child: ShadCalendar(
       // The sheet is its frame: no box of its own inside it.
-      decoration: const ShadDecoration(border: ShadBorder.none),
+      // "No border" is read by the kit as "use your own", so the box is
+      // drawn in nothing instead.
+      decoration: ShadDecoration(
+        border: ShadBorder.all(color: const Color(0x00000000), width: 0),
+      ),
       selected: initial,
       initialMonth: initial,
       fromMonth: first,

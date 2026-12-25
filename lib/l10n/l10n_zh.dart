@@ -2450,22 +2450,11 @@ class SZh extends S {
   String get aboutSignedInAs => '当前账号';
 
   @override
-  String get aboutServer => '服务器';
-
-  @override
   String get aboutCopyVersion => '复制版本号';
-
-  @override
-  String get aboutLicences => '开源许可';
 
   @override
   String aboutPackages(int n) {
     return '$n 个软件包';
-  }
-
-  @override
-  String aboutLicenceCount(int n) {
-    return '$n 份许可';
   }
 
   @override

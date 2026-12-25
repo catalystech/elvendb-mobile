@@ -1949,19 +1949,9 @@
   },
   "aboutConnection": "Connection",
   "aboutSignedInAs": "Signed in as",
-  "aboutServer": "Server",
   "aboutCopyVersion": "Copy version",
-  "aboutLicences": "Open-source licences",
   "aboutPackages": "{n, plural, =1{1 package} other{{n} packages}}",
   "@aboutPackages": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "aboutLicenceCount": "{n, plural, =1{1 licence} other{{n} licences}}",
-  "@aboutLicenceCount": {
     "placeholders": {
       "n": {
         "type": "int"

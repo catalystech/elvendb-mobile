@@ -4204,35 +4204,17 @@ abstract class S {
   /// **'Signed in as'**
   String get aboutSignedInAs;
 
-  /// No description provided for @aboutServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Server'**
-  String get aboutServer;
-
   /// No description provided for @aboutCopyVersion.
   ///
   /// In en, this message translates to:
   /// **'Copy version'**
   String get aboutCopyVersion;
 
-  /// No description provided for @aboutLicences.
-  ///
-  /// In en, this message translates to:
-  /// **'Open-source licences'**
-  String get aboutLicences;
-
   /// No description provided for @aboutPackages.
   ///
   /// In en, this message translates to:
   /// **'{n, plural, =1{1 package} other{{n} packages}}'**
   String aboutPackages(int n);
-
-  /// No description provided for @aboutLicenceCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =1{1 licence} other{{n} licences}}'**
-  String aboutLicenceCount(int n);
 
   /// No description provided for @aboutSearchPackages.
   ///
