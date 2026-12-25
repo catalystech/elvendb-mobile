@@ -26,9 +26,15 @@ class FxFaces {
   }
 
   /// The column of the companies' table that names the person who
-  /// stands for a company: the one that links to the people's table.
-  /// With none, or more than one that might be it, there is no telling.
+  /// stands for a company: the app's `owner`, which points to a person.
+  /// In a workspace that has not bound it, the one column that links to
+  /// the people's table; with none, or more than one that might be it,
+  /// there is no telling.
   static String? keyPerson(DBTable firms, String peopleTableId) {
+    final owner = Fx.col(Fx.entities, 'owner');
+    if (owner != null && firms.columns.any((c) => c.key == owner)) {
+      return owner;
+    }
     final links = [
       for (final c in firms.columns)
         if (c is ColumnRelationship && c.relatedTable == peopleTableId) c.key,
