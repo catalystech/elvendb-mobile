@@ -2596,4 +2596,67 @@ class SEn extends S {
 
   @override
   String get aiGeniusShort => 'Genius';
+
+  @override
+  String get aboutMobile => 'Mobile';
+
+  @override
+  String get aboutBlurb =>
+      'The companion to ElvenDB on the desktop. Look things up, act on what is waiting for you, and capture on the go.';
+
+  @override
+  String get aboutInstalled => 'Installed';
+
+  @override
+  String aboutWorksWith(String release) {
+    return 'Works with desktop $release';
+  }
+
+  @override
+  String get aboutConnection => 'Connection';
+
+  @override
+  String get aboutSignedInAs => 'Signed in as';
+
+  @override
+  String get aboutServer => 'Server';
+
+  @override
+  String get aboutCopyVersion => 'Copy version';
+
+  @override
+  String get aboutLicences => 'Open-source licences';
+
+  @override
+  String aboutPackages(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n packages',
+      one: '1 package',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aboutLicenceCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n licences',
+      one: '1 licence',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutSearchPackages => 'Search packages';
+
+  @override
+  String aboutCopyright(String start, String end) {
+    return 'Copyright © $start - $end Ningbo Catalyst Tech Co. Ltd';
+  }
+
+  @override
+  String get aboutRights => 'All rights reserved';
 }

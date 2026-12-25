@@ -22,6 +22,7 @@ import 'package:elvendb/dev/demo_hr.dart';
 import 'package:elvendb/dev/demo_inbox.dart';
 import 'package:elvendb/dev/demo_lists.dart';
 import 'package:elvendb/l10n/l10n.dart';
+import 'package:elvendb/me/about_page.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
 import 'package:elvendb/ui/theme.dart';
@@ -313,6 +314,7 @@ class MePage extends StatelessWidget {
             icon: Iconsax.info_circle_outline,
             title: s.aboutElven,
             value: Environment.mobile,
+            onTap: () => AboutPage.open(context),
           ),
           _Row(
             icon: Iconsax.logout_outline,
