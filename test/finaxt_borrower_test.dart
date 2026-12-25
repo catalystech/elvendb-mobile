@@ -1027,4 +1027,10 @@ void main() {
       expect(find.text('林晓'), findsWidgets);
     });
   });
+
+  test('with no prefix for its numbers a workspace adds no account', () {
+    expect(BorrowerForms.numbered(null), isFalse);
+    expect(BorrowerForms.numbered('  '), isFalse);
+    expect(BorrowerForms.numbered('402'), isTrue);
+  });
 }

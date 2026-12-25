@@ -195,4 +195,24 @@ void main() {
       expect(find.widgetWithText(DeckButton, '终止'), findsOneWidget);
     });
   });
+
+  test('a loan ended before it was paid out owes nothing', () {
+    Loan loan(String status, {int? paid, bool? disbursed, DateTime? due}) =>
+        Loan(
+          id: 'x',
+          borrower: 'A',
+          status: status,
+          principal: 30000,
+          amount: 34800,
+          paid: paid,
+          disbursed: disbursed,
+          due: due,
+        );
+    expect(loan('terminated').neverOut, isTrue);
+    expect(loan('terminated').figure, 30000);
+    expect(loan('terminated', disbursed: true).neverOut, isFalse);
+    expect(loan('terminated', due: DateTime(2026, 1, 5)).neverOut, isFalse);
+    expect(loan('terminated', paid: 2900, disbursed: false).neverOut, isFalse);
+    expect(loan('ongoing').neverOut, isFalse);
+  });
 }

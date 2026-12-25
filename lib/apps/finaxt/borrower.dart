@@ -740,9 +740,10 @@ class BorrowerWire {
   /// A number no account has yet, as the desktop finds one
   /// (lib/apps/finaxt/module.dart 166-184): the workspace's prefix, and
   /// the server asked whether the number is taken. A workspace with no
-  /// prefix gives its accounts ordinary ids.
+  /// prefix gets no account: the desktop gives it one first.
   Future<String> accountNumber(DBTable accounts, String? prefix) async {
-    if (prefix == null) return ID.unique();
+    if (!BorrowerForms.numbered(prefix)) throw StateError('no prefix');
+    prefix = prefix!.trim();
     return FinaxtAccountNumberGenerator(
       institutionPrefix: prefix,
     ).generateUnique(
@@ -770,10 +771,26 @@ class BorrowerForms {
 
   /// Whether this person may add a borrower at all: an account, and a
   /// person or a company to hold it.
+  // An account's number starts with the workspace's prefix, which the
+  // desktop gives it. Without one no account is made, as on the desktop.
   static bool get canAdd => kDemo
       ? !DemoHr.limited
-      : Fx.adds(Fx.accounts) &&
+      : numbered(_prefix) &&
+            Fx.adds(Fx.accounts) &&
             (Fx.adds(Fx.individuals) || Fx.adds(Fx.entities));
+
+  static String? get _prefix {
+    try {
+      return Core.instance.central.container.iuid;
+    } catch (_) {
+      // No workspace is open.
+      return null;
+    }
+  }
+
+  /// Whether [prefix] is one an account's number can start with.
+  static bool numbered(String? prefix) =>
+      prefix != null && prefix.trim().isNotEmpty;
 
   /// A name for a record not saved yet.
   static String newId() => ID.unique();

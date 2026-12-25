@@ -553,7 +553,7 @@ class _Owed extends StatelessWidget {
     final now = fxNow();
     final days = loan.daysLate(now);
     final due = loan.due;
-    final waiting = loan.waiting;
+    final waiting = loan.unowed;
     // A date already gone by is not the next one.
     final past =
         due != null && due.isBefore(DateTime(now.year, now.month, now.day));

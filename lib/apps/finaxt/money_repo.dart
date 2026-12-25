@@ -95,6 +95,7 @@ class Loan {
     this.vault = '',
     this.vaultId,
     this.issued,
+    this.disbursed,
     this.due,
     this.updated,
     this.nextId,
@@ -151,6 +152,9 @@ class Loan {
   final String? vaultId;
   final DateTime? issued;
 
+  /// Whether the money went out; null where that is not shown.
+  final bool? disbursed;
+
   /// When the loan's next money is due.
   final DateTime? due;
   final DateTime? updated;
@@ -169,9 +173,19 @@ class Loan {
   bool get waiting =>
       status == 'incomplete' || status == 'pending' || status == 'approved';
 
+  /// Ended before any money went out: terminated or turned down with
+  /// nothing paid out and nothing paid back, so nothing is owed on it.
+  bool get neverOut =>
+      (status == 'terminated' || status == 'rejected') &&
+      (paid ?? 0) == 0 &&
+      (disbursed == false || (disbursed == null && due == null));
+
+  /// Nothing is owed: it waits, or ended before it was paid out.
+  bool get unowed => waiting || neverOut;
+
   /// The sum a list shows for the loan: what is being asked for while
   /// it waits, what is still owed once it has been paid out.
-  int? get figure => waiting ? principal ?? amount : balance;
+  int? get figure => unowed ? principal ?? amount : balance;
 
   LoanList? tier(DateTime now) => FxCalc.tier(status, due, now);
 
@@ -1275,6 +1289,10 @@ class MoneyRepo {
       vault: FxData.text(_cell<Object>(FxData.map(fund), Fx.funds, 'name')),
       vaultId: FxData.id(fund),
       issued: FxCalc.wall(cell('dateIssued')),
+      disbursed: switch (cell('disbursed')) {
+        final bool b => b,
+        _ => null,
+      },
       due: FxCalc.wall(cell('dueDate')),
       updated: FxCalc.instant(r.$updatedAt),
       nextId: FxData.id(d[FxData.l('nextPayment')]),
