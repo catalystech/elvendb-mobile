@@ -52,8 +52,6 @@ void main() {
         'approved',
         'ongoing',
         'overdue',
-        // The desktop offers it for a loan paid off, too.
-        'cleared',
         '',
       ]) {
         expect(
@@ -67,7 +65,13 @@ void main() {
           reason: status,
         );
       }
-      for (final status in const ['terminated', 'rejected', 'archived']) {
+      for (final status in const [
+        'terminated',
+        'rejected',
+        'archived',
+        // Paid off: nothing is left to end.
+        'cleared',
+      ]) {
         expect(
           FxPay.mayTerminate(status: status, terminator: true),
           isFalse,
@@ -86,7 +90,7 @@ void main() {
   group('the loan is read again first', () {
     test('and says whether to go ahead', () {
       expect(LoanActions.endGuard('ongoing', terminator: true), isNull);
-      expect(LoanActions.endGuard('cleared', terminator: true), isNull);
+      expect(LoanActions.endGuard('cleared', terminator: true), EndState.moved);
       expect(
         LoanActions.endGuard('terminated', terminator: true),
         EndState.already,
@@ -214,5 +218,28 @@ void main() {
     expect(loan('terminated', due: DateTime(2026, 1, 5)).neverOut, isFalse);
     expect(loan('terminated', paid: 2900, disbursed: false).neverOut, isFalse);
     expect(loan('ongoing').neverOut, isFalse);
+  });
+
+  test('the server ends a loan, and an old one is told apart', () {
+    expect(FxPay.endBody(installId: 'i', loanId: 'l', dbId: 'd'), {
+      'mode': 'terminate',
+      'appInstallId': 'i',
+      'loanId': 'l',
+      'dbId': 'd',
+    });
+    FxReply no(String code) => FxReply(ok: false, code: code);
+    expect(FxPay.endOf(const FxReply(ok: true)), 'done');
+    expect(FxPay.endOf(no('already_terminated')), 'already');
+    expect(FxPay.endOf(no('loan_cleared')), 'moved');
+    expect(FxPay.endOf(no('loan_closed')), 'moved');
+    expect(FxPay.endOf(no('not_allowed')), 'denied');
+    expect(FxPay.endOf(no('bad_mode')), 'old');
+    expect(FxPay.endOf(no('no_status')), 'refused');
+    expect(FxPay.endOf(null), isNull);
+  });
+
+  test('a loan paid off is not offered to be terminated', () {
+    expect(FxPay.mayTerminate(status: 'cleared', terminator: true), isFalse);
+    expect(FxPay.mayTerminate(status: 'ongoing', terminator: true), isTrue);
   });
 }

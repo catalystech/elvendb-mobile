@@ -517,7 +517,40 @@ class FxPay {
   static bool mayTerminate({
     required String status,
     required bool terminator,
-  }) => terminator && !ended.contains(status);
+  }) => terminator && !closed(status);
+
+  /// Nothing is left to end: it has ended, or is paid off.
+  static bool closed(String status) =>
+      status == 'cleared' || ended.contains(status);
+
+  /// What the server is asked to end a loan with: it sets the status,
+  /// clears what was next due and late, and keeps a record. No money
+  /// moves.
+  static Map<String, dynamic> endBody({
+    required String installId,
+    required String loanId,
+    required String dbId,
+  }) => {
+    'mode': 'terminate',
+    'appInstallId': installId,
+    'loanId': loanId,
+    'dbId': dbId,
+  };
+
+  /// What the server's answer to ending a loan comes to: 'done',
+  /// 'already', 'moved', 'denied', 'refused', 'old' for a server that
+  /// does not end loans yet, and null when nobody knows.
+  static String? endOf(FxReply? reply) {
+    if (reply == null) return null;
+    if (reply.ok) return 'done';
+    return switch (reply.code) {
+      'already_terminated' => 'already',
+      'loan_cleared' || 'loan_closed' => 'moved',
+      'not_allowed' || 'wrong_workspace' => 'denied',
+      'bad_mode' => 'old',
+      _ => 'refused',
+    };
+  }
 
   /// What terminating writes: the status alone (actions/loans.dart
   /// 208-212). No money is moved back.

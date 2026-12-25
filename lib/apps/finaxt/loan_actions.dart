@@ -543,7 +543,7 @@ class LoanActions {
   static EndState? endGuard(String status, {required bool terminator}) {
     if (!terminator) return EndState.denied;
     if (status == 'terminated') return EndState.already;
-    if (FxPay.ended.contains(status)) return EndState.moved;
+    if (FxPay.closed(status)) return EndState.moved;
     return null;
   }
 
@@ -582,6 +582,24 @@ class LoanActions {
     }
     final stop = endGuard(now, terminator: Fx.may(Fx.terminate));
     if (stop != null) return stop;
+    // The server ends it where it can: it also clears what was due and
+    // keeps a record. One that cannot yet is given the status alone, as
+    // the desktop does.
+    final said = await _end(loan.id);
+    switch (said) {
+      case 'done':
+        return EndState.done;
+      case 'already':
+        return EndState.already;
+      case 'moved':
+        return EndState.moved;
+      case 'denied':
+        return EndState.denied;
+      case 'refused':
+        return EndState.refused;
+      case null:
+        return _ended(loan.id, status);
+    }
     try {
       await Core.instance.tablesDB
           .updateRow(
@@ -595,10 +613,42 @@ class LoanActions {
     } on AppwriteException catch (e) {
       if (e.code != null) return EndState.refused;
     } catch (_) {}
-    // No answer. It is not sent again: the loan is read once more, and
-    // says.
+    return _ended(loan.id, status);
+  }
+
+  /// Asks the server to end the loan, once; null when no answer came.
+  static Future<String?> _end(String loanId) async {
+    final String installId;
     try {
-      final after = await FxData.loan(loan.id).timeout(_patience);
+      installId = Core.instance.central.getApp(Fx.appId).$id;
+    } catch (_) {
+      return 'old';
+    }
+    try {
+      final res = await Core.instance.functions
+          .createExecution(
+            functionId: Environment.finaxtTransact,
+            body: jsonEncode(
+              FxPay.endBody(
+                installId: installId,
+                loanId: loanId,
+                dbId: Core.instance.db,
+              ),
+            ),
+            xasync: false,
+          )
+          .timeout(_patience);
+      return FxPay.endOf(FxPay.reply(res.responseBody));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// No answer. It is not sent again: the loan is read once more, and
+  /// says.
+  static Future<EndState> _ended(String loanId, String status) async {
+    try {
+      final after = await FxData.loan(loanId).timeout(_patience);
       if (FxData.text(after.data[status]) == 'terminated') {
         return EndState.done;
       }
