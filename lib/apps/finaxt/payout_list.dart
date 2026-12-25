@@ -60,11 +60,17 @@ class PayoutList extends StatelessWidget {
       required bool done,
       Color? lineColor,
     }) {
-      final open = onStep != null && payout.opens(step);
+      // Only a step this person can see through invites a tap: a fee
+      // of zero waits quietly for someone who may waive it.
+      final open = onStep != null && payout.can(step);
       return FlatRow(
         rule: step != PayoutStep.vault,
         onTap: open ? () => onStep!(step) : null,
-        leading: _Mark(icon: icon, done: done, next: step == next),
+        leading: _Mark(
+          icon: icon,
+          done: done,
+          next: step == next && payout.can(step),
+        ),
         trailing: open ? const FlatChevron() : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
