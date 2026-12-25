@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/shared/employees.dart';
+import 'package:elvendb/base/files_repo.dart';
 import 'package:elvendb/dev/demo.dart';
 
 class EmployeePhotos {
@@ -84,16 +85,26 @@ class EmployeePhotos {
     }
     final fetch = fetcher;
     if (fetch == null && kDemo) return _bytes[fileId] = Future.value();
-    final asked = fetch != null
-        ? fetch(fileId)
-        : Core.instance.storage.getFileView(
-            bucketId: Core.instance.bucket,
-            fileId: fileId,
-          );
+    final asked = fetch != null ? fetch(fileId) : _view(fileId);
     return _bytes[fileId] = asked.then<Uint8List?>(
       (b) => b.isEmpty ? null : b,
       onError: (_) => null,
     );
+  }
+
+  /// The picture's bytes. A cell may name the stored file itself, or the
+  /// row that describes it: when the first is not there, the second is
+  /// tried.
+  static Future<Uint8List> _view(String id) async {
+    final storage = Core.instance.storage;
+    final bucket = Core.instance.bucket;
+    try {
+      return await storage.getFileView(bucketId: bucket, fileId: id);
+    } catch (_) {
+      final file = await FilesRepo.byId(id);
+      if (file == null || file.fuid == id) rethrow;
+      return storage.getFileView(bucketId: bucket, fileId: file.fuid);
+    }
   }
 
   static void forget() {

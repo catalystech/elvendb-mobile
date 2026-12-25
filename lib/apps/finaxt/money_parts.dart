@@ -1,6 +1,7 @@
 // The pieces the Money pages share: the day's slab, a borrower's disc,
 // a loan as a row, and how dates, states and lateness are worded.
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/faces.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -356,7 +357,8 @@ class _FacePainter extends CustomPainter {
       old.from != from || old.to != to || old.tall != tall || old.lit != lit;
 }
 
-/// Who a loan is to: a person by their initials, a company by a sign.
+/// Who a loan is to: a person by their picture or initials, a company
+/// by its person's picture or a sign.
 class BorrowerDisc extends StatelessWidget {
   const BorrowerDisc({super.key, required this.loan, this.size = 44});
 
@@ -364,12 +366,60 @@ class BorrowerDisc extends StatelessWidget {
   final double size;
 
   @override
+  Widget build(BuildContext context) => PartyFace(
+    name: loan.borrower,
+    company: loan.company,
+    face: loan.face,
+    firmId: loan.firmId,
+    size: size,
+  );
+}
+
+/// Who money is lent to: a person by their picture or initials, a
+/// company by the picture of the person who stands for it, or a sign.
+class PartyFace extends StatelessWidget {
+  const PartyFace({
+    super.key,
+    required this.name,
+    this.company = false,
+    this.face,
+    this.firmId,
+    this.size = 44,
+  });
+
+  final String name;
+  final bool company;
+
+  /// The person's own picture.
+  final String? face;
+
+  /// The company, whose person's picture is looked up.
+  final String? firmId;
+  final double size;
+
+  @override
   Widget build(BuildContext context) {
-    if (!loan.company) return PersonDisc(name: loan.borrower, size: size);
-    return HueDisc(
+    // A borrower is no employee: never the picture of a namesake.
+    if (!company) {
+      return PersonDisc(
+        name: name,
+        size: size,
+        photo: face,
+        plain: face == null,
+      );
+    }
+    final sign = HueDisc(
       icon: Iconsax.buildings_outline,
-      hue: HueTile.of(loan.borrower, Deck.of(context).isDark),
+      hue: HueTile.of(name, Deck.of(context).isDark),
       size: size,
+    );
+    final firm = firmId;
+    if (firm == null) return sign;
+    return FutureBuilder<String?>(
+      key: ValueKey('firm.face.$firm'),
+      future: FxFaces.firm(firm),
+      builder: (context, snap) =>
+          DiscPhoto(photo: snap.data, size: size, child: sign),
     );
   }
 }

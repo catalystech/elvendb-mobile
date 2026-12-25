@@ -7,6 +7,7 @@ import 'package:appwrite/appwrite.dart' hide Locale;
 import 'package:appwrite/models.dart' hide Locale, Account;
 import 'package:elvendb/apis/central.dart';
 import 'package:elvendb/apis/guarded_tables.dart';
+import 'package:elvendb/apps/finaxt/faces.dart';
 import 'package:elvendb/apps/helpers/permission_resolver.dart';
 import 'package:elvendb/apps/shared/employee_photos.dart';
 import 'package:elvendb/base/files_repo.dart';
@@ -240,6 +241,7 @@ class Core with ChangeNotifier {
     permissionsFailed = false;
     TablesRepo.forget();
     EmployeePhotos.forget();
+    FxFaces.forget();
     FilesRepo.forget();
     ChatBook.forget();
     notifyListeners();

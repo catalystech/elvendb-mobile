@@ -9,6 +9,7 @@ import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/faces.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/loan_draft.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
@@ -33,6 +34,8 @@ class LoanParty {
     required this.name,
     this.line = '',
     this.company = false,
+    this.face,
+    this.firmId,
   });
 
   final String id;
@@ -45,6 +48,10 @@ class LoanParty {
 
   /// A company, not a person.
   final bool company;
+
+  /// The person's picture, and the company whose person's stands for it.
+  final String? face;
+  final String? firmId;
 }
 
 /// What the form is made of in this workspace.
@@ -387,6 +394,8 @@ class LoanForms {
           number,
         ].where((x) => x.isNotEmpty).join(' · '),
         company: person == null && firm != null,
+        face: FxFaces.of(person),
+        firmId: person == null ? FxData.id(firm) : null,
       );
     }
     if (related.$id == Fx.tableOrNull(Fx.employees)?.$id) {
@@ -403,6 +412,7 @@ class LoanForms {
           id: id,
           name: name,
           line: FxData.text(cell(Fx.individuals, 'mobile')),
+          face: FxFaces.of(data),
         );
       }
     }

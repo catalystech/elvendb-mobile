@@ -6,6 +6,7 @@ import 'package:appwrite/appwrite.dart' show Query;
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/faces.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/loan_form.dart';
 import 'package:elvendb/apps/helpers/access.dart';
@@ -71,6 +72,8 @@ class Loan {
     this.account = '',
     this.accountId,
     this.company = false,
+    this.face,
+    this.firmId,
     this.mobile,
     this.principal,
     this.rate,
@@ -111,6 +114,12 @@ class Loan {
 
   /// The borrower is a company, not a person.
   final bool company;
+
+  /// The borrower's picture, when they are a person who has one.
+  final String? face;
+
+  /// The company that borrows, whose person's picture stands for it.
+  final String? firmId;
   final String? mobile;
 
   // Amounts are minor units. A value the role may not read, or the
@@ -1226,6 +1235,8 @@ class MoneyRepo {
       account: accountName,
       accountId: FxData.id(cell('account')),
       company: person == null && firm != null,
+      face: FxFaces.of(person),
+      firmId: person == null ? FxData.id(firm) : null,
       mobile: mobile.isEmpty ? null : mobile,
       principal: FxData.amount(cell('principal')),
       rate: rate is num

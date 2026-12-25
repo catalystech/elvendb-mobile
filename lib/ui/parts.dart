@@ -235,17 +235,40 @@ class PersonDisc extends StatelessWidget {
         ),
       ),
     );
-    final id = plain ? null : photo ?? EmployeePhotos.named(name);
-    if (id == null) return letters;
-    // The initials stay under the picture: they show while it loads and
-    // if it cannot be had.
+    return DiscPhoto(
+      photo: plain ? null : photo ?? EmployeePhotos.named(name),
+      size: size,
+      child: letters,
+    );
+  }
+}
+
+/// A round picture laid over [child], which stays underneath: it shows
+/// while the picture loads, when there is none, and if it cannot be had.
+class DiscPhoto extends StatelessWidget {
+  const DiscPhoto({
+    super.key,
+    required this.photo,
+    required this.size,
+    required this.child,
+  });
+
+  /// The picture's file id.
+  final String? photo;
+  final double size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = photo;
+    if (id == null) return child;
     return SizedBox(
       width: size,
       height: size,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          letters,
+          child,
           FutureBuilder<Uint8List?>(
             key: ValueKey('disc.photo.$id'),
             future: EmployeePhotos.bytes(id),

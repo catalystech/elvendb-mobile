@@ -72,14 +72,13 @@ class PartyDisc extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    if (!party.company) return PersonDisc(name: party.name, size: size);
-    return HueDisc(
-      icon: Iconsax.buildings_outline,
-      hue: HueTile.of(party.name, Deck.of(context).isDark),
-      size: size,
-    );
-  }
+  Widget build(BuildContext context) => PartyFace(
+    name: party.name,
+    company: party.company,
+    face: party.face,
+    firmId: party.firmId,
+    size: size,
+  );
 }
 
 /// Chooses who a loan's [field] names. Null when the person backed
