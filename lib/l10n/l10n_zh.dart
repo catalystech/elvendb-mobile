@@ -3077,4 +3077,222 @@ class SZh extends S {
   String finFormDesktop(String name) {
     return '“$name”只能在桌面端填写，所以这笔贷款需要在桌面端添加。';
   }
+
+  @override
+  String get finMore => '更多';
+
+  @override
+  String get finTerminate => '终止贷款';
+
+  @override
+  String get finTerminateSub => '在账目中结束这笔贷款';
+
+  @override
+  String get finTerminateTitle => '终止这笔贷款？';
+
+  @override
+  String get finTerminateEnds => '贷款在账目中结束，状态变为“已终止”。';
+
+  @override
+  String get finTerminateKeeps => '已发放和已收回的款项不会变动，不会退款，也不会冲回。';
+
+  @override
+  String get finTerminateFinal => '在手机上无法撤销。';
+
+  @override
+  String get finTerminateDo => '终止';
+
+  @override
+  String get finTerminatedTitle => '贷款已终止';
+
+  @override
+  String get finTerminatedNote => '它不会再出现在贷款列表和搜索结果中。在你离开之前，这一页仍可查看。';
+
+  @override
+  String get finTerminateAlreadyTitle => '已被终止';
+
+  @override
+  String get finTerminateAlready => '这笔贷款已被其他人终止，没有做任何更改。';
+
+  @override
+  String get finTerminateMoved => '这笔贷款已被拒绝或归档，无需终止。';
+
+  @override
+  String get finTerminateDeniedTitle => '未终止';
+
+  @override
+  String get finTerminateDenied => '你的角色无权终止贷款。';
+
+  @override
+  String get finTerminateUnsent => '暂时无法核对这笔贷款，因此没有提交。请稍后重试。';
+
+  @override
+  String get finTerminateRefusedTitle => '服务器没有终止这笔贷款';
+
+  @override
+  String get finTerminateRefused => '贷款保持原状。你的角色可能无权修改它。';
+
+  @override
+  String get finTerminateUnknownTitle => '无法确定是否已终止';
+
+  @override
+  String get finTerminateUnknown => '服务器没有回应，重新读取后贷款也没有显示为已终止。请先查看贷款，再决定是否重试。';
+
+  @override
+  String get finNewBorrower => '新建借款人';
+
+  @override
+  String get finNewBorrowerSub => '个人或公司';
+
+  @override
+  String get finNewPerson => '新建人员';
+
+  @override
+  String get finNewPersonSub => '添加不在列表中的人';
+
+  @override
+  String get finKindPerson => '个人';
+
+  @override
+  String get finKindCompany => '公司';
+
+  @override
+  String get finNamelessPerson => '新借款人';
+
+  @override
+  String get finNamelessCompany => '新公司';
+
+  @override
+  String get finPhoto => '照片';
+
+  @override
+  String get finAddPhoto => '添加照片';
+
+  @override
+  String get finChangePhoto => '更换照片';
+
+  @override
+  String get finAddPhotoHint => '点按添加照片';
+
+  @override
+  String get finChangePhotoHint => '点按更换照片';
+
+  @override
+  String get finRemovePhoto => '移除照片';
+
+  @override
+  String get finFirstName => '名';
+
+  @override
+  String get finLastName => '姓';
+
+  @override
+  String get finMobile => '手机号';
+
+  @override
+  String get finGender => '性别';
+
+  @override
+  String get finBirthDate => '出生日期';
+
+  @override
+  String get finIdType => '证件类型';
+
+  @override
+  String get finIdNumber => '证件号码';
+
+  @override
+  String get finAddress => '地址';
+
+  @override
+  String get finCountry => '国家或地区';
+
+  @override
+  String get finCompanyName => '公司名称';
+
+  @override
+  String get finOwner => '负责人';
+
+  @override
+  String get finMoreDetails => '更多信息';
+
+  @override
+  String get finAccountName => '账户名称';
+
+  @override
+  String get finAccountType => '账户类型';
+
+  @override
+  String get finCurrency => '币种';
+
+  @override
+  String get finAccountNote => '贷款会发放到这个账户。保存时会自动生成账号。';
+
+  @override
+  String get finAddBorrower => '添加借款人';
+
+  @override
+  String get finAddPerson => '添加人员';
+
+  @override
+  String get finSaveAccount => '保存账户';
+
+  @override
+  String get finBorrowerAdded => '已添加借款人';
+
+  @override
+  String get finPersonAdded => '已添加人员';
+
+  @override
+  String get finBorrowerRefused => '服务器没有接受这些信息，请检查你填写的内容后重试。';
+
+  @override
+  String get finBorrowerUnknownTitle => '可能没有保存成功';
+
+  @override
+  String finBorrowerUnknown(String name) {
+    return '服务器没有回应，目前也查不到$name。你可以放心再保存一次，不会重复添加。';
+  }
+
+  @override
+  String finHolderSaved(String name) {
+    return '$name已保存，但账户还没有保存。请检查下方的账户信息后再保存一次，$name不会被重复添加。';
+  }
+
+  @override
+  String get finAccountRefused => '服务器没有接受这个账户。';
+
+  @override
+  String get finAccountUnknown => '服务器没有回应，账户是否已保存还不确定。你可以放心再保存一次。';
+
+  @override
+  String get finAccountUnsent => '暂时无法生成账号，请稍后重试。';
+
+  @override
+  String get finLeaveNoAccountTitle => '不保存账户就离开？';
+
+  @override
+  String finLeaveNoAccount(String name) {
+    return '$name已保存，但还没有账户，暂时无法向其放款。之后可以在桌面端为其添加账户。';
+  }
+
+  @override
+  String get finLeaveAnyway => '离开';
+
+  @override
+  String finBorrowerDesktop(String name) {
+    return '“$name”只能在桌面端填写，所以这位借款人需要在桌面端添加。';
+  }
+
+  @override
+  String get finNeedName => '请填写姓名';
+
+  @override
+  String get finNeedCompanyName => '请填写公司名称';
+
+  @override
+  String get finBadEmail => '邮箱地址格式不正确';
+
+  @override
+  String get finBadDay => '请填写完整的日期';
 }

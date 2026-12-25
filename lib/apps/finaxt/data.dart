@@ -505,6 +505,26 @@ class FxPay {
   static bool mayApprove({required String status, required bool approver}) =>
       status == 'pending' && approver;
 
+  /// Loans that have been ended already, or put away: there is nothing
+  /// left to terminate.
+  static const ended = ['terminated', 'rejected', 'archived'];
+
+  /// Whether a loan in [status] is offered to be terminated to someone
+  /// who is, or is not, a [terminator]. The desktop offers it for any
+  /// saved loan to whoever holds the action (actions/loans.dart
+  /// 169-190); the phone leaves out the loans it would change nothing
+  /// for.
+  static bool mayTerminate({
+    required String status,
+    required bool terminator,
+  }) => terminator && !ended.contains(status);
+
+  /// What terminating writes: the status alone (actions/loans.dart
+  /// 208-212). No money is moved back.
+  static Map<String, dynamic> terminated(String statusColumn) => {
+    statusColumn: 'terminated',
+  };
+
   /// The installment a payment goes to: the one the loan names as next
   /// if the server says it is not paid, else the first unpaid one in
   /// order (desktop: actions/payment.dart 95-137). An installment is

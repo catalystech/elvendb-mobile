@@ -417,6 +417,7 @@ class LoanDetail {
     this.canApprove = false,
     this.canEdit = false,
     this.canSubmit = false,
+    this.canTerminate = false,
     this.payout,
   });
 
@@ -451,6 +452,9 @@ class LoanDetail {
   /// This person may send the loan for approval: it is incomplete, and
   /// theirs to change.
   final bool canSubmit;
+
+  /// This person may terminate the loan, as it stands.
+  final bool canTerminate;
 
   /// What paying the loan out still needs; null for a loan that is not
   /// approved and waiting for its money.
@@ -1010,6 +1014,13 @@ class MoneyRepo {
         );
     final canSubmit =
         canEdit && loan.status == 'incomplete' && _writes(table, 'status');
+    final canTerminate =
+        table != null &&
+        _writes(table, 'status') &&
+        FxPay.mayTerminate(
+          status: loan.status,
+          terminator: Fx.may(Fx.terminate),
+        );
     try {
       final rows = await FxData.schedule(id);
       final steps = [for (final r in rows) _step(r)];
@@ -1029,6 +1040,7 @@ class MoneyRepo {
         canApprove: canApprove,
         canEdit: canEdit,
         canSubmit: canSubmit,
+        canTerminate: canTerminate,
         payout: payout,
       );
     } catch (_) {
@@ -1039,6 +1051,7 @@ class MoneyRepo {
         canApprove: canApprove,
         canEdit: canEdit,
         canSubmit: canSubmit,
+        canTerminate: canTerminate,
         payout: payout,
       );
     }

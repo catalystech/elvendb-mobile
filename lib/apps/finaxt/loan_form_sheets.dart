@@ -4,6 +4,7 @@
 // before a loan is sent for approval.
 import 'dart:async';
 
+import 'package:elvendb/apps/finaxt/borrower_page.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/loan_draft.dart';
 import 'package:elvendb/apps/finaxt/loan_form.dart';
@@ -81,8 +82,19 @@ class PartyDisc extends StatelessWidget {
   );
 }
 
+/// A way to add someone who is not on the list a picker shows.
+class PartyAdd {
+  const PartyAdd({required this.title, required this.sub, required this.open});
+
+  final String title;
+  final String sub;
+
+  /// Opens the page that adds them; gives whoever was added.
+  final Future<LoanParty?> Function(BuildContext context) open;
+}
+
 /// Chooses who a loan's [field] names. Null when the person backed
-/// out.
+/// out. Whoever may add a borrower can do it from the list of them.
 Future<LoanParty?> pickParty(
   BuildContext context, {
   required LoanDesk desk,
@@ -90,33 +102,60 @@ Future<LoanParty?> pickParty(
   required String field,
   required String title,
   String? chosen,
+}) {
+  final s = S.of(context);
+  final account = field == LoanKey.account;
+  return pickAmong(
+    context,
+    title: title,
+    hint: account ? s.finSearchAccounts : s.finSearchPeople,
+    find: (text) => desk.parties(spec, field, text),
+    chosen: chosen,
+    add: account && desk.addsBorrowers
+        ? PartyAdd(
+            title: s.finNewBorrower,
+            sub: s.finNewBorrowerSub,
+            open: openNewBorrower,
+          )
+        : null,
+  );
+}
+
+/// Chooses one of the people [find] gives for what is typed.
+Future<LoanParty?> pickAmong(
+  BuildContext context, {
+  required String title,
+  required String hint,
+  required Future<List<LoanParty>> Function(String text) find,
+  String? chosen,
+  PartyAdd? add,
 }) => Navigator.of(context).push<LoanParty>(
   deckRoute(
     fullscreenDialog: true,
     builder: (_) => _PartyPicker(
-      desk: desk,
-      spec: spec,
-      field: field,
       title: title,
+      hint: hint,
+      find: find,
       chosen: chosen,
+      add: add,
     ),
   ),
 );
 
 class _PartyPicker extends StatefulWidget {
   const _PartyPicker({
-    required this.desk,
-    required this.spec,
-    required this.field,
     required this.title,
+    required this.hint,
+    required this.find,
     this.chosen,
+    this.add,
   });
 
-  final LoanDesk desk;
-  final LoanSpec spec;
-  final String field;
   final String title;
+  final String hint;
+  final Future<List<LoanParty>> Function(String text) find;
   final String? chosen;
+  final PartyAdd? add;
 
   @override
   State<_PartyPicker> createState() => _PartyPickerState();
@@ -152,7 +191,7 @@ class _PartyPickerState extends State<_PartyPicker> {
     final asked = ++_asked;
     setState(() => _busy = true);
     try {
-      final got = await widget.desk.parties(widget.spec, widget.field, _text);
+      final got = await widget.find(_text);
       // An answer to an older search is dropped.
       if (!mounted || asked != _asked) return;
       setState(() {
@@ -169,11 +208,19 @@ class _PartyPickerState extends State<_PartyPicker> {
     }
   }
 
+  /// Adds someone new, who is then the one chosen.
+  Future<void> _new() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final made = await widget.add!.open(context);
+    if (made != null && mounted) Navigator.of(context).pop(made);
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     final s = S.of(context);
     final found = _found;
+    final add = widget.add;
     final Widget body;
     if (found == null) {
       body = _failed
@@ -189,18 +236,31 @@ class _PartyPickerState extends State<_PartyPicker> {
               child: BoneRows(count: 8, disc: true),
             );
     } else if (found.isEmpty) {
-      body = DeckEmpty(
+      final none = DeckEmpty(
         icon: Iconsax.search_normal_1_outline,
         title: s.noMatches,
         top: 56,
       );
+      body = add == null
+          ? none
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                  child: _AddRow(add: add, onTap: _new),
+                ),
+                Expanded(child: none),
+              ],
+            );
     } else {
+      final lead = add == null ? 0 : 1;
       body = ListView.builder(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
-        itemCount: found.length,
+        itemCount: found.length + lead,
         itemBuilder: (context, i) {
-          final party = found[i];
+          if (i < lead) return _AddRow(add: add!, onTap: _new);
+          final party = found[i - lead];
           final on = party.id == widget.chosen;
           return Semantics(
             button: true,
@@ -285,15 +345,81 @@ class _PartyPickerState extends State<_PartyPicker> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: DeckSearch(
-                hint: widget.field == LoanKey.account
-                    ? s.finSearchAccounts
-                    : s.finSearchPeople,
+                hint: widget.hint,
                 busy: _busy && found != null,
                 onChanged: _typed,
               ),
             ),
             Expanded(child: body),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The first row of a list of people: the way to add one who is not
+/// on it.
+class _AddRow extends StatelessWidget {
+  const _AddRow({required this.add, required this.onTap});
+
+  final PartyAdd add;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    return Semantics(
+      button: true,
+      child: Tap(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: d.accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Iconsax.add_outline,
+                  size: 22,
+                  color: d.onAccentSoft,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      add.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DeckText.strong(
+                        d,
+                      ).copyWith(fontSize: 16, height: 1.3, color: d.accent),
+                    ),
+                    Text(
+                      add.sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DeckText.small(d),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(Iconsax.arrow_right_3_outline, size: 18, color: d.muted),
+            ],
+          ),
         ),
       ),
     );
@@ -503,6 +629,7 @@ Future<bool> saveUnknown(
   BuildContext context, {
   required String words,
   required String check,
+  String? title,
 }) async {
   final go = await deckSheet<bool>(
     context,
@@ -521,7 +648,7 @@ Future<bool> saveUnknown(
             Semantics(
               header: true,
               child: Text(
-                s.finSaveUnknownTitle,
+                title ?? s.finSaveUnknownTitle,
                 style: DeckText.title(d).copyWith(fontSize: 20),
               ),
             ),

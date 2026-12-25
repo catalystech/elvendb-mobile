@@ -8,6 +8,7 @@ import 'package:elvendb/apps/finaxt/loan_form.dart';
 import 'package:elvendb/apps/finaxt/loan_form_page.dart';
 import 'package:elvendb/apps/finaxt/loan_form_sheets.dart';
 import 'package:elvendb/apps/finaxt/loan_actions.dart';
+import 'package:elvendb/apps/finaxt/loan_end.dart';
 import 'package:elvendb/apps/finaxt/loan_sheets.dart';
 import 'package:elvendb/apps/finaxt/payout_list.dart';
 import 'package:elvendb/apps/finaxt/payout_sheets.dart';
@@ -170,6 +171,21 @@ class _LoanPageState extends State<LoanPage> {
     if (loan == null || _asking) return;
     _asking = true;
     await openEditLoan(context, loan.id);
+    _asking = false;
+  }
+
+  /// What else can be done to the loan: for now, terminating it. The
+  /// sheet says how that ended; the loan is read again by _moved.
+  Future<void> _more() async {
+    final loan = _loan;
+    if (loan == null || _asking) return;
+    _asking = true;
+    final chosen = await loanMore(context, loan);
+    if (chosen == LoanMore.terminate && mounted) {
+      final ended = await terminateLoan(context, loan);
+      // A refusal made no write; the loan is read again all the same.
+      if (ended == EndState.denied || ended == EndState.moved) _moved();
+    }
     _asking = false;
   }
 
@@ -460,6 +476,16 @@ class _LoanPageState extends State<LoanPage> {
                     label: s.edit,
                     onPressed: _edit,
                     child: Icon(Iconsax.edit_2_outline, size: 20, color: d.ink),
+                  ),
+                ],
+                // What is done rarely, and cannot be taken back, is one
+                // step further away.
+                if (detail != null && detail.canTerminate && !_stale) ...[
+                  const SizedBox(width: 10),
+                  RoundAction(
+                    label: s.finMore,
+                    onPressed: _more,
+                    child: Icon(Iconsax.more_outline, size: 20, color: d.ink),
                   ),
                 ],
               ],

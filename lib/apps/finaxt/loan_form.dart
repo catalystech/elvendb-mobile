@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/finaxt/borrower.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/faces.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
@@ -337,6 +338,12 @@ class LoanForms {
     if (kDemo) return Demo.read(() => DemoFinaxt.parties(field, text));
     final related = _related(spec, field);
     if (related == null) throw StateError('not linked');
+    return among(related, text);
+  }
+
+  /// The records of [related] to choose from, narrowed by [text], each
+  /// as someone to show.
+  static Future<List<LoanParty>> among(DBTable related, String text) async {
     final q = text.trim();
     final List<aw.Row> rows;
     if (q.isEmpty) {
@@ -783,6 +790,10 @@ class LoanDesk {
   LoanSpec spec() => LoanForms.spec();
 
   String newId() => LoanForms.newId();
+
+  /// Whether a borrower who is not on the list yet can be added from
+  /// the form.
+  bool get addsBorrowers => BorrowerForms.canAdd;
 
   Future<LoanParty?> me(LoanSpec spec) => LoanForms.me(spec);
 

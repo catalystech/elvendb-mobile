@@ -5367,6 +5367,426 @@ abstract class S {
   /// In en, this message translates to:
   /// **'{name} can only be filled in on the desktop, so this loan has to be added there.'**
   String finFormDesktop(String name);
+
+  /// No description provided for @finMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get finMore;
+
+  /// No description provided for @finTerminate.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminate loan'**
+  String get finTerminate;
+
+  /// No description provided for @finTerminateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'End it in the books'**
+  String get finTerminateSub;
+
+  /// No description provided for @finTerminateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminate this loan?'**
+  String get finTerminateTitle;
+
+  /// No description provided for @finTerminateEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'It ends the loan in the books: its status becomes Terminated.'**
+  String get finTerminateEnds;
+
+  /// No description provided for @finTerminateKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Money already paid out or collected is not moved. Nothing is refunded or reversed.'**
+  String get finTerminateKeeps;
+
+  /// No description provided for @finTerminateFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be undone from the phone.'**
+  String get finTerminateFinal;
+
+  /// No description provided for @finTerminateDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminate'**
+  String get finTerminateDo;
+
+  /// No description provided for @finTerminatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan terminated'**
+  String get finTerminatedTitle;
+
+  /// No description provided for @finTerminatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer appears in the lists of loans or in search. This page stays open until you leave it.'**
+  String get finTerminatedNote;
+
+  /// No description provided for @finTerminateAlreadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already terminated'**
+  String get finTerminateAlreadyTitle;
+
+  /// No description provided for @finTerminateAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else terminated this loan first. Nothing was changed.'**
+  String get finTerminateAlready;
+
+  /// No description provided for @finTerminateMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'It has been rejected or archived since, so there is nothing to terminate.'**
+  String get finTerminateMoved;
+
+  /// No description provided for @finTerminateDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not terminated'**
+  String get finTerminateDeniedTitle;
+
+  /// No description provided for @finTerminateDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role may not terminate loans.'**
+  String get finTerminateDenied;
+
+  /// No description provided for @finTerminateUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan could not be checked just now, so nothing was sent. Try again in a moment.'**
+  String get finTerminateUnsent;
+
+  /// No description provided for @finTerminateRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not terminate it'**
+  String get finTerminateRefusedTitle;
+
+  /// No description provided for @finTerminateRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan is as it was. Your role may not be allowed to change it.'**
+  String get finTerminateRefused;
+
+  /// No description provided for @finTerminateUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known whether it was terminated'**
+  String get finTerminateUnknownTitle;
+
+  /// No description provided for @finTerminateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back, and the loan read again does not say it is terminated. Check the loan before trying again.'**
+  String get finTerminateUnknown;
+
+  /// No description provided for @finNewBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'New borrower'**
+  String get finNewBorrower;
+
+  /// No description provided for @finNewBorrowerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A person or a company'**
+  String get finNewBorrowerSub;
+
+  /// No description provided for @finNewPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'New person'**
+  String get finNewPerson;
+
+  /// No description provided for @finNewPersonSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who is not on the list yet'**
+  String get finNewPersonSub;
+
+  /// No description provided for @finKindPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get finKindPerson;
+
+  /// No description provided for @finKindCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get finKindCompany;
+
+  /// No description provided for @finNamelessPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'New person'**
+  String get finNamelessPerson;
+
+  /// No description provided for @finNamelessCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'New company'**
+  String get finNamelessCompany;
+
+  /// No description provided for @finPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get finPhoto;
+
+  /// No description provided for @finAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get finAddPhoto;
+
+  /// No description provided for @finChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get finChangePhoto;
+
+  /// No description provided for @finAddPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add a photo'**
+  String get finAddPhotoHint;
+
+  /// No description provided for @finChangePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change the photo'**
+  String get finChangePhotoHint;
+
+  /// No description provided for @finRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get finRemovePhoto;
+
+  /// No description provided for @finFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get finFirstName;
+
+  /// No description provided for @finLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get finLastName;
+
+  /// No description provided for @finMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get finMobile;
+
+  /// No description provided for @finGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get finGender;
+
+  /// No description provided for @finBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get finBirthDate;
+
+  /// No description provided for @finIdType.
+  ///
+  /// In en, this message translates to:
+  /// **'ID type'**
+  String get finIdType;
+
+  /// No description provided for @finIdNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'ID number'**
+  String get finIdNumber;
+
+  /// No description provided for @finAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get finAddress;
+
+  /// No description provided for @finCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get finCountry;
+
+  /// No description provided for @finCompanyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Company name'**
+  String get finCompanyName;
+
+  /// No description provided for @finOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get finOwner;
+
+  /// No description provided for @finMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get finMoreDetails;
+
+  /// No description provided for @finAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get finAccountName;
+
+  /// No description provided for @finAccountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get finAccountType;
+
+  /// No description provided for @finCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get finCurrency;
+
+  /// No description provided for @finAccountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans are made to this account. It gets its number when it is saved.'**
+  String get finAccountNote;
+
+  /// No description provided for @finAddBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Add borrower'**
+  String get finAddBorrower;
+
+  /// No description provided for @finAddPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get finAddPerson;
+
+  /// No description provided for @finSaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save account'**
+  String get finSaveAccount;
+
+  /// No description provided for @finBorrowerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrower added'**
+  String get finBorrowerAdded;
+
+  /// No description provided for @finPersonAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Person added'**
+  String get finPersonAdded;
+
+  /// No description provided for @finBorrowerRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not take this. Check what you entered and try again.'**
+  String get finBorrowerRefused;
+
+  /// No description provided for @finBorrowerUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It may not have been saved'**
+  String get finBorrowerUnknownTitle;
+
+  /// No description provided for @finBorrowerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back, and {name} could not be found just now. Saving again is safe: nobody is added twice.'**
+  String finBorrowerUnknown(String name);
+
+  /// No description provided for @finHolderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is saved, but the account is not yet. Check the account below and save again. {name} will not be added twice.'**
+  String finHolderSaved(String name);
+
+  /// No description provided for @finAccountRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not take the account.'**
+  String get finAccountRefused;
+
+  /// No description provided for @finAccountUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back about the account. Saving again is safe.'**
+  String get finAccountUnknown;
+
+  /// No description provided for @finAccountUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'A number for the account could not be found just now. Try again in a moment.'**
+  String get finAccountUnsent;
+
+  /// No description provided for @finLeaveNoAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without an account?'**
+  String get finLeaveNoAccountTitle;
+
+  /// No description provided for @finLeaveNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is saved but has no account, so cannot be lent to yet. An account can be added for them on the desktop.'**
+  String finLeaveNoAccount(String name);
+
+  /// No description provided for @finLeaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get finLeaveAnyway;
+
+  /// No description provided for @finBorrowerDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can only be filled in on the desktop, so this borrower has to be added there.'**
+  String finBorrowerDesktop(String name);
+
+  /// No description provided for @finNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get finNeedName;
+
+  /// No description provided for @finNeedCompanyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the company\'s name'**
+  String get finNeedCompanyName;
+
+  /// No description provided for @finBadEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not look like an email address'**
+  String get finBadEmail;
+
+  /// No description provided for @finBadDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the whole date'**
+  String get finBadDay;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

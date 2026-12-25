@@ -3306,4 +3306,234 @@ class SEn extends S {
   String finFormDesktop(String name) {
     return '$name can only be filled in on the desktop, so this loan has to be added there.';
   }
+
+  @override
+  String get finMore => 'More';
+
+  @override
+  String get finTerminate => 'Terminate loan';
+
+  @override
+  String get finTerminateSub => 'End it in the books';
+
+  @override
+  String get finTerminateTitle => 'Terminate this loan?';
+
+  @override
+  String get finTerminateEnds =>
+      'It ends the loan in the books: its status becomes Terminated.';
+
+  @override
+  String get finTerminateKeeps =>
+      'Money already paid out or collected is not moved. Nothing is refunded or reversed.';
+
+  @override
+  String get finTerminateFinal => 'It cannot be undone from the phone.';
+
+  @override
+  String get finTerminateDo => 'Terminate';
+
+  @override
+  String get finTerminatedTitle => 'Loan terminated';
+
+  @override
+  String get finTerminatedNote =>
+      'It no longer appears in the lists of loans or in search. This page stays open until you leave it.';
+
+  @override
+  String get finTerminateAlreadyTitle => 'Already terminated';
+
+  @override
+  String get finTerminateAlready =>
+      'Someone else terminated this loan first. Nothing was changed.';
+
+  @override
+  String get finTerminateMoved =>
+      'It has been rejected or archived since, so there is nothing to terminate.';
+
+  @override
+  String get finTerminateDeniedTitle => 'Not terminated';
+
+  @override
+  String get finTerminateDenied => 'Your role may not terminate loans.';
+
+  @override
+  String get finTerminateUnsent =>
+      'The loan could not be checked just now, so nothing was sent. Try again in a moment.';
+
+  @override
+  String get finTerminateRefusedTitle => 'The server did not terminate it';
+
+  @override
+  String get finTerminateRefused =>
+      'The loan is as it was. Your role may not be allowed to change it.';
+
+  @override
+  String get finTerminateUnknownTitle => 'Not known whether it was terminated';
+
+  @override
+  String get finTerminateUnknown =>
+      'No answer came back, and the loan read again does not say it is terminated. Check the loan before trying again.';
+
+  @override
+  String get finNewBorrower => 'New borrower';
+
+  @override
+  String get finNewBorrowerSub => 'A person or a company';
+
+  @override
+  String get finNewPerson => 'New person';
+
+  @override
+  String get finNewPersonSub => 'Someone who is not on the list yet';
+
+  @override
+  String get finKindPerson => 'Person';
+
+  @override
+  String get finKindCompany => 'Company';
+
+  @override
+  String get finNamelessPerson => 'New person';
+
+  @override
+  String get finNamelessCompany => 'New company';
+
+  @override
+  String get finPhoto => 'Photo';
+
+  @override
+  String get finAddPhoto => 'Add a photo';
+
+  @override
+  String get finChangePhoto => 'Change photo';
+
+  @override
+  String get finAddPhotoHint => 'Tap to add a photo';
+
+  @override
+  String get finChangePhotoHint => 'Tap to change the photo';
+
+  @override
+  String get finRemovePhoto => 'Remove photo';
+
+  @override
+  String get finFirstName => 'First name';
+
+  @override
+  String get finLastName => 'Last name';
+
+  @override
+  String get finMobile => 'Mobile';
+
+  @override
+  String get finGender => 'Gender';
+
+  @override
+  String get finBirthDate => 'Date of birth';
+
+  @override
+  String get finIdType => 'ID type';
+
+  @override
+  String get finIdNumber => 'ID number';
+
+  @override
+  String get finAddress => 'Address';
+
+  @override
+  String get finCountry => 'Country';
+
+  @override
+  String get finCompanyName => 'Company name';
+
+  @override
+  String get finOwner => 'Owner';
+
+  @override
+  String get finMoreDetails => 'More details';
+
+  @override
+  String get finAccountName => 'Account name';
+
+  @override
+  String get finAccountType => 'Account type';
+
+  @override
+  String get finCurrency => 'Currency';
+
+  @override
+  String get finAccountNote =>
+      'Loans are made to this account. It gets its number when it is saved.';
+
+  @override
+  String get finAddBorrower => 'Add borrower';
+
+  @override
+  String get finAddPerson => 'Add person';
+
+  @override
+  String get finSaveAccount => 'Save account';
+
+  @override
+  String get finBorrowerAdded => 'Borrower added';
+
+  @override
+  String get finPersonAdded => 'Person added';
+
+  @override
+  String get finBorrowerRefused =>
+      'The server did not take this. Check what you entered and try again.';
+
+  @override
+  String get finBorrowerUnknownTitle => 'It may not have been saved';
+
+  @override
+  String finBorrowerUnknown(String name) {
+    return 'No answer came back, and $name could not be found just now. Saving again is safe: nobody is added twice.';
+  }
+
+  @override
+  String finHolderSaved(String name) {
+    return '$name is saved, but the account is not yet. Check the account below and save again. $name will not be added twice.';
+  }
+
+  @override
+  String get finAccountRefused => 'The server did not take the account.';
+
+  @override
+  String get finAccountUnknown =>
+      'No answer came back about the account. Saving again is safe.';
+
+  @override
+  String get finAccountUnsent =>
+      'A number for the account could not be found just now. Try again in a moment.';
+
+  @override
+  String get finLeaveNoAccountTitle => 'Leave without an account?';
+
+  @override
+  String finLeaveNoAccount(String name) {
+    return '$name is saved but has no account, so cannot be lent to yet. An account can be added for them on the desktop.';
+  }
+
+  @override
+  String get finLeaveAnyway => 'Leave';
+
+  @override
+  String finBorrowerDesktop(String name) {
+    return '$name can only be filled in on the desktop, so this borrower has to be added there.';
+  }
+
+  @override
+  String get finNeedName => 'Enter a name';
+
+  @override
+  String get finNeedCompanyName => 'Enter the company\'s name';
+
+  @override
+  String get finBadEmail => 'This does not look like an email address';
+
+  @override
+  String get finBadDay => 'Enter the whole date';
 }
