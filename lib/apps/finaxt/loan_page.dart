@@ -1,9 +1,13 @@
 // A loan: who it is to, what is left and how far along it is, its terms
-// and fees, and every installment of its schedule. Along the bottom,
-// the one thing this person may do to it from the phone: take a
-// repayment, or approve it.
+// and fees, and every installment of its schedule. An approved one
+// leads with what still stands between it and its money. Along the
+// bottom, the one thing this person may do to it next: approve it, take
+// the next step of paying it out, or take a repayment.
+import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/loan_actions.dart';
 import 'package:elvendb/apps/finaxt/loan_sheets.dart';
+import 'package:elvendb/apps/finaxt/payout_list.dart';
+import 'package:elvendb/apps/finaxt/payout_sheets.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/l10n/l10n.dart';
@@ -93,6 +97,49 @@ class _LoanPageState extends State<LoanPage> {
     if (!mounted) return;
     // The loan is read again by _moved, which hears of every attempt.
     if (ended == PayState.done) deckToast(context, s.finPayRecorded);
+    if (ended == PayState.already) deckToast(context, s.finAlreadyDone);
+  }
+
+  /// Opens the sheet for one step of paying the loan out.
+  Future<void> _step(PayoutStep step) async {
+    final detail = _detail;
+    if (detail == null || detail.payout == null || _asking || _stale) return;
+    final s = S.of(context);
+    _asking = true;
+    String? said;
+    switch (step) {
+      case PayoutStep.vault:
+        final ended = await chooseVault(context, detail);
+        said = switch (ended) {
+          VaultState.done => s.finVaultChosen,
+          VaultState.moved => s.finVaultMoved,
+          VaultState.denied => s.finVaultDenied,
+          VaultState.failed => s.finVaultFailed,
+          null => null,
+        };
+        // A refusal made no write; the loan is read again all the same.
+        if (ended == VaultState.denied) _moved();
+      case PayoutStep.processing || PayoutStep.insurance:
+        final ended = await payFee(
+          context,
+          detail,
+          step == PayoutStep.processing
+              ? LoanFee.processing
+              : LoanFee.insurance,
+        );
+        said = switch (ended?.state) {
+          PayState.done => ended!.waived ? s.finFeeWaived : s.finFeeRecorded,
+          PayState.already => s.finAlreadyDone,
+          _ => null,
+        };
+      case PayoutStep.disburse:
+        // Its own sheet says how it ended; only a payout found already
+        // made is said here.
+        final ended = await disburseLoan(context, detail);
+        said = ended == PayState.already ? s.finAlreadyDone : null;
+    }
+    _asking = false;
+    if (said != null && mounted) deckToast(context, said);
   }
 
   Future<void> _approve() async {
@@ -135,6 +182,7 @@ class _LoanPageState extends State<LoanPage> {
       // is on the page is from before, and says so.
       action = MoneyRetry(onRetry: _load);
     } else if (detail != null && !_stale) {
+      final payout = detail.payout;
       if (detail.canApprove) {
         action = DeckButton(
           label: s.approve,
@@ -142,6 +190,26 @@ class _LoanPageState extends State<LoanPage> {
           radius: 20,
           onPressed: _approve,
         );
+      } else if (payout != null) {
+        // One thing at a time: the first step left that this person
+        // can take. Where the next move is someone else's, the page
+        // says whose.
+        final todo = payout.todo;
+        action = todo != null
+            ? DeckButton(
+                label: payoutAction(s, payout, todo),
+                height: 56,
+                radius: 20,
+                onPressed: () => _step(todo),
+              )
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+                child: Text(
+                  payoutWaits(s, payout, payout.left.first),
+                  textAlign: TextAlign.center,
+                  style: DeckText.small(d).copyWith(height: 1.4),
+                ),
+              );
       } else if (detail.canPay && !detail.scheduleFailed) {
         action = detail.current != null
             ? DeckButton(
@@ -190,11 +258,17 @@ class _LoanPageState extends State<LoanPage> {
             );
     } else {
       final lines = loanTerms(context, loan);
+      final payout = detail?.payout;
+      // An approved loan's fees are steps of its payout, said there.
       final fees = [
-        if (loan.processingFee != null)
-          (s.finProcessingFee, loan.processingFee!, loan.processingPaid),
-        if (loan.insurance != null)
-          (s.finInsuranceFee, loan.insurance!, loan.insurancePaid),
+        if (payout != null)
+          ...const <(String, int, bool?)>[]
+        else ...[
+          if (loan.processingFee != null)
+            (s.finProcessingFee, loan.processingFee!, loan.processingPaid),
+          if (loan.insurance != null)
+            (s.finInsuranceFee, loan.insurance!, loan.insurancePaid),
+        ],
       ];
       final facts = [
         if (loan.account.isNotEmpty) (s.account, loan.account),
@@ -263,6 +337,10 @@ class _LoanPageState extends State<LoanPage> {
             ),
             const SizedBox(height: 20),
             _Owed(loan: loan),
+            if (payout != null) ...[
+              DeckSection(s.finPayingOut, trailing: '${payout.basis.done} / 3'),
+              PayoutList(payout: payout, onStep: _stale ? null : _step),
+            ],
             if (lines.isNotEmpty) ...[
               DeckSection(s.finTerms),
               _Lines([for (final (label, value) in lines) _Line(label, value)]),

@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
+import 'package:elvendb/dev/demo_hr.dart';
 import 'package:elvendb/dev/demo_lists.dart';
 import 'package:elvendb/models/db.dart';
 import 'package:elvendb/ui/paged.dart';
@@ -344,7 +345,7 @@ class DemoFinaxt {
   }
 
   /// The loans made up by rule: how many of each kind, and how far
-  /// behind each kind runs. With the fourteen written out they come to
+  /// behind each kind runs. With the fifteen written out they come to
   /// [bookSize].
   static List<_Seed> _grown() {
     // How many, then the fewest and the most days late (below nought:
@@ -366,7 +367,9 @@ class DemoFinaxt {
         out.add(_made(n, late, mine: late != 0));
       }
     }
-    for (var k = 0; k < 9; k++, n++) {
+    // One fewer than the nine there were: the fifteenth written out
+    // below takes its place in the count.
+    for (var k = 0; k < 8; k++, n++) {
       out.add(_made(n, null));
     }
     return out;
@@ -612,7 +615,7 @@ class DemoFinaxt {
       issued: DateTime(2026, 1, 28),
       paidCount: 3,
     ),
-    // Approved, waiting to be paid out.
+    // Approved, waiting to be paid out: no vault yet, neither fee in.
     _Seed(
       id: 'l10',
       last: '林',
@@ -625,9 +628,24 @@ class DemoFinaxt {
       count: 18,
       status: 'approved',
       officer: me,
-      vault: 'v1',
-      processingPaid: true,
       updated: DateTime(2026, 12, 21, 16, 20),
+    ),
+    // The same, with a processing fee of nothing: it can only be
+    // waived.
+    _Seed(
+      id: 'l15',
+      last: '何',
+      first: '建华',
+      account: '周转贷 2204',
+      mobile: '158 0571 6638',
+      principal: 30000,
+      rate: .16,
+      term: 12,
+      count: 12,
+      status: 'approved',
+      officer: me,
+      processing: 0,
+      updated: DateTime(2026, 12, 22, 9, 15),
     ),
     _Seed(
       id: 'l11',
@@ -717,20 +735,54 @@ class DemoFinaxt {
         DemoShelf.two => [for (final v in _vaults) _vault(v.id)],
         DemoShelf.five => [
           for (final v in _vaults) _vault(v.id),
-          ..._more.take(3),
+          for (final v in _more.take(3)) _vault(v.id),
         ],
         DemoShelf.many => [
           for (final v in _vaults) _vault(v.id),
-          ..._more.take(7),
+          for (final v in _more.take(7)) _vault(v.id),
         ],
-        DemoShelf.lots => [for (final v in _vaults) _vault(v.id), ..._more],
+        DemoShelf.lots => [
+          for (final v in _vaults) _vault(v.id),
+          for (final v in _more) _vault(v.id),
+        ],
       },
     );
   }
 
+  /// What a vault is called.
+  static String _name(String id) {
+    for (final v in _more) {
+      if (v.id == id) return v.name;
+    }
+    return _vaults.firstWhere((v) => v.id == id).name;
+  }
+
+  /// What a vault holds now.
+  static int? _held(String id) {
+    if (_cash.containsKey(id)) return _cash[id];
+    for (final v in _more) {
+      if (v.id == id) return v.balance;
+    }
+    return null;
+  }
+
   static Vault _vault(String id) {
     for (final v in _more) {
-      if (v.id == id) return v;
+      if (v.id == id) {
+        // One of the spare vaults that money has since moved through.
+        return !_cash.containsKey(id)
+            ? v
+            : Vault(
+                id: v.id,
+                name: v.name,
+                code: v.code,
+                balance: _cash[id],
+                outstanding: v.outstanding,
+                activeLoans: v.activeLoans,
+                bank: v.bank,
+                accountNumber: v.accountNumber,
+              );
+      }
     }
     final v = _vaults.firstWhere((v) => v.id == id);
     final active = [
@@ -770,7 +822,6 @@ class DemoFinaxt {
         fund: seed.vault,
         opening: FxPay.opening(
           installment: loan.installment,
-          partial: current?.partial ?? false,
           balance: current?.balance,
         ),
         owed: loan.balance,
@@ -784,7 +835,74 @@ class DemoFinaxt {
         addsTransactions: true,
       ),
       canApprove: FxPay.mayApprove(status: loan.status, approver: true),
+      payout: loan.status != 'approved'
+          ? null
+          : Payout(
+              basis: PayoutBasis(
+                status: loan.status,
+                fund: seed.vault,
+                balance: seed.vault == null ? null : _held(seed.vault!),
+                principal: seed.principal,
+                processingFee: seed.processingFee,
+                insurance: seed.insuranceFee,
+                processingPaid: seed.processingPaid,
+                insurancePaid: seed.insurancePaid,
+              ),
+              vault: loan.vault,
+              mayVault: true,
+              mayFee: true,
+              // The plain role takes the steps before the payout, and
+              // leaves waiving and paying out to those who may.
+              mayWaive: !DemoHr.limited,
+              mayDisburse: !DemoHr.limited,
+            ),
     );
+  }
+
+  /// Chooses the vault an approved loan is paid out from; false when
+  /// the loan has moved on, or a fee has already gone into one.
+  static bool chooseVault(String id, String vault) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    if (seed.status != 'approved' ||
+        seed.processingPaid ||
+        seed.insurancePaid) {
+      return false;
+    }
+    seed.vault = vault;
+    seed.updated = fxNow();
+    return true;
+  }
+
+  /// Takes one of an approved loan's fees into its vault, or lets it
+  /// go: a fee waived comes to nothing and moves no money.
+  static void payFee(String id, LoanFee fee, {bool waived = false}) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    if (fee == LoanFee.processing) {
+      if (waived) seed.processingFee = 0;
+      seed.processingPaid = true;
+    } else {
+      if (waived) seed.insuranceFee = 0;
+      seed.insurancePaid = true;
+    }
+    final sum = fee == LoanFee.processing
+        ? seed.processingFee
+        : seed.insuranceFee;
+    final vault = seed.vault;
+    if (vault != null) _cash[vault] = (_held(vault) ?? 0) + sum;
+    seed.updated = fxNow();
+  }
+
+  /// Pays an approved loan out on [date]: the principal leaves its
+  /// vault, the schedule is written, and the loan is being repaid.
+  /// Gives how many installments there are.
+  static int disburse(String id, DateTime date) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    final vault = seed.vault;
+    if (vault != null) _cash[vault] = (_held(vault) ?? 0) - seed.principal;
+    seed.lay(DateTime(date.year, date.month, date.day));
+    seed.status = 'ongoing';
+    seed.updated = fxNow();
+    return seed.legs.length;
   }
 
   /// Every loan waiting to be approved, the latest first.
@@ -816,7 +934,8 @@ class DemoFinaxt {
       left -= take;
     }
     final taken = amount - left;
-    _cash[seed.vault] = (_cash[seed.vault] ?? 0) + taken;
+    final vault = seed.vault;
+    if (vault != null) _cash[vault] = (_held(vault) ?? 0) + taken;
     // The demo's own day, not the clock: outside a demo build fxNow is
     // the real time.
     if (FxCalc.sameDay(at, _today)) seed.today += taken;
@@ -978,42 +1097,60 @@ class _Seed {
     this.compounded = false,
     required this.status,
     required this.officer,
-    required this.vault,
-    this.issued,
+    this.vault,
+    DateTime? issued,
     int paidCount = 0,
     int partial = 0,
     DateTime? partialOn,
+    int? processing,
     this.processingPaid = false,
     this.insurancePaid = false,
     DateTime? updated,
   }) : principal = principal * 100,
+       processingFee = processing == null ? principal : processing * 100,
+       insuranceFee = principal ~/ 2,
        updated = updated ?? partialOn ?? issued {
     if (issued == null) return;
-    for (var k = 1; k <= count; k++) {
-      // The last one takes up what rounding left over, so the
-      // installments come to exactly what is owed.
-      final leg = _Leg(
-        k,
-        _dueOf(k),
-        k < count
-            ? sums.installment
-            : sums.amount - sums.installment * (count - 1),
-      );
-      if (k <= paidCount) {
+    lay(issued);
+    for (final leg in legs) {
+      if (leg.index <= paidCount) {
         leg.paid = leg.amount;
-        leg.on = leg.due.subtract(Duration(days: k.isEven ? 1 : 0));
-      } else if (k == paidCount + 1 && partial > 0) {
+        leg.on = leg.due.subtract(Duration(days: leg.index.isEven ? 1 : 0));
+      } else if (leg.index == paidCount + 1 && partial > 0) {
         leg.paid = partial;
         leg.on = partialOn;
       }
-      legs.add(leg);
     }
     if (partialOn != null && FxCalc.sameDay(partialOn, DemoFinaxt._today)) {
       today = partial;
     }
   }
 
-  final String id, first, last, firm, account, vault;
+  /// Pays the loan out on [day] and writes its schedule from there.
+  void lay(DateTime day) {
+    issued = day;
+    processingPaid = true;
+    insurancePaid = true;
+    legs.clear();
+    for (var k = 1; k <= count; k++) {
+      // The last one takes up what rounding left over, so the
+      // installments come to exactly what is owed.
+      legs.add(
+        _Leg(
+          k,
+          _dueOf(k),
+          k < count
+              ? sums.installment
+              : sums.amount - sums.installment * (count - 1),
+        ),
+      );
+    }
+  }
+
+  final String id, first, last, firm, account;
+
+  /// The vault the loan is paid out from; null until one is chosen.
+  String? vault;
   String officer;
   final String unit, measure;
   final String? mobile;
@@ -1021,11 +1158,15 @@ class _Seed {
 
   /// Minor units.
   final int principal;
+
+  /// The two fees, a hundredth and a two-hundredth of the principal
+  /// unless written otherwise; nothing once waived.
+  int processingFee, insuranceFee;
   final double rate;
   final int term, count;
   final bool compounded;
-  final DateTime? issued;
-  final bool processingPaid, insurancePaid;
+  DateTime? issued;
+  bool processingPaid, insurancePaid;
   DateTime? updated;
 
   /// Empty until the loan has been paid out.
@@ -1101,13 +1242,13 @@ class _Seed {
     interest: sums.interest,
     amount: sums.amount,
     paid: legs.fold<int>(0, (n, leg) => n + leg.paid),
-    processingFee: principal ~/ 100,
+    processingFee: processingFee,
     processingPaid: issued != null || processingPaid,
-    insurance: principal ~/ 200,
+    insurance: insuranceFee,
     insurancePaid: issued != null || insurancePaid,
     officer: officer,
     officerId: officer,
-    vault: DemoFinaxt._vaults.firstWhere((v) => v.id == vault).name,
+    vault: vault == null ? '' : DemoFinaxt._name(vault!),
     vaultId: vault,
     issued: issued,
     due: next?.due,

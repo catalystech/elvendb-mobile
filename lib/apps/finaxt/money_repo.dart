@@ -1,12 +1,13 @@
 // Money, as the phone shows it: the day's collections, the loans that
 // need someone, and what each vault holds. Nothing here moves money or
-// changes a loan: the two things the phone may do to one are in
-// loan_actions.dart, and they tell this file when to read again.
+// changes a loan: what the phone may do to one is in loan_actions.dart,
+// which tells this file when to read again.
 import 'package:appwrite/appwrite.dart' show Query;
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
+import 'package:elvendb/apps/helpers/access.dart';
 import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/paged_rows.dart';
@@ -402,6 +403,7 @@ class LoanDetail {
     this.basis = const PayBasis(),
     this.canPay = false,
     this.canApprove = false,
+    this.payout,
   });
 
   final Loan loan;
@@ -427,6 +429,87 @@ class LoanDetail {
 
   /// This person may approve the loan, as it stands.
   final bool canApprove;
+
+  /// What paying the loan out still needs; null for a loan that is not
+  /// approved and waiting for its money.
+  final Payout? payout;
+}
+
+/// An approved loan on its way to being paid out: where it stands, and
+/// which of the steps this person may take.
+class Payout {
+  const Payout({
+    required this.basis,
+    this.vault = '',
+    this.seesBalance = true,
+    this.mayVault = false,
+    this.mayFee = false,
+    this.mayWaive = false,
+    this.mayDisburse = false,
+  });
+
+  final PayoutBasis basis;
+
+  /// The chosen vault's name; empty when none is chosen or the role is
+  /// not shown it.
+  final String vault;
+
+  /// The role is shown what the vault holds.
+  final bool seesBalance;
+
+  /// May choose the vault, while it can still be chosen.
+  final bool mayVault;
+
+  /// May take the fees.
+  final bool mayFee;
+
+  /// May let a fee go.
+  final bool mayWaive;
+
+  /// May pay the loan out.
+  final bool mayDisburse;
+
+  /// What the vault holds, where this person is shown it.
+  int? get balance => seesBalance ? basis.balance : null;
+
+  /// Whether [step]'s sheet opens for this person as the loan stands.
+  /// A fee waits for the vault; the payout waits for all three.
+  bool opens(PayoutStep step) => switch (step) {
+    PayoutStep.vault => FxOut.mayChooseVault(basis, grant: mayVault),
+    PayoutStep.processing =>
+      basis.fund != null && !basis.processingPaid && mayFee,
+    PayoutStep.insurance =>
+      basis.fund != null && !basis.insurancePaid && mayFee,
+    PayoutStep.disburse => basis.next == PayoutStep.disburse && mayDisburse,
+  };
+
+  /// Whether this person can see [step] through. A fee of nothing has
+  /// to be waived, which not everyone who takes fees may do: its sheet
+  /// opens to say so, and that is all it does.
+  bool can(PayoutStep step) => switch (step) {
+    PayoutStep.processing =>
+      opens(step) && (mayWaive || !FxOut.zero(basis, LoanFee.processing)),
+    PayoutStep.insurance =>
+      opens(step) && (mayWaive || !FxOut.zero(basis, LoanFee.insurance)),
+    _ => opens(step),
+  };
+
+  /// The steps still to take, in order.
+  List<PayoutStep> get left => [
+    if (basis.fund == null) PayoutStep.vault,
+    if (!basis.processingPaid) PayoutStep.processing,
+    if (!basis.insurancePaid) PayoutStep.insurance,
+    PayoutStep.disburse,
+  ];
+
+  /// The one thing to offer now: the first step left that this person
+  /// can see through. Null when the next move is someone else's.
+  PayoutStep? get todo {
+    for (final step in left) {
+      if (can(step)) return step;
+    }
+    return null;
+  }
 }
 
 /// One month of a vault's money in and out.
@@ -866,10 +949,19 @@ class MoneyRepo {
     ]);
   }
 
+  /// The vaults a loan can be paid out from, with what each holds
+  /// where the role is shown it.
+  static Future<List<Vault>> vaultChoices() async {
+    if (kDemo) return Demo.read(() => DemoFinaxt.money(false).vaults!);
+    final rows = await FxData.vaults();
+    return [for (final r in rows) _vault(r, null)];
+  }
+
   static Future<LoanDetail> loan(String id) async {
     if (kDemo) return Demo.read(() => DemoFinaxt.loan(id));
     final row = await FxData.loan(id);
     final loan = _loan(row);
+    final payout = _payout(row, loan);
     final canApprove = FxPay.mayApprove(
       status: loan.status,
       approver: Fx.may(Fx.approve),
@@ -896,6 +988,7 @@ class MoneyRepo {
         basis: _basis(row, current),
         canPay: canPay,
         canApprove: canApprove,
+        payout: payout,
       );
     } catch (_) {
       return LoanDetail(
@@ -903,8 +996,49 @@ class MoneyRepo {
         schedule: const [],
         scheduleFailed: true,
         canApprove: canApprove,
+        payout: payout,
       );
     }
+  }
+
+  /// Where an approved loan's payout stands, and what this person may
+  /// do about it. Read as the desktop reads them, past what the role
+  /// is shown: the guards have to be the true ones.
+  static Payout? _payout(aw.Row row, Loan loan) {
+    if (loan.status != 'approved') return null;
+    Object? of(String? key) => key == null ? null : row.data[key];
+    final fund = of(FxData.l('fund'));
+    final held = FxData.map(fund);
+    final balance = FxData.f('balance');
+    final table = Fx.tableOrNull(Fx.loans);
+    final column = FxData.l('fund');
+    var grant = false;
+    try {
+      grant =
+          table != null &&
+          column != null &&
+          AppAccessHelper.instance.canEditColumn(table.$id, column);
+    } catch (_) {}
+    return Payout(
+      basis: PayoutBasis(
+        status: loan.status,
+        fund: FxData.id(fund),
+        balance: balance == null ? null : FxData.amount(held?[balance]),
+        principal: FxData.amount(of(FxData.l('principal'))),
+        processingFee: FxData.amount(of(FxData.l('processingFee'))),
+        insurance: FxData.amount(of(FxData.l('insurance'))),
+        processingPaid: of(FxData.l('processingPaid')) == true,
+        insurancePaid: of(FxData.l('insurancePaid')) == true,
+      ),
+      vault: loan.vault,
+      seesBalance: Fx.seen(Fx.funds, 'balance') != null,
+      mayVault: grant,
+      // The desktop has no role action for taking a fee and leaves it
+      // to the tables' permissions, as with a repayment.
+      mayFee: Fx.shows(Fx.loans) && Fx.adds(Fx.transactions),
+      mayWaive: Fx.may(Fx.waiveFees),
+      mayDisburse: Fx.may(Fx.disburse),
+    );
   }
 
   /// What a payment on [loan] is measured against, with [current] the
@@ -923,7 +1057,6 @@ class MoneyRepo {
       fund: FxData.id(of(loan, FxData.l('fund'))),
       opening: FxPay.opening(
         installment: FxData.amount(of(loan, FxData.l('installment'))),
-        partial: of(current, FxData.i('isPartial')) == true,
         balance: balance,
       ),
       owed: FxPay.owed(

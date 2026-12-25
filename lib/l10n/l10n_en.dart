@@ -1373,8 +1373,7 @@ class SEn extends S {
   }
 
   @override
-  String get finPayNoFund =>
-      'This loan has no vault to pay into. Choose one on the desktop first.';
+  String get finPayNoFund => 'This loan has no vault to pay into yet.';
 
   @override
   String get finPayNoAmount => 'Enter the amount received.';
@@ -1464,7 +1463,7 @@ class SEn extends S {
 
   @override
   String get finApproveNote =>
-      'Once approved it waits to be paid out, which is done on the desktop.';
+      'Once approved it waits to be paid out: its vault is chosen, its fees are taken, then it is disbursed.';
 
   @override
   String get finApproved => 'Loan approved';
@@ -2773,4 +2772,319 @@ class SEn extends S {
 
   @override
   String get filterStart => 'Or start from a field';
+
+  @override
+  String get finPayingOut => 'Before paying out';
+
+  @override
+  String get finOutVaultTodo => 'Choose where the money comes from';
+
+  @override
+  String get finOutVaultFirst => 'Choose the vault first';
+
+  @override
+  String finOutHolds(String amount) {
+    return 'holds $amount';
+  }
+
+  @override
+  String finOutHoldsShort(String amount) {
+    return 'holds $amount, less than the principal';
+  }
+
+  @override
+  String get finOutToPay => 'To pay';
+
+  @override
+  String get finOutToWaive => 'To waive';
+
+  @override
+  String get finWaived => 'Waived';
+
+  @override
+  String get finChooseVault => 'Choose vault';
+
+  @override
+  String get finChangeVault => 'Change vault';
+
+  @override
+  String get finPayProcessing => 'Pay processing fee';
+
+  @override
+  String get finPayInsurance => 'Pay insurance fee';
+
+  @override
+  String get finDisburse => 'Disburse';
+
+  @override
+  String get finOutNeedsVault =>
+      'Someone who may choose the vault has to do that first.';
+
+  @override
+  String get finOutNeedsFee =>
+      'Someone who may record payments has to take this fee.';
+
+  @override
+  String get finOutNeedsDisburser =>
+      'Ready to be paid out by someone who may disburse.';
+
+  @override
+  String finChooseVaultSub(String amount) {
+    return 'To pay out $amount';
+  }
+
+  @override
+  String get finVaultShort => 'Short';
+
+  @override
+  String get finVaultChosen => 'Vault chosen';
+
+  @override
+  String get finVaultMoved =>
+      'This loan has changed, so its vault was left as it was.';
+
+  @override
+  String get finVaultDenied => 'You may not choose the vault for this loan.';
+
+  @override
+  String get finVaultFailed => 'The vault couldn\'t be saved. Try again.';
+
+  @override
+  String finFeeInto(String vault) {
+    return 'Goes into $vault';
+  }
+
+  @override
+  String get finFeeDate => 'Payment date';
+
+  @override
+  String get finWaiveFee => 'Waive this fee';
+
+  @override
+  String get finWaiveSub => 'Nothing is collected';
+
+  @override
+  String get finWaiveNote => 'Nothing goes into the vault';
+
+  @override
+  String get finFeeZero =>
+      'This fee is zero. Someone who may waive fees has to waive it.';
+
+  @override
+  String get finFeeConfirmTitle => 'Record this fee?';
+
+  @override
+  String get finWaiveConfirmTitle => 'Waive this fee?';
+
+  @override
+  String finFeeConfirmNote(String vault) {
+    return 'It goes into $vault. It can\'t be undone from the phone.';
+  }
+
+  @override
+  String finWaiveConfirm(String name) {
+    return 'Not collected from $name. The fee is marked as waived.';
+  }
+
+  @override
+  String get finWaiveConfirmNote =>
+      'Nothing goes into the vault. It can\'t be undone from the phone.';
+
+  @override
+  String get finFeeRecord => 'Record fee';
+
+  @override
+  String get finFeeRecorded => 'Fee recorded';
+
+  @override
+  String get finFeeWaived => 'Fee waived';
+
+  @override
+  String get finAlreadyDone =>
+      'That was already done. The loan has been read again.';
+
+  @override
+  String get finDisburseTitle => 'Disburse loan';
+
+  @override
+  String get finOutBalanceNow => 'In the vault now';
+
+  @override
+  String get finOutBalanceAfter => 'Left after';
+
+  @override
+  String get finDisburseDate => 'Date paid out';
+
+  @override
+  String get finDisburseConfirmTitle => 'Disburse this loan?';
+
+  @override
+  String finDisburseConfirm(String name, String date) {
+    return 'Paid out to $name on $date.';
+  }
+
+  @override
+  String finDisburseConfirmToday(String name, String date) {
+    return 'Paid out to $name today, $date.';
+  }
+
+  @override
+  String finDisburseConfirmNote(String vault) {
+    return 'The money leaves $vault and the repayment schedule is created. It can\'t be undone from the phone.';
+  }
+
+  @override
+  String get finDisburseConfirmNoteBare =>
+      'The money leaves the vault and the repayment schedule is created. It can\'t be undone from the phone.';
+
+  @override
+  String get finDisbursedTitle => 'Paid out';
+
+  @override
+  String finDisbursedBody(String amount, String vault, String name) {
+    return '$amount has left $vault for $name.';
+  }
+
+  @override
+  String finDisbursedBodyBare(String amount, String name) {
+    return '$amount has been paid out to $name.';
+  }
+
+  @override
+  String finDisbursedSchedule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The repayment schedule has $count installments.',
+      one: 'The repayment schedule has 1 installment.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finDisbursedPlain => 'The repayment schedule has been created.';
+
+  @override
+  String get finOutNotApproved =>
+      'This loan is no longer waiting to be paid out.';
+
+  @override
+  String get finOutProcessingUnpaid =>
+      'The processing fee has not been paid yet.';
+
+  @override
+  String get finOutInsuranceUnpaid =>
+      'The insurance fee has not been paid yet.';
+
+  @override
+  String finOutVaultShort(String vault, String balance, String amount) {
+    return '$vault holds $balance, less than the $amount to pay out.';
+  }
+
+  @override
+  String get finOutVaultShortBare =>
+      'The vault does not hold enough to pay this loan out.';
+
+  @override
+  String get finOutNoPrincipal => 'This loan has no principal to pay out.';
+
+  @override
+  String get finOutFuture => 'The date can\'t be in the future.';
+
+  @override
+  String get finFeeAlreadyPaid => 'This fee has already been paid.';
+
+  @override
+  String get finNoWaiver => 'You may not waive fees.';
+
+  @override
+  String get finOutRefusedTitle => 'The server said no';
+
+  @override
+  String get finOutMoved =>
+      'Someone has acted on it since you opened it, so nothing was sent. Look at it again.';
+
+  @override
+  String get finOutUnsent =>
+      'The loan couldn\'t be checked just now, so nothing was sent. Try again in a moment.';
+
+  @override
+  String get finOutUnableTitle => 'This can\'t be done here';
+
+  @override
+  String get finOutUnable =>
+      'Who the loan is to couldn\'t be read from its account, so nothing was sent. Do this on the desktop.';
+
+  @override
+  String get finFeeUnknownTitle => 'This fee may not have been recorded';
+
+  @override
+  String get finFeeUnknown =>
+      'No answer came back. The loan was read again and the fee still shows as not paid, but it may yet go through. Check the loan before trying again.';
+
+  @override
+  String get finDisburseUnknownTitle => 'The payout may not have gone through';
+
+  @override
+  String get finDisburseUnknown =>
+      'No answer came back. The loan was read again and still shows as not paid out, but it may yet go through. Check the loan and its vault before trying again.';
+
+  @override
+  String get finCodeBadRequest =>
+      'The server could not read this request. Update the app and try again.';
+
+  @override
+  String get finCodeBadAmount => 'The server does not take this amount.';
+
+  @override
+  String get finCodeNotWaivable => 'This fee can\'t be waived.';
+
+  @override
+  String get finCodeNoVault => 'This loan has no vault yet. Choose one first.';
+
+  @override
+  String get finCodeAlreadyDisbursed => 'This loan has already been paid out.';
+
+  @override
+  String get finCodeWrongLoan =>
+      'That installment belongs to another loan. Look at the loan again.';
+
+  @override
+  String get finCodeInstallmentPaid =>
+      'This installment has already been paid.';
+
+  @override
+  String finCodeOverpayment(String owed) {
+    return 'That is more than is owed, which is $owed.';
+  }
+
+  @override
+  String get finCodeOverpaymentBare => 'That is more than is owed.';
+
+  @override
+  String get finCodeRequestReused =>
+      'The server has already seen this request with other details. Open the loan and start again.';
+
+  @override
+  String get finCodeNotAllowed => 'Your role does not allow this.';
+
+  @override
+  String get finCodeWrongWorkspace => 'This loan belongs to another workspace.';
+
+  @override
+  String get finCodeAlreadyRecorded =>
+      'Someone else recorded this at the same moment.';
+
+  @override
+  String get finCodeFailed => 'The server ran into a problem.';
+
+  @override
+  String get finOutVaultNone => 'Not chosen yet';
+
+  @override
+  String get finWaiveOnly => 'A fee of zero can only be waived';
+
+  @override
+  String get finOutNeedsWaiver =>
+      'A fee of zero has to be waived by someone who may waive fees.';
 }
