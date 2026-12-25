@@ -2,19 +2,21 @@
 import 'package:elvendb/apps/shared/person_name.dart';
 import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/ui/iconsax.dart';
+import 'package:elvendb/ui/sheet.dart';
 import 'package:elvendb/ui/theme.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:shadcn_ui/shadcn_ui.dart'
     show
+        ShadBorder,
         ShadCalendar,
-        ShadSheet,
-        ShadSheetSide,
+        ShadDecoration,
         ShadSwitch,
         ShadToast,
-        ShadToaster,
-        showShadSheet;
+        ShadToaster;
+
+export 'package:elvendb/ui/sheet.dart';
 
 /// A white card with the app's large corners.
 class DeckCard extends StatelessWidget {
@@ -57,7 +59,7 @@ class DeckCard extends StatelessWidget {
   }
 }
 
-enum DeckButtonKind { primary, quiet, ink }
+enum DeckButtonKind { primary, quiet, ink, danger }
 
 /// A button as tall as a thumb: filled with the accent, the ink, or quiet.
 class DeckButton extends StatelessWidget {
@@ -85,6 +87,10 @@ class DeckButton extends StatelessWidget {
       DeckButtonKind.primary => (d.accent, d.onAccent),
       DeckButtonKind.ink => (d.ink, d.ground),
       DeckButtonKind.quiet => (d.sunk, d.ink),
+      DeckButtonKind.danger => (
+        const Color(0xFFDC2626),
+        const Color(0xFFFFFFFF),
+      ),
     };
     final off = onPressed == null || busy;
     return Semantics(
@@ -222,45 +228,6 @@ class PersonDisc extends StatelessWidget {
   }
 }
 
-/// A sheet from the bottom with the app's corners.
-Future<T?> deckSheet<T>(BuildContext context, WidgetBuilder builder) {
-  final d = Deck.of(context);
-  return showShadSheet<T>(
-    context: context,
-    side: ShadSheetSide.bottom,
-    barrierColor: const Color(0x660F172A),
-    builder: (context) => ShadSheet(
-      backgroundColor: d.card,
-      radius: const BorderRadius.vertical(top: Radius.circular(22)),
-      border: const Border(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      closeIcon: const SizedBox.shrink(),
-      gap: 0,
-      child: DefaultTextStyle.merge(
-        style: TextStyle(fontFamilyFallback: deckFallback, color: d.ink),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: d.faint,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            builder(context),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 /// A row to tap in a sheet or list: an icon, words, and what follows.
 class DeckRow extends StatelessWidget {
   const DeckRow({
@@ -333,16 +300,19 @@ class DeckRow extends StatelessWidget {
 
 /// The small heading over a group, with a rule running to the edge.
 class DeckSection extends StatelessWidget {
-  const DeckSection(this.text, {super.key, this.trailing});
+  const DeckSection(this.text, {super.key, this.trailing, this.top = 24});
 
   final String text;
   final String? trailing;
+
+  /// The room over it: less where it is the first thing under a head.
+  final double top;
 
   @override
   Widget build(BuildContext context) {
     final d = Deck.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 10),
+      padding: EdgeInsets.only(top: top, bottom: 10),
       child: Row(
         children: [
           Text(text, style: DeckText.small(d).copyWith(fontSize: 14)),
@@ -744,10 +714,15 @@ Future<DateTime?> pickDay(
   required DateTime initial,
   required DateTime first,
   required DateTime last,
+  String? title,
 }) => deckSheet<DateTime>(
   context,
+  title: title ?? S.of(context).date,
+  close: true,
   (context) => Center(
     child: ShadCalendar(
+      // The sheet is its frame: no box of its own inside it.
+      decoration: const ShadDecoration(border: ShadBorder.none),
       selected: initial,
       initialMonth: initial,
       fromMonth: first,
@@ -1625,52 +1600,22 @@ Future<bool> deckConfirm(
   required String message,
   required String action,
 }) async {
-  final ok = await deckSheet<bool>(context, (context) {
-    final d = Deck.of(context);
-    final s = S.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-          child: Text(title, style: DeckText.title(d).copyWith(fontSize: 20)),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 20),
-          child: Text(
-            message,
-            style: DeckText.body(d).copyWith(color: d.muted),
-          ),
-        ),
-        Tap(
-          onTap: () => Navigator.pop(context, true),
-          child: Container(
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xFFDC2626),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              action,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFFFFFFF),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        DeckButton(
-          label: s.cancel,
-          kind: DeckButtonKind.quiet,
-          onPressed: () => Navigator.pop(context, false),
-        ),
-        const SizedBox(height: 4),
-      ],
-    );
-  });
+  final ok = await deckSheet<bool>(
+    context,
+    title: title,
+    (context) => SheetText(message),
+    footer: (context) => SheetActions(
+      secondary: DeckButton(
+        label: S.of(context).cancel,
+        kind: DeckButtonKind.quiet,
+        onPressed: () => Navigator.pop(context, false),
+      ),
+      primary: DeckButton(
+        label: action,
+        kind: DeckButtonKind.danger,
+        onPressed: () => Navigator.pop(context, true),
+      ),
+    ),
+  );
   return ok == true;
 }

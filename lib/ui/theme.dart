@@ -77,6 +77,10 @@ class Deck {
   Color get onWarmSoft =>
       isDark ? const Color(0xFFFFC4B8) : const Color(0xFFB23A22);
 
+  /// What cannot be taken back, said in words.
+  Color get danger =>
+      isDark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626);
+
   /// The dark block a page leads with: the ink in light, a lifted navy
   /// in dark.
   Color get slab => isDark ? const Color(0xFF1C2847) : const Color(0xFF0F172A);

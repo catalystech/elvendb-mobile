@@ -17,12 +17,16 @@ import 'package:flutter/services.dart';
 /// Takes a repayment on [detail]'s loan. Gives how it ended, or null
 /// when the person put the sheet away before anything was sent.
 Future<PayState?> recordPayment(BuildContext context, LoanDetail detail) =>
-    deckSheet<PayState>(context, (_) => _PaySheet(detail: detail));
+    deckSheet<PayState>(context, raw: true, (_) => _PaySheet(detail: detail));
 
 /// Asks whether to approve [loan] and does it. Null when the person
 /// thought better of it.
 Future<ApproveState?> approveLoan(BuildContext context, Loan loan) =>
-    deckSheet<ApproveState>(context, (_) => _ApproveSheet(loan: loan));
+    deckSheet<ApproveState>(
+      context,
+      raw: true,
+      (_) => _ApproveSheet(loan: loan),
+    );
 
 /// What a fault in a payment is called.
 String payFault(S s, PayFault fault, PayBasis basis) => switch (fault) {
@@ -178,6 +182,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
     final now = fxNow();
     final picked = await pickDay(
       context,
+      title: S.of(context).finPayDate,
       initial: _day,
       // Nothing is repaid before the loan was paid out.
       first: _d.loan.issued ?? DateTime(now.year - 1, now.month, now.day),
@@ -259,14 +264,11 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         alignment: Alignment.topCenter,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-          child: switch (_stage) {
-            _Stage.form => _form(context),
-            _Stage.confirm => _confirm(context),
-            _Stage.ended => _ended(context),
-          },
-        ),
+        child: switch (_stage) {
+          _Stage.form => _form(context),
+          _Stage.confirm => _confirm(context),
+          _Stage.ended => _ended(context),
+        },
       ),
     );
   }
@@ -310,148 +312,155 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
     final snug = room < 540, tight = room < 460;
     final scale = _scale;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _title(d, s.finRecordPayment),
-        const SizedBox(height: 16),
-        if (!snug) ...[
-          _Who(
-            loan: loan,
-            line: [
-              if (step != null)
-                count != null && count > 0
-                    ? s.finInstallmentOf(step.index, count)
-                    : s.finInstallmentNo(step.index),
-              if (step?.due != null) s.finDueOn(fxDay(context, step!.due!)),
-            ].join(' · '),
-          ),
-          const SizedBox(height: 16),
-        ],
-        _keep(
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
-            decoration: BoxDecoration(
-              color: d.sunk,
-              borderRadius: BorderRadius.circular(18),
-              // The edge says the sum can be typed over.
-              border: Border.all(
-                color: _partial ? d.accent : d.sunk,
-                width: 1.5,
+    return SheetLayout(
+      title: s.finRecordPayment,
+      footer: _keep(DeckButton(label: s.finContinue, onPressed: _review)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!snug) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: sheetInset),
+              child: _Who(
+                loan: loan,
+                line: [
+                  if (step != null)
+                    count != null && count > 0
+                        ? s.finInstallmentOf(step.index, count)
+                        : s.finInstallmentNo(step.index),
+                  if (step?.due != null) s.finDueOn(fxDay(context, step!.due!)),
+                ].join(' · '),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.finAmount, style: DeckText.label(d)),
-                const SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    if (sign.isNotEmpty && !after) ...[
-                      signText,
-                      SizedBox(width: sign.length > 1 ? 8 : 2),
-                    ],
-                    Expanded(
-                      child: _partial && scale != null
-                          ? DeckField(
-                              controller: _field,
-                              focusNode: _focus,
-                              hint: '0',
-                              style: figure,
-                              autocorrect: false,
-                              suggestions: false,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              inputFormatters: [_Sum(Cells.decimals(scale))],
-                              textInputAction: TextInputAction.done,
-                              onChanged: (_) {
-                                if (_fault != null) {
-                                  setState(() => _fault = null);
-                                }
-                              },
-                              onSubmitted: (_) => _review(),
-                            )
-                          : Text(
-                              _field.text.isEmpty ? '–' : _field.text,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: figure,
-                            ),
-                    ),
-                    if (sign.isNotEmpty && after) ...[
-                      const SizedBox(width: 8),
-                      signText,
-                    ],
-                  ],
-                ),
-                if (notes.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    notes.join('\n'),
-                    style: DeckText.small(d).copyWith(
-                      height: 1.45,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        // The switch means nothing when there is no sum to depart from,
-        // or none may be typed here.
-        if (basis.opening != null && scale != null)
+            const SizedBox(height: 16),
+          ],
           _keep(
-            _Option(
-              title: s.finPartial,
-              sub: s.finPartialSub,
-              onTap: () => _setPartial(!_partial),
-              trailing: DeckSwitch(value: _partial, onChanged: _setPartial),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+              decoration: BoxDecoration(
+                color: d.sunk,
+                borderRadius: BorderRadius.circular(18),
+                // The edge says the sum can be typed over.
+                border: Border.all(
+                  color: _partial ? d.accent : d.sunk,
+                  width: 1.5,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.finAmount, style: DeckText.label(d)),
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      if (sign.isNotEmpty && !after) ...[
+                        signText,
+                        SizedBox(width: sign.length > 1 ? 8 : 2),
+                      ],
+                      Expanded(
+                        child: _partial && scale != null
+                            ? DeckField(
+                                controller: _field,
+                                focusNode: _focus,
+                                hint: '0',
+                                style: figure,
+                                autocorrect: false,
+                                suggestions: false,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                inputFormatters: [_Sum(Cells.decimals(scale))],
+                                textInputAction: TextInputAction.done,
+                                onChanged: (_) {
+                                  if (_fault != null) {
+                                    setState(() => _fault = null);
+                                  }
+                                },
+                                onSubmitted: (_) => _review(),
+                              )
+                            : Text(
+                                _field.text.isEmpty ? '–' : _field.text,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: figure,
+                              ),
+                      ),
+                      if (sign.isNotEmpty && after) ...[
+                        const SizedBox(width: 8),
+                        signText,
+                      ],
+                    ],
+                  ),
+                  if (notes.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      notes.join('\n'),
+                      style: DeckText.small(d).copyWith(
+                        height: 1.45,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-        if (!tight)
-          _Option(
-            title: s.finPayDate,
-            onTap: _pickDay,
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: d.accentSoft,
-                borderRadius: BorderRadius.circular(12),
+          const SizedBox(height: 6),
+          // The switch means nothing when there is no sum to depart from,
+          // or none may be typed here.
+          if (basis.opening != null && scale != null)
+            _keep(
+              _Option(
+                title: s.finPartial,
+                sub: s.finPartialSub,
+                onTap: () => _setPartial(!_partial),
+                trailing: DeckSwitch(value: _partial, onChanged: _setPartial),
               ),
-              child: Text(
-                sameDay(_day, now)
-                    ? '${s.today} · ${fxDay(context, _day)}'
-                    : fxDay(context, _day),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: d.onAccentSoft,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          if (!tight)
+            _Option(
+              title: s.finPayDate,
+              onTap: _pickDay,
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: d.accentSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  sameDay(_day, now)
+                      ? '${s.today} · ${fxDay(context, _day)}'
+                      : fxDay(context, _day),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: d.onAccentSoft,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),
-          ),
-        if (_fault != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              payFault(s, _fault!, basis),
-              style: DeckText.small(
-                d,
-              ).copyWith(color: _red(d), fontWeight: FontWeight.w500),
+          if (_fault != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(sheetInset, 6, sheetInset, 0),
+              child: Text(
+                payFault(s, _fault!, basis),
+                style: DeckText.small(
+                  d,
+                ).copyWith(color: _red(d), fontWeight: FontWeight.w500),
+              ),
             ),
-          ),
-        const SizedBox(height: 14),
-        _keep(DeckButton(label: s.finContinue, onPressed: _review)),
-      ],
+          const SizedBox(height: 2),
+        ],
+      ),
     );
   }
 
@@ -468,65 +477,58 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
     final step = _d.current!;
     final amount = fxMoney(_amount);
     final date = fxDay(context, _day);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _title(d, s.finPayConfirmTitle),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-          decoration: BoxDecoration(
-            color: d.sunk,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Figure(amount, size: 34),
-              const SizedBox(height: 10),
-              Text(
-                sameDay(_day, fxNow())
-                    ? s.finPayConfirmToday(loan.borrower, date)
-                    : s.finPayConfirm(loan.borrower, date),
-                style: DeckText.body(d).copyWith(fontSize: 16, height: 1.4),
-              ),
-            ],
-          ),
+    return SheetLayout(
+      title: s.finPayConfirmTitle,
+      footer: SheetActions(
+        primaryFlex: 2,
+        secondary: DeckButton(
+          label: s.back,
+          kind: DeckButtonKind.quiet,
+          onPressed: _sending
+              ? null
+              : () => setState(() => _stage = _Stage.form),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Text(
-            loan.vault.isEmpty
-                ? s.finPayConfirmNoteBare(step.index)
-                : s.finPayConfirmNote(step.index, loan.vault),
-            style: DeckText.small(d).copyWith(height: 1.45),
-          ),
+        primary: DeckButton(
+          label: s.finRecordPayment,
+          busy: _sending,
+          onPressed: _send,
         ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: DeckButton(
-                label: s.back,
-                kind: DeckButtonKind.quiet,
-                onPressed: _sending
-                    ? null
-                    : () => setState(() => _stage = _Stage.form),
-              ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            decoration: BoxDecoration(
+              color: d.sunk,
+              borderRadius: BorderRadius.circular(18),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: DeckButton(
-                label: s.finRecordPayment,
-                busy: _sending,
-                onPressed: _send,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Figure(amount, size: 34),
+                const SizedBox(height: 10),
+                Text(
+                  sameDay(_day, fxNow())
+                      ? s.finPayConfirmToday(loan.borrower, date)
+                      : s.finPayConfirm(loan.borrower, date),
+                  style: DeckText.body(d).copyWith(fontSize: 16, height: 1.4),
+                ),
+              ],
             ),
-          ],
-        ),
-      ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(sheetInset, 12, sheetInset, 4),
+            child: Text(
+              loan.vault.isEmpty
+                  ? s.finPayConfirmNoteBare(step.index)
+                  : s.finPayConfirmNote(step.index, loan.vault),
+              style: DeckText.small(d).copyWith(height: 1.45),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -550,49 +552,51 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
     // Sent and not known to be in is the one to worry about.
     final grave =
         outcome.state == PayState.unknown || outcome.state == PayState.refused;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 4),
-        HueDisc(
-          icon: Iconsax.info_circle_outline,
-          hue: grave ? d.warm : d.muted,
-          size: 44,
-        ),
-        const SizedBox(height: 14),
-        _title(d, title),
-        if (outcome.error.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            decoration: BoxDecoration(
-              color: d.sunk,
-              borderRadius: BorderRadius.circular(14),
+    return SheetLayout(
+      footer: DeckButton(
+        label: s.finCheckLoan,
+        kind: DeckButtonKind.ink,
+        onPressed: () => Navigator.pop(context, outcome.state),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: sheetInset),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            HueDisc(
+              icon: Iconsax.info_circle_outline,
+              hue: grave ? d.warm : d.muted,
+              size: 44,
             ),
-            // The server's own words, as it sent them.
-            child: Text(
-              outcome.error,
-              style: DeckText.body(d).copyWith(fontSize: 14, height: 1.4),
+            const SizedBox(height: 14),
+            _title(d, title),
+            if (outcome.error.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                decoration: BoxDecoration(
+                  color: d.sunk,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                // The server's own words, as it sent them.
+                child: Text(
+                  outcome.error,
+                  style: DeckText.body(d).copyWith(fontSize: 14, height: 1.4),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Text(
+              words,
+              style: DeckText.body(d).copyWith(color: d.muted, height: 1.45),
             ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Text(
-          words,
-          style: DeckText.body(d).copyWith(color: d.muted, height: 1.45),
+            const SizedBox(height: 6),
+          ],
         ),
-        const SizedBox(height: 20),
-        SizedBox(
-          width: double.infinity,
-          child: DeckButton(
-            label: s.finCheckLoan,
-            kind: DeckButtonKind.ink,
-            onPressed: () => Navigator.pop(context, outcome.state),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -619,7 +623,10 @@ class _Option extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: sheetInset,
+            vertical: 8,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -709,21 +716,29 @@ class _ApproveSheetState extends State<_ApproveSheet> {
     ];
     return PopScope(
       canPop: !_sending,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      child: SheetLayout(
+        title: s.finApproveTitle,
+        footer: SheetActions(
+          primaryFlex: 2,
+          secondary: DeckButton(
+            label: s.cancel,
+            kind: DeckButtonKind.quiet,
+            onPressed: _sending ? null : () => Navigator.pop(context),
+          ),
+          primary: DeckButton(
+            label: s.approve,
+            busy: _sending,
+            onPressed: _send,
+          ),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                s.finApproveTitle,
-                style: DeckText.title(d).copyWith(fontSize: 20),
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: sheetInset),
+              child: _Who(loan: loan, line: loan.account),
             ),
-            const SizedBox(height: 16),
-            _Who(loan: loan, line: loan.account),
             if (lines.isNotEmpty) ...[
               const SizedBox(height: 16),
               Container(
@@ -768,32 +783,11 @@ class _ApproveSheetState extends State<_ApproveSheet> {
               ),
             ],
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.fromLTRB(sheetInset, 12, sheetInset, 4),
               child: Text(
                 s.finApproveNote,
                 style: DeckText.small(d).copyWith(height: 1.45),
               ),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: DeckButton(
-                    label: s.cancel,
-                    kind: DeckButtonKind.quiet,
-                    onPressed: _sending ? null : () => Navigator.pop(context),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
-                  child: DeckButton(
-                    label: s.approve,
-                    busy: _sending,
-                    onPressed: _send,
-                  ),
-                ),
-              ],
             ),
           ],
         ),

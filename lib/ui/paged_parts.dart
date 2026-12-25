@@ -183,67 +183,21 @@ class _DeckChipsState<T> extends State<DeckChips<T>> {
   }
 
   Future<void> _all() async {
-    final d = Deck.of(context);
     final got = await deckSheet<ChipChoice<T>>(
       context,
-      (context) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-              child: Text(
-                widget.title!,
-                style: DeckText.title(d).copyWith(fontSize: 20),
-              ),
+      title: widget.title,
+      (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final c in widget.choices)
+            SheetOption(
+              title: c.label,
+              note: c.count,
+              selected: c.value == widget.value,
+              onTap: () => Navigator.pop(context, c),
             ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final c in widget.choices)
-                    DeckRow(
-                      title: c.label,
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (c.count != null)
-                            Text(
-                              c.count!,
-                              style: DeckText.small(d).copyWith(
-                                fontSize: 15,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          // Every row keeps the tick's room, so the
-                          // counts stand in one column.
-                          SizedBox(
-                            width: 34,
-                            child: c.value == widget.value
-                                ? Align(
-                                    alignment: Alignment.centerRight,
-                                    child: MarkIcon(
-                                      Mark.check,
-                                      color: d.accent,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                        ],
-                      ),
-                      onTap: () => Navigator.pop(context, c),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
     if (got != null && mounted) _pick(got.value);
@@ -355,7 +309,11 @@ class DeckPager extends StatelessWidget {
   }
 
   Future<void> _jump(BuildContext context) async {
-    final to = await deckSheet<int>(context, (_) => _JumpSheet(span: span));
+    final to = await deckSheet<int>(
+      context,
+      raw: true,
+      (_) => _JumpSheet(span: span),
+    );
     if (to != null) _go(to);
   }
 
@@ -520,106 +478,70 @@ class _JumpSheetState extends State<_JumpSheet> {
     final s = S.of(context);
     final span = widget.span;
     final pages = span.pages;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SheetLayout(
+      title: s.pgGoTo,
+      // Where the list stands; or, in the same line, why the number
+      // typed will not do.
+      subtitle: _over
+          ? s.pgPagesTo(countText(pages!))
+          : [DeckPager.place(s, span), DeckPager.range(s, span)].join(' · '),
+      subtitleColor: _over ? d.warm : null,
+      footer: SheetActions(
+        secondary: DeckButton(
+          label: s.pgFirst,
+          kind: DeckButtonKind.quiet,
+          onPressed: span.hasPrev ? () => Navigator.pop(context, 0) : null,
+        ),
+        primary: DeckButton(
+          label: s.pgLast,
+          kind: DeckButtonKind.quiet,
+          // Where the list ends is not known for a total that is only
+          // "at least".
+          onPressed: pages != null && span.page < pages - 1
+              ? () => Navigator.pop(context, pages - 1)
+              : null,
+        ),
+      ),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
-            child: Text(
-              s.pgGoTo,
-              style: DeckText.title(d).copyWith(fontSize: 20),
+          Expanded(
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: d.sunk,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: DeckField(
+                controller: _number,
+                focusNode: _focus,
+                hint: pages == null
+                    ? s.pgPageHintOpen
+                    : s.pgPageHint(countText(pages)),
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.go,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(7),
+                ],
+                style: DeckText.strong(d).copyWith(
+                  fontSize: 17,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _send(),
+              ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 14),
-            // Where the list stands; or, in the same line, why the
-            // number typed will not do.
-            child: Text(
-              _over
-                  ? s.pgPagesTo(countText(pages!))
-                  : [
-                      DeckPager.place(s, span),
-                      DeckPager.range(s, span),
-                    ].join(' · '),
-              style: DeckText.small(d).copyWith(
-                fontSize: 14,
-                color: _over ? d.warm : null,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 104,
+            child: DeckButton(
+              label: s.pgGo,
+              onPressed: _page == null ? null : _send,
             ),
           ),
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: 52,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: d.sunk,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: DeckField(
-                    controller: _number,
-                    focusNode: _focus,
-                    hint: pages == null
-                        ? s.pgPageHintOpen
-                        : s.pgPageHint(countText(pages)),
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.go,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(7),
-                    ],
-                    style: DeckText.strong(d).copyWith(
-                      fontSize: 17,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _send(),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 104,
-                child: DeckButton(
-                  label: s.pgGo,
-                  onPressed: _page == null ? null : _send,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: DeckButton(
-                  label: s.pgFirst,
-                  kind: DeckButtonKind.quiet,
-                  onPressed: span.hasPrev
-                      ? () => Navigator.pop(context, 0)
-                      : null,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: DeckButton(
-                  label: s.pgLast,
-                  kind: DeckButtonKind.quiet,
-                  // Where the list ends is not known for a total that is
-                  // only "at least".
-                  onPressed: pages != null && span.page < pages - 1
-                      ? () => Navigator.pop(context, pages - 1)
-                      : null,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
         ],
       ),
     );

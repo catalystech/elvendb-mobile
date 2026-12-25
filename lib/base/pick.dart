@@ -6,7 +6,6 @@ import 'package:elvendb/l10n/l10n.dart';
 import 'package:elvendb/models/storage.dart';
 import 'package:elvendb/ui/iconsax.dart';
 import 'package:elvendb/ui/parts.dart';
-import 'package:elvendb/ui/theme.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,31 +14,24 @@ import 'package:image_picker/image_picker.dart';
 /// what was stored, or null if the person backed out or it failed.
 Future<ElvenFile?> pickAndUpload(BuildContext context, {String? folder}) async {
   final s = S.of(context);
-  final d = Deck.of(context);
   final from = await deckSheet<String>(
     context,
+    title: s.addFile,
     (context) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-          child: Text(
-            s.addFile,
-            style: DeckText.small(d).copyWith(fontSize: 14),
-          ),
-        ),
-        DeckRow(
+        SheetOption(
           icon: Iconsax.camera_outline,
           title: s.takePhoto,
           onTap: () => Navigator.pop(context, 'camera'),
         ),
-        DeckRow(
+        SheetOption(
           icon: Iconsax.gallery_outline,
           title: s.photoLibrary,
           onTap: () => Navigator.pop(context, 'library'),
         ),
-        DeckRow(
+        SheetOption(
           icon: Iconsax.document_outline,
           title: s.chooseFile,
           onTap: () => Navigator.pop(context, 'file'),
@@ -79,26 +71,14 @@ Future<ElvenFile?> pickAndUpload(BuildContext context, {String? folder}) async {
   final progress = ValueNotifier<double>(0);
   final sheetGone = deckSheet<void>(
     context,
+    title: s.uploading(name),
     (context) => PopScope(
       canPop: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              s.uploading(name!),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: DeckText.strong(d),
-            ),
-            const SizedBox(height: 14),
-            ValueListenableBuilder<double>(
-              valueListenable: progress,
-              builder: (_, v, _) => DeckBar(value: v, minHeight: 6),
-            ),
-          ],
+        padding: const EdgeInsets.fromLTRB(sheetInset, 2, sheetInset, 12),
+        child: ValueListenableBuilder<double>(
+          valueListenable: progress,
+          builder: (_, v, _) => DeckBar(value: v, minHeight: 6),
         ),
       ),
     ),

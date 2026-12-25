@@ -14,7 +14,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 /// Asks for a conversation's name. Null when the sheet was put away.
 Future<String?> askChatName(BuildContext context, String current) =>
-    deckSheet<String>(context, (context) => _NameSheet(current));
+    deckSheet<String>(context, raw: true, (context) => _NameSheet(current));
 
 class _NameSheet extends StatefulWidget {
   const _NameSheet(this.current);
@@ -53,69 +53,44 @@ class _NameSheetState extends State<_NameSheet> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final d = Deck.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-            child: Text(
-              s.aiRenameTitle,
-              style: DeckText.title(d).copyWith(fontSize: 20),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: d.sunk,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: DeckField(
-              controller: _field,
-              focusNode: _focus,
-              hint: s.name,
-              maxLength: 80,
-              onSubmitted: (v) => Navigator.pop(context, v),
-            ),
-          ),
-          const SizedBox(height: 14),
-          DeckButton(
-            label: s.save,
-            onPressed: () => Navigator.pop(context, _field.text),
-          ),
-          const SizedBox(height: 4),
-        ],
+    return SheetLayout(
+      title: s.aiRenameTitle,
+      footer: DeckButton(
+        label: s.save,
+        onPressed: () => Navigator.pop(context, _field.text),
+      ),
+      child: SheetBox(
+        child: DeckField(
+          controller: _field,
+          focusNode: _focus,
+          hint: s.name,
+          maxLength: 80,
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
       ),
     );
   }
 }
 
 /// Rename or delete, for one conversation. Returns what was chosen.
-Future<String?> chatActions(BuildContext context) {
+Future<String?> chatActions(BuildContext context, {String? title}) {
   final s = S.of(context);
-  final d = Deck.of(context);
-  final red = d.isDark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626);
   return deckSheet<String>(
     context,
+    title: title,
     (context) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DeckRow(
+        SheetOption(
           icon: Iconsax.edit_2_outline,
           title: s.rename,
           onTap: () => Navigator.pop(context, 'rename'),
         ),
-        DeckRow(
-          // Set in as far as a row's own icon is.
-          leading: Padding(
-            padding: const EdgeInsets.only(right: 2),
-            child: Icon(Iconsax.trash_outline, size: 24, color: red),
-          ),
+        SheetOption(
+          icon: Iconsax.trash_outline,
           title: s.delete,
+          danger: true,
           onTap: () => Navigator.pop(context, 'delete'),
         ),
       ],

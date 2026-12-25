@@ -15,7 +15,7 @@ import 'package:intl/intl.dart';
 /// Asks for the time and logs it. Gives back the hours logged, or null
 /// when the person backed out.
 Future<double?> openLogTime(BuildContext context, TaskDetail task) =>
-    deckSheet<double>(context, (_) => _LogSheet(task: task));
+    deckSheet<double>(context, raw: true, (_) => _LogSheet(task: task));
 
 class _LogSheet extends StatefulWidget {
   const _LogSheet({required this.task});
@@ -56,6 +56,7 @@ class _LogSheetState extends State<_LogSheet> {
   Future<void> _pick() async {
     final got = await pickDay(
       context,
+      title: S.of(context).date,
       initial: _day,
       first: _today.subtract(const Duration(days: 366)),
       last: _today,
@@ -119,25 +120,18 @@ class _LogSheetState extends State<_LogSheet> {
       d,
     ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 4,
-        right: 4,
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+    return SheetLayout(
+      title: s.pmLogTime,
+      subtitle: widget.task.title,
+      footer: DeckButton(
+        label: s.pmLogButton(LogTime.text(value ?? 0, s)),
+        busy: _sending,
+        onPressed: value == null ? null : _send,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(s.pmLogTime, style: DeckText.small(d).copyWith(fontSize: 14)),
-          const SizedBox(height: 2),
-          Text(
-            widget.task.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: DeckText.strong(d).copyWith(fontSize: 17),
-          ),
-          const SizedBox(height: 14),
           Row(
             children: [
               _box(
@@ -226,16 +220,15 @@ class _LogSheetState extends State<_LogSheet> {
               maxLength: 1000,
             ),
           ),
-          if (_set.roundTo > 1) ...[
-            const SizedBox(height: 10),
-            Text(s.pmRoundedTo(_set.roundTo), style: DeckText.small(d)),
-          ],
-          const SizedBox(height: 14),
-          DeckButton(
-            label: s.pmLogButton(LogTime.text(value ?? 0, s)),
-            busy: _sending,
-            onPressed: value == null ? null : _send,
-          ),
+          if (_set.roundTo > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(sheetInset, 10, sheetInset, 0),
+              child: Text(
+                s.pmRoundedTo(_set.roundTo),
+                style: DeckText.small(d),
+              ),
+            ),
+          const SizedBox(height: 4),
         ],
       ),
     );

@@ -69,53 +69,31 @@ class _FilesPageState extends State<FilesPage> {
 
   Future<void> _more(ElvenFile file) async {
     final s = S.of(context);
-    final d = Deck.of(context);
     final pick = await deckSheet<String>(
       context,
+      leading: FileGlyph(file: file),
+      title: file.name,
+      subtitle:
+          '${Cells.bytes(file.size)} · '
+          '${Core.instance.formatDate(file.$createdAt.toLocal(), dateOnly: true)}',
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
-            child: Row(
-              children: [
-                FileGlyph(file: file),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        file.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: DeckText.strong(d),
-                      ),
-                      Text(
-                        '${Cells.bytes(file.size)} · '
-                        '${Core.instance.formatDate(file.$createdAt.toLocal(), dateOnly: true)}',
-                        style: DeckText.small(d),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          DeckRow(
+          SheetOption(
             icon: Iconsax.export_1_outline,
             title: s.openElsewhere,
             onTap: () => Navigator.pop(context, 'open'),
           ),
-          DeckRow(
+          SheetOption(
             icon: Iconsax.edit_2_outline,
             title: s.rename,
             onTap: () => Navigator.pop(context, 'rename'),
           ),
-          DeckRow(
+          SheetOption(
             icon: Iconsax.trash_outline,
             title: s.delete,
+            danger: true,
             onTap: () => Navigator.pop(context, 'delete'),
           ),
         ],
@@ -148,46 +126,21 @@ class _FilesPageState extends State<FilesPage> {
 
   Future<void> _rename(ElvenFile file) async {
     final s = S.of(context);
-    final d = Deck.of(context);
     final field = TextEditingController(text: file.name);
     final name = await deckSheet<String>(
       context,
-      (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
+      title: s.rename,
+      (context) => SheetBox(
+        child: DeckField(
+          controller: field,
+          hint: s.name,
+          autocorrect: false,
+          onSubmitted: (v) => Navigator.pop(context, v),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-              child: Text(
-                s.rename,
-                style: DeckText.title(d).copyWith(fontSize: 20),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: d.sunk,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: DeckField(
-                controller: field,
-                hint: s.name,
-                autocorrect: false,
-                onSubmitted: (v) => Navigator.pop(context, v),
-              ),
-            ),
-            const SizedBox(height: 14),
-            DeckButton(
-              label: s.save,
-              onPressed: () => Navigator.pop(context, field.text),
-            ),
-            const SizedBox(height: 4),
-          ],
-        ),
+      ),
+      footer: (context) => DeckButton(
+        label: s.save,
+        onPressed: () => Navigator.pop(context, field.text),
       ),
     );
     final next = name?.trim() ?? '';

@@ -70,37 +70,20 @@ mixin Answering<T extends StatefulWidget> on State<T> {
   }
 
   Future<bool> confirm(String msg) async {
-    final d = Deck.of(context);
     final s = S.of(context);
     final go = await deckSheet<bool>(
       context,
-      (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(msg, style: DeckText.body(d).copyWith(fontSize: 17)),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: DeckButton(
-                    label: s.cancel,
-                    kind: DeckButtonKind.quiet,
-                    onPressed: () => Navigator.pop(context, false),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: DeckButton(
-                    label: s.approve,
-                    onPressed: () => Navigator.pop(context, true),
-                  ),
-                ),
-              ],
-            ),
-          ],
+      title: s.approve,
+      (context) => SheetText(msg),
+      footer: (context) => SheetActions(
+        secondary: DeckButton(
+          label: s.cancel,
+          kind: DeckButtonKind.quiet,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        primary: DeckButton(
+          label: s.approve,
+          onPressed: () => Navigator.pop(context, true),
         ),
       ),
     );

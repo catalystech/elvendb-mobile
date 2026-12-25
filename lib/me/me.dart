@@ -32,19 +32,17 @@ class MePage extends StatelessWidget {
   const MePage({super.key});
 
   Future<void> _pickLanguage(BuildContext context, String current) async {
-    final d = Deck.of(context);
     final got = await deckSheet<String>(
       context,
+      title: S.of(context).language,
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (value, label) in _languages)
-            DeckRow(
+            SheetOption(
               title: label,
-              trailing: value == current
-                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                  : null,
+              selected: value == current,
               onTap: () => Navigator.pop(context, value),
             ),
         ],
@@ -75,19 +73,17 @@ class MePage extends StatelessWidget {
   /// Demo only: how many vaults Money has, so its cards can be seen
   /// alone, as a pair, and as a deck short and long.
   Future<void> _pickShelf(BuildContext context) async {
-    final d = Deck.of(context);
     final got = await deckSheet<DemoShelf>(
       context,
+      title: 'Demo: vaults',
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (value, label) in _shelves)
-            DeckRow(
+            SheetOption(
               title: label,
-              trailing: value == DemoFinaxt.shelf
-                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                  : null,
+              selected: value == DemoFinaxt.shelf,
               onTap: () => Navigator.pop(context, value),
             ),
         ],
@@ -101,19 +97,17 @@ class MePage extends StatelessWidget {
   /// Demo only: how much of the month's ElvenAI is used, so the chat
   /// can be seen each way.
   Future<void> _pickUsage(BuildContext context) async {
-    final d = Deck.of(context);
     final got = await deckSheet<DemoUsage>(
       context,
+      title: 'Demo: ElvenAI',
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (value, _, label) in _usages)
-            DeckRow(
+            SheetOption(
               title: label,
-              trailing: value == DemoChat.mode
-                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                  : null,
+              selected: value == DemoChat.mode,
               onTap: () => Navigator.pop(context, value),
             ),
         ],

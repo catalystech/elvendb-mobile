@@ -75,16 +75,19 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
   DateTime get backOn =>
       LeaveRepo.nextWorkingDay(DateTime(to.year, to.month, to.day + 1));
 
-  Future<DateTime?> _pickDate(DateTime initial, DateTime first) => pickDay(
-    context,
-    initial: initial.isBefore(first) ? first : initial,
-    first: first,
-    // To the end of that January, as far as the calendar's months go.
-    last: DateTime(_today.year + 2, 1, 31),
-  );
+  Future<DateTime?> _pickDate(String title, DateTime initial, DateTime first) =>
+      pickDay(
+        context,
+        title: title,
+        initial: initial.isBefore(first) ? first : initial,
+        first: first,
+        // To the end of that January, as far as the calendar's months go.
+        last: DateTime(_today.year + 2, 1, 31),
+      );
 
   Future<void> _pickFrom() async {
     final got = await _pickDate(
+      S.of(context).fromDay,
       from,
       DateTime(_today.year, _today.month, _today.day),
     );
@@ -96,7 +99,7 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
   }
 
   Future<void> _pickTo() async {
-    final got = await _pickDate(pickedTo ?? to, from);
+    final got = await _pickDate(S.of(context).lastDay, pickedTo ?? to, from);
     if (got == null) return;
     setState(() {
       pickedTo = got;
@@ -105,22 +108,20 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
   }
 
   Future<void> _pickKind() async {
-    final d = Deck.of(context);
     final got = await deckSheet<LeaveKind>(
       context,
+      title: S.of(context).chooseLeaveType,
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final k in kinds!)
-            DeckRow(
+            SheetOption(
               title: k.name,
               subtitle: k.limited
                   ? S.of(context).leftN(HrData.days(k.left))
                   : null,
-              trailing: k.id == kind?.id
-                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                  : null,
+              selected: k.id == kind?.id,
               onTap: () => Navigator.pop(context, k),
             ),
         ],

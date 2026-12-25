@@ -186,67 +186,76 @@ class ProgressLine extends StatelessWidget {
 
 /// The plan and each thing done, in a sheet.
 Future<void> showProgress(BuildContext context, ReplyView view) {
-  return deckSheet<void>(context, (context) {
-    final d = Deck.of(context);
-    final s = S.of(context);
-    final p = view.progress;
-    final current = p.current(view.working);
-    // One file per id: the last time it was made is the one that stands.
-    final made = <String>{
-      for (final a in p.activities)
-        if (const ['pdf', 'pptx', 'xlsx'].contains(a.kind) &&
-            a.status == 'done' &&
-            a.fileId != null)
-          a.fileId!,
-    };
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * .7,
-      ),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
-        children: [
-          Text(s.aiProgress, style: DeckText.title(d).copyWith(fontSize: 20)),
-          if (p.plan.isNotEmpty) ...[
-            DeckSection(s.aiPlan, trailing: '${p.done}/${p.plan.length}'),
-            for (final step in p.plan)
-              _StepRow(
-                title: step.title,
-                state: step.status == 'done'
-                    ? _StepState.done
-                    : step.status == 'skipped'
-                    ? _StepState.skipped
-                    : identical(step, current)
-                    ? _StepState.now
-                    : _StepState.waiting,
-              ),
+  return deckSheet<void>(
+    context,
+    title: S.of(context).aiProgress,
+    close: true,
+    (context) {
+      final s = S.of(context);
+      final p = view.progress;
+      final current = p.current(view.working);
+      // One file per id: the last time it was made is the one that stands.
+      final made = <String>{
+        for (final a in p.activities)
+          if (const ['pdf', 'pptx', 'xlsx'].contains(a.kind) &&
+              a.status == 'done' &&
+              a.fileId != null)
+            a.fileId!,
+      };
+      // The first heading sits close under the sheet's own.
+      var first = true;
+      Widget section(String text, String trailing) {
+        final top = first ? 2.0 : 24.0;
+        first = false;
+        return DeckSection(text, trailing: trailing, top: top);
+      }
+
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(sheetInset, 0, sheetInset, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (p.plan.isNotEmpty) ...[
+              section(s.aiPlan, '${p.done}/${p.plan.length}'),
+              for (final step in p.plan)
+                _StepRow(
+                  title: step.title,
+                  state: step.status == 'done'
+                      ? _StepState.done
+                      : step.status == 'skipped'
+                      ? _StepState.skipped
+                      : identical(step, current)
+                      ? _StepState.now
+                      : _StepState.waiting,
+                ),
+            ],
+            if (made.isNotEmpty) ...[
+              section(s.aiMade, '${made.length}'),
+              for (final id in made)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: FileChip(id: id),
+                ),
+            ],
+            if (p.activities.isNotEmpty) ...[
+              section(s.aiDid, '${p.activities.length}'),
+              for (final a in p.activities)
+                _StepRow(
+                  title: ChatWords.activity(a, s),
+                  sub: ChatWords.detail(a, s),
+                  state: a.running
+                      ? _StepState.now
+                      : a.status == 'failed'
+                      ? _StepState.failed
+                      : _StepState.done,
+                ),
+            ],
           ],
-          if (made.isNotEmpty) ...[
-            DeckSection(s.aiMade, trailing: '${made.length}'),
-            for (final id in made)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: FileChip(id: id),
-              ),
-          ],
-          if (p.activities.isNotEmpty) ...[
-            DeckSection(s.aiDid, trailing: '${p.activities.length}'),
-            for (final a in p.activities)
-              _StepRow(
-                title: ChatWords.activity(a, s),
-                sub: ChatWords.detail(a, s),
-                state: a.running
-                    ? _StepState.now
-                    : a.status == 'failed'
-                    ? _StepState.failed
-                    : _StepState.done,
-              ),
-          ],
-        ],
-      ),
-    );
-  });
+        ),
+      );
+    },
+  );
 }
 
 enum _StepState { done, now, waiting, skipped, failed }

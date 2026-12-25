@@ -271,7 +271,7 @@ class _ChatPageState extends State<ChatPage>
   Future<void> _more(Conversation c) async {
     final s = S.of(context);
     final store = _store!;
-    final what = await chatActions(context);
+    final what = await chatActions(context, title: c.title);
     if (!mounted) return;
     if (what == 'rename') {
       final name = (await askChatName(context, c.title))?.trim();

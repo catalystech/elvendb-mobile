@@ -62,26 +62,18 @@ class _BoardPageState extends State<BoardPage> {
 
   Future<void> _move(WorkTask task) async {
     final s = S.of(context);
-    final d = Deck.of(context);
     final to = await deckSheet<String>(
       context,
+      title: s.moveTo,
+      subtitle: task.title,
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-            child: Text(
-              s.moveTo,
-              style: DeckText.small(d).copyWith(fontSize: 14),
-            ),
-          ),
           for (final st in Pm.boardStatuses)
-            DeckRow(
+            SheetOption(
               title: statusWords(s, st),
-              trailing: st == task.status
-                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                  : null,
+              selected: st == task.status,
               onTap: () => Navigator.pop(context, st),
             ),
         ],

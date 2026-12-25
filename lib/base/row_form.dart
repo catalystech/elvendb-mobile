@@ -326,6 +326,7 @@ class _RowFormState extends State<RowForm> {
     if (c.mode != DateTimeMode.time) {
       final picked = await pickDay(
         context,
+        title: c.label ?? c.key,
         initial: day,
         first: DateTime(1900),
         last: DateTime(2100, 12, 31),
@@ -791,43 +792,25 @@ Future<Object?> _pickFrom<T extends Object>(
   required Object? current,
   String? clear,
 }) {
-  final d = Deck.of(context);
   return deckSheet<Object>(
     context,
-    (context) => ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * .7,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-            child: Text(title, style: DeckText.title(d).copyWith(fontSize: 20)),
+    title: title,
+    (context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (stored, label) in options)
+          SheetOption(
+            title: label,
+            selected: '$stored' == '$current',
+            onTap: () => Navigator.pop(context, stored),
           ),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final (stored, label) in options)
-                  DeckRow(
-                    title: label,
-                    trailing: '$stored' == '$current'
-                        ? MarkIcon(Mark.check, color: d.accent)
-                        : null,
-                    onTap: () => Navigator.pop(context, stored),
-                  ),
-                if (clear != null && current != null)
-                  DeckRow(
-                    title: clear,
-                    onTap: () => Navigator.pop(context, _cleared),
-                  ),
-              ],
-            ),
+        if (clear != null && current != null)
+          SheetOption(
+            title: clear,
+            onTap: () => Navigator.pop(context, _cleared),
           ),
-        ],
-      ),
+      ],
     ),
   );
 }
@@ -866,39 +849,28 @@ Future<(int, int)?> _pickTime(
   );
   return deckSheet<(int, int)>(
     context,
+    title: title,
     (context) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.only(top: 2, bottom: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          part(h),
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 14),
-            child: Text(title, style: DeckText.title(d).copyWith(fontSize: 20)),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(':', style: DeckText.title(d)),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              part(h),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(':', style: DeckText.title(d)),
-              ),
-              part(m),
-            ],
-          ),
-          const SizedBox(height: 18),
-          DeckButton(
-            label: s.done,
-            onPressed: () {
-              final hh = (int.tryParse(h.text) ?? 0).clamp(0, 23);
-              final mm = (int.tryParse(m.text) ?? 0).clamp(0, 59);
-              Navigator.pop(context, (hh, mm));
-            },
-          ),
-          const SizedBox(height: 4),
+          part(m),
         ],
       ),
+    ),
+    footer: (context) => DeckButton(
+      label: s.done,
+      onPressed: () {
+        final hh = (int.tryParse(h.text) ?? 0).clamp(0, 23);
+        final mm = (int.tryParse(m.text) ?? 0).clamp(0, 59);
+        Navigator.pop(context, (hh, mm));
+      },
     ),
   );
 }

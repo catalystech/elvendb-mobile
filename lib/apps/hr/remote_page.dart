@@ -65,7 +65,7 @@ Future<String?> showRefusal(BuildContext context, Checked checked) {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         Center(
           child: Container(
             width: 64,
@@ -95,7 +95,13 @@ Future<String?> showRefusal(BuildContext context, Checked checked) {
             style: DeckText.body(d).copyWith(color: d.muted, height: 1.45),
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 10),
+      ],
+    ),
+    footer: (context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         if (settings) ...[
           // The sheet stays while they are away in the settings, so
           // trying again is theirs to press once they are back.
@@ -124,7 +130,6 @@ Future<String?> showRefusal(BuildContext context, Checked checked) {
             onPressed: () => Navigator.pop(context, 'remote'),
           ),
         ],
-        const SizedBox(height: 4),
       ],
     ),
   );
@@ -174,6 +179,7 @@ class _RemotePageState extends State<RemotePage> {
     final today = _today();
     final picked = await pickDay(
       context,
+      title: from ? S.of(context).fromDay : S.of(context).toDay,
       initial: from ? _from : _to,
       first: from ? today : _from,
       last: DateTime(today.year + 1, today.month, today.day),

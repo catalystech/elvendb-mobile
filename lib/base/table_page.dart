@@ -86,7 +86,6 @@ class _TablePageState extends State<TablePage> {
 
   Future<void> _sort() async {
     final s = S.of(context);
-    final d = Deck.of(context);
     final columns = [
       for (final c in TablesRepo.readable(_t))
         if (c is! ColumnRelationship && !c.array && !Cells.isFile(c)) c,
@@ -103,39 +102,19 @@ class _TablePageState extends State<TablePage> {
     final now = _paged.ask.sort ?? _newest;
     final pick = await deckSheet<PageSort>(
       context,
-      (context) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-              child: Text(
-                s.sortBy,
-                style: DeckText.title(d).copyWith(fontSize: 20),
-              ),
+      title: s.sortBy,
+      (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (key, asc, label) in options)
+            SheetOption(
+              title: label,
+              selected: key == now.column && asc == now.ascending,
+              onTap: () =>
+                  Navigator.pop(context, (column: key, ascending: asc)),
             ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final (key, asc, label) in options)
-                    DeckRow(
-                      title: label,
-                      trailing: key == now.column && asc == now.ascending
-                          ? MarkIcon(Mark.check, color: d.accent)
-                          : null,
-                      onTap: () =>
-                          Navigator.pop(context, (column: key, ascending: asc)),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
     if (pick == null || !mounted) return;

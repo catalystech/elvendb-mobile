@@ -109,20 +109,18 @@ class _TaskPageState extends State<TaskPage> {
 
   Future<void> _pickStatus() async {
     final t = task!;
-    final d = Deck.of(context);
     final s = S.of(context);
     final to = await deckSheet<String>(
       context,
+      title: s.changeStatus,
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final st in Pm.boardStatuses)
-            DeckRow(
+            SheetOption(
               title: _statusLabel(s, st),
-              trailing: st == t.status
-                  ? Icon(Iconsax.tick_circle_bold, color: d.accent)
-                  : null,
+              selected: st == t.status,
               onTap: () => Navigator.pop(context, st),
             ),
         ],
