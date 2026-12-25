@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:appwrite/appwrite.dart' hide Locale;
 import 'package:appwrite/models.dart' hide Locale, Account;
 import 'package:elvendb/apis/central.dart';
+import 'package:elvendb/apis/guarded_tables.dart';
 import 'package:elvendb/apps/helpers/permission_resolver.dart';
 import 'package:elvendb/apps/shared/employee_photos.dart';
 import 'package:elvendb/base/files_repo.dart';
@@ -94,7 +95,7 @@ class Core with ChangeNotifier {
     storage = Storage(client);
     realtime = Realtime(client);
     account = Account(client);
-    tablesDB = TablesDB(client);
+    tablesDB = GuardedTablesDB(client);
     functions = Functions(client);
 
     final lang = prefs.getString('lang');

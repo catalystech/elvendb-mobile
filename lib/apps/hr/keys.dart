@@ -8,6 +8,7 @@ import 'package:elvendb/apps/helpers/access.dart';
 import 'package:elvendb/apps/hr/self.dart';
 import 'package:elvendb/apps/hr/settings.dart';
 import 'package:elvendb/apps/shared/employees.dart';
+import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/config/apps.dart';
 import 'package:elvendb/models/db.dart';
 import 'package:intl/intl.dart';
@@ -72,9 +73,13 @@ class Hr {
     try {
       final col = table.getColumnByKey(column);
       if (col is ColumnCurrency) {
+        // As many decimals as the currency has: none for one kept in
+        // whole units, three for dinars.
+        final per = col.minorUnitsPerMajor < 1 ? 1 : col.minorUnitsPerMajor;
+        final places = Cells.decimals(per);
         final text = NumberFormat(
-          '#,##0.00',
-        ).format(amount / col.minorUnitsPerMajor);
+          places == 0 ? '#,##0' : '#,##0.${'0' * places}',
+        ).format(amount / per);
         return '${HrSettings.current.lead(col.currencyCode)}$text';
       }
     } catch (_) {}
