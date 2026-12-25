@@ -2428,4 +2428,54 @@ class SZh extends S {
 
   @override
   String get aiGeniusShort => '天才模式';
+
+  @override
+  String get aboutMobile => '移动版';
+
+  @override
+  String get aboutBlurb => 'ElvenDB 桌面版的随身搭档。随时查资料，处理等着你的事，走到哪儿记到哪儿。';
+
+  @override
+  String get aboutInstalled => '已安装';
+
+  @override
+  String aboutWorksWith(String release) {
+    return '搭配桌面版 $release';
+  }
+
+  @override
+  String get aboutConnection => '连接';
+
+  @override
+  String get aboutSignedInAs => '当前账号';
+
+  @override
+  String get aboutServer => '服务器';
+
+  @override
+  String get aboutCopyVersion => '复制版本号';
+
+  @override
+  String get aboutLicences => '开源许可';
+
+  @override
+  String aboutPackages(int n) {
+    return '$n 个软件包';
+  }
+
+  @override
+  String aboutLicenceCount(int n) {
+    return '$n 份许可';
+  }
+
+  @override
+  String get aboutSearchPackages => '搜索软件包';
+
+  @override
+  String aboutCopyright(String start, String end) {
+    return 'Copyright © $start - $end 宁波楷特列科技有限责任公司';
+  }
+
+  @override
+  String get aboutRights => '保留所有权利';
 }

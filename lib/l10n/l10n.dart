@@ -4167,6 +4167,90 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Genius'**
   String get aiGeniusShort;
+
+  /// No description provided for @aboutMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get aboutMobile;
+
+  /// No description provided for @aboutBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'The companion to ElvenDB on the desktop. Look things up, act on what is waiting for you, and capture on the go.'**
+  String get aboutBlurb;
+
+  /// No description provided for @aboutInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get aboutInstalled;
+
+  /// No description provided for @aboutWorksWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with desktop {release}'**
+  String aboutWorksWith(String release);
+
+  /// No description provided for @aboutConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get aboutConnection;
+
+  /// No description provided for @aboutSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as'**
+  String get aboutSignedInAs;
+
+  /// No description provided for @aboutServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get aboutServer;
+
+  /// No description provided for @aboutCopyVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy version'**
+  String get aboutCopyVersion;
+
+  /// No description provided for @aboutLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get aboutLicences;
+
+  /// No description provided for @aboutPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 package} other{{n} packages}}'**
+  String aboutPackages(int n);
+
+  /// No description provided for @aboutLicenceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 licence} other{{n} licences}}'**
+  String aboutLicenceCount(int n);
+
+  /// No description provided for @aboutSearchPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Search packages'**
+  String get aboutSearchPackages;
+
+  /// No description provided for @aboutCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright © {start} - {end} Ningbo Catalyst Tech Co. Ltd'**
+  String aboutCopyright(String start, String end);
+
+  /// No description provided for @aboutRights.
+  ///
+  /// In en, this message translates to:
+  /// **'All rights reserved'**
+  String get aboutRights;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

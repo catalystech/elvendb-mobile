@@ -678,5 +678,19 @@
   "aiStyle": "回答方式",
   "aiStandard": "标准",
   "aiStandardSub": "日常问题，快速回答",
-  "aiGeniusShort": "天才模式"
+  "aiGeniusShort": "天才模式",
+  "aboutMobile": "移动版",
+  "aboutBlurb": "ElvenDB 桌面版的随身搭档。随时查资料，处理等着你的事，走到哪儿记到哪儿。",
+  "aboutInstalled": "已安装",
+  "aboutWorksWith": "搭配桌面版 {release}",
+  "aboutConnection": "连接",
+  "aboutSignedInAs": "当前账号",
+  "aboutServer": "服务器",
+  "aboutCopyVersion": "复制版本号",
+  "aboutLicences": "开源许可",
+  "aboutPackages": "{n} 个软件包",
+  "aboutLicenceCount": "{n} 份许可",
+  "aboutSearchPackages": "搜索软件包",
+  "aboutCopyright": "Copyright © {start} - {end} 宁波楷特列科技有限责任公司",
+  "aboutRights": "保留所有权利"
 }
