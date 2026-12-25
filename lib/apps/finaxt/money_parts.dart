@@ -24,6 +24,11 @@ String fxDay(BuildContext context, DateTime date) {
   ).format(date);
 }
 
+/// Sentences one after another: a space between them, except in
+/// Chinese, whose full stop brings its own.
+String fxSentences(BuildContext context, Iterable<String> parts) =>
+    parts.join(Localizations.localeOf(context).languageCode == 'zh' ? '' : ' ');
+
 /// A loan's state in words: the workspace's own where it has them.
 String loanStatus(S s, Loan loan) => loan.statusLabel.isNotEmpty
     ? loan.statusLabel

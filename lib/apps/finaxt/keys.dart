@@ -33,10 +33,15 @@ class Fx {
   /// app's mapped tables: the desktop reads it by this name.
   static const summaries = 'vaultSummaries';
 
-  /// Role actions: seeing what the vaults earn and spend, and approving
-  /// loans.
+  /// Role actions: seeing what the vaults earn and spend, approving
+  /// loans, paying them out, and letting a fee go.
   static const analytics = 'analytics';
   static const approve = 'approve';
+  static const disburse = 'disburse';
+  static const waiveFees = 'waiveFees';
+
+  /// Every role action of Finaxt's the phone asks about.
+  static const actions = [analytics, approve, disburse, waiveFees];
 
   /// A loan that has been paid out and is still being repaid.
   static const active = ['ongoing', 'overdue'];

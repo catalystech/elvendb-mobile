@@ -1295,7 +1295,7 @@ class SZh extends S {
   }
 
   @override
-  String get finPayNoFund => '该贷款还没有收款的金库，请先在桌面端选择。';
+  String get finPayNoFund => '该贷款还没有收款的金库。';
 
   @override
   String get finPayNoAmount => '请输入收到的金额。';
@@ -1381,7 +1381,7 @@ class SZh extends S {
   String get finApproveTitle => '批准这笔贷款？';
 
   @override
-  String get finApproveNote => '批准后等待放款，放款需在桌面端操作。';
+  String get finApproveNote => '批准后等待放款：先选择金库、收取费用，然后放款。';
 
   @override
   String get finApproved => '贷款已批准';
@@ -2592,4 +2592,291 @@ class SZh extends S {
 
   @override
   String get filterStart => '或从一个字段开始';
+
+  @override
+  String get finPayingOut => '放款前';
+
+  @override
+  String get finOutVaultTodo => '选择从哪个金库放款';
+
+  @override
+  String get finOutVaultFirst => '请先选择金库';
+
+  @override
+  String finOutHolds(String amount) {
+    return '余额 $amount';
+  }
+
+  @override
+  String finOutHoldsShort(String amount) {
+    return '余额 $amount，不足本金';
+  }
+
+  @override
+  String get finOutToPay => '待收取';
+
+  @override
+  String get finOutToWaive => '待免除';
+
+  @override
+  String get finWaived => '已免除';
+
+  @override
+  String get finChooseVault => '选择金库';
+
+  @override
+  String get finChangeVault => '更换金库';
+
+  @override
+  String get finPayProcessing => '收取手续费';
+
+  @override
+  String get finPayInsurance => '收取保险费';
+
+  @override
+  String get finDisburse => '放款';
+
+  @override
+  String get finOutNeedsVault => '需要先由有权选择金库的人选好金库。';
+
+  @override
+  String get finOutNeedsFee => '需要由有权登记收款的人来收取这笔费用。';
+
+  @override
+  String get finOutNeedsDisburser => '已准备好，等待有放款权限的人放款。';
+
+  @override
+  String finChooseVaultSub(String amount) {
+    return '放款 $amount';
+  }
+
+  @override
+  String get finVaultShort => '余额不足';
+
+  @override
+  String get finVaultChosen => '已选择金库';
+
+  @override
+  String get finVaultMoved => '该贷款已有变动，金库没有更改。';
+
+  @override
+  String get finVaultDenied => '你无权为该贷款选择金库。';
+
+  @override
+  String get finVaultFailed => '金库没有保存成功，请重试。';
+
+  @override
+  String finFeeInto(String vault) {
+    return '存入$vault';
+  }
+
+  @override
+  String get finFeeDate => '收款日期';
+
+  @override
+  String get finWaiveFee => '免除这笔费用';
+
+  @override
+  String get finWaiveSub => '不收取这笔费用';
+
+  @override
+  String get finWaiveNote => '不会有款项存入金库';
+
+  @override
+  String get finFeeZero => '这笔费用为零，需要由有权免除费用的人来免除。';
+
+  @override
+  String get finFeeConfirmTitle => '确认登记这笔费用？';
+
+  @override
+  String get finWaiveConfirmTitle => '确认免除这笔费用？';
+
+  @override
+  String finFeeConfirmNote(String vault) {
+    return '将存入$vault。在手机上无法撤销。';
+  }
+
+  @override
+  String finWaiveConfirm(String name) {
+    return '不向 $name 收取，这笔费用将记为已免除。';
+  }
+
+  @override
+  String get finWaiveConfirmNote => '不会有款项存入金库。在手机上无法撤销。';
+
+  @override
+  String get finFeeRecord => '登记费用';
+
+  @override
+  String get finFeeRecorded => '费用已登记';
+
+  @override
+  String get finFeeWaived => '费用已免除';
+
+  @override
+  String get finAlreadyDone => '这一步已经完成，贷款信息已刷新。';
+
+  @override
+  String get finDisburseTitle => '发放贷款';
+
+  @override
+  String get finOutBalanceNow => '金库当前余额';
+
+  @override
+  String get finOutBalanceAfter => '放款后余额';
+
+  @override
+  String get finDisburseDate => '放款日期';
+
+  @override
+  String get finDisburseConfirmTitle => '确认发放这笔贷款？';
+
+  @override
+  String finDisburseConfirm(String name, String date) {
+    return '$date 向 $name 放款。';
+  }
+
+  @override
+  String finDisburseConfirmToday(String name, String date) {
+    return '今天（$date）向 $name 放款。';
+  }
+
+  @override
+  String finDisburseConfirmNote(String vault) {
+    return '这笔钱将从$vault支出，并生成还款计划。在手机上无法撤销。';
+  }
+
+  @override
+  String get finDisburseConfirmNoteBare => '这笔钱将从金库支出，并生成还款计划。在手机上无法撤销。';
+
+  @override
+  String get finDisbursedTitle => '已放款';
+
+  @override
+  String finDisbursedBody(String amount, String vault, String name) {
+    return '$amount 已从$vault支出，发放给 $name。';
+  }
+
+  @override
+  String finDisbursedBodyBare(String amount, String name) {
+    return '$amount 已发放给 $name。';
+  }
+
+  @override
+  String finDisbursedSchedule(int count) {
+    return '还款计划共 $count 期。';
+  }
+
+  @override
+  String get finDisbursedPlain => '还款计划已生成。';
+
+  @override
+  String get finOutNotApproved => '该贷款已不在待放款状态。';
+
+  @override
+  String get finOutProcessingUnpaid => '手续费还没有收取。';
+
+  @override
+  String get finOutInsuranceUnpaid => '保险费还没有收取。';
+
+  @override
+  String finOutVaultShort(String vault, String balance, String amount) {
+    return '$vault余额 $balance，不足以放款 $amount。';
+  }
+
+  @override
+  String get finOutVaultShortBare => '金库余额不足，无法放款。';
+
+  @override
+  String get finOutNoPrincipal => '该贷款没有可放款的本金。';
+
+  @override
+  String get finOutFuture => '日期不能晚于今天。';
+
+  @override
+  String get finFeeAlreadyPaid => '这笔费用已经收取。';
+
+  @override
+  String get finNoWaiver => '你无权免除费用。';
+
+  @override
+  String get finOutRefusedTitle => '服务器没有通过';
+
+  @override
+  String get finOutMoved => '在你打开之后已有人处理过它，因此没有提交。请重新查看。';
+
+  @override
+  String get finOutUnsent => '暂时无法核对该贷款，因此没有提交。请稍后再试。';
+
+  @override
+  String get finOutUnableTitle => '这一步无法在手机上完成';
+
+  @override
+  String get finOutUnable => '读不到该贷款账户的借款人，因此没有提交。请在桌面端操作。';
+
+  @override
+  String get finFeeUnknownTitle => '这笔费用可能没有登记成功';
+
+  @override
+  String get finFeeUnknown => '没有收到答复。重新读取后这笔费用仍显示未收取，但也可能稍后才生效。重试前请先核对该贷款。';
+
+  @override
+  String get finDisburseUnknownTitle => '放款可能没有成功';
+
+  @override
+  String get finDisburseUnknown =>
+      '没有收到答复。重新读取后该贷款仍显示未放款，但也可能稍后才生效。重试前请先核对该贷款和金库。';
+
+  @override
+  String get finCodeBadRequest => '服务器无法识别这次请求，请更新应用后再试。';
+
+  @override
+  String get finCodeBadAmount => '服务器不接受这个金额。';
+
+  @override
+  String get finCodeNotWaivable => '这笔费用不能免除。';
+
+  @override
+  String get finCodeNoVault => '该贷款还没有金库，请先选择。';
+
+  @override
+  String get finCodeAlreadyDisbursed => '该贷款已经放款。';
+
+  @override
+  String get finCodeWrongLoan => '这一期不属于该贷款，请重新查看。';
+
+  @override
+  String get finCodeInstallmentPaid => '这一期已经还清。';
+
+  @override
+  String finCodeOverpayment(String owed) {
+    return '超过了应还金额 $owed。';
+  }
+
+  @override
+  String get finCodeOverpaymentBare => '超过了应还金额。';
+
+  @override
+  String get finCodeRequestReused => '服务器已收到过内容不同的同一请求。请重新打开该贷款再操作。';
+
+  @override
+  String get finCodeNotAllowed => '你的角色无权进行此操作。';
+
+  @override
+  String get finCodeWrongWorkspace => '该贷款属于其他工作区。';
+
+  @override
+  String get finCodeAlreadyRecorded => '刚刚已有人登记过了。';
+
+  @override
+  String get finCodeFailed => '服务器出了问题。';
+
+  @override
+  String get finOutVaultNone => '尚未选择';
+
+  @override
+  String get finWaiveOnly => '金额为零的费用只能免除';
+
+  @override
+  String get finOutNeedsWaiver => '金额为零的费用需要由有权免除费用的人来免除。';
 }

@@ -421,10 +421,13 @@ class FxPay {
     return first?.id;
   }
 
-  /// What the amount starts at: the loan's installment, or what is left
-  /// of one already paid in part (desktop: actions/payment.dart 86-90).
-  static int? opening({int? installment, bool partial = false, int? balance}) =>
-      partial ? balance : installment;
+  /// What the amount starts at: what is left on the installment it
+  /// goes to. The loan's own installment is not it: the last one takes
+  /// up what rounding left over, one paid in part has less left, and
+  /// the server refuses more than the balance. Only where the balance
+  /// was never written does the loan's installment stand in for it.
+  static int? opening({int? installment, int? balance}) =>
+      balance ?? installment;
 
   /// Still owed on the whole loan: the total less what has been
   /// repaid. A loan nothing has been paid on has an empty [paid], and
@@ -438,6 +441,10 @@ class FxPay {
   /// The first four are the desktop's guards in its order; a day to
   /// come and the two limits are the phone's: no more than is left on
   /// the installment ([limit]), nor than is owed on the loan ([owed]).
+  ///
+  /// A [fee] is not measured against the loan: it is the sum the loan
+  /// names, and only the vault, the sum and the day are looked at. One
+  /// that is [waived] has no sum and no day to look at either.
   static PayFault? check({
     required int? amount,
     required int? owed,
@@ -446,11 +453,15 @@ class FxPay {
     required DateTime now,
     bool fund = true,
     bool installment = true,
+    bool fee = false,
+    bool waived = false,
   }) {
     if (!fund) return PayFault.noFund;
+    if (fee && waived) return null;
     if (amount == null) return PayFault.noAmount;
     if (amount <= 0) return PayFault.notPositive;
     if (paidAt.isAfter(now)) return PayFault.future;
+    if (fee) return null;
     if (!installment) return PayFault.noInstallment;
     if (owed == null || limit == null) return PayFault.unknownOwed;
     // The fault names the nearer of the two limits.
@@ -626,46 +637,413 @@ class FxPay {
     at.microsecond,
   ).toIso8601String();
 
-  /// What the server is asked to do for an installment repayment
+  /// What the server is asked to do for a payment: an installment's
+  /// repayment, or one of the two fees taken before a loan is paid out
   /// (desktop: actions/payment.dart 309-326).
+  ///
+  /// A repayment names its installment and carries [requestId], the
+  /// name this one attempt goes by: sent again, the server answers that
+  /// it has it instead of booking it twice. A fee names neither. A fee
+  /// that is [waived] sends no sum, and the day only when one is given.
   static Map<String, dynamic> body({
     required String installId,
     required String loanId,
     required String dbId,
-    required int amount,
-    required DateTime paidAt,
+    int? amount,
+    DateTime? paidAt,
     required String partyType,
     required String partyId,
     required String createdBy,
-    required String installmentId,
-  }) => {
-    'appInstallId': installId,
-    'loanId': loanId,
-    'dbId': dbId,
-    'amount': amount,
-    'paidAt': stamp(paidAt),
-    'mode': 'installment',
-    'partyType': partyType,
-    'partyId': partyId,
-    'createdBy': createdBy,
-    'currentInstallmentId': installmentId,
-  };
+    String mode = installmentMode,
+    String? installmentId,
+    String? requestId,
+    bool waived = false,
+  }) {
+    final fee = mode != installmentMode;
+    if (waived && !fee) throw ArgumentError('only a fee is waived');
+    if (fee == (installmentId != null)) {
+      throw ArgumentError('an installment for a repayment, none for a fee');
+    }
+    if (!waived && (amount == null || paidAt == null)) {
+      throw ArgumentError('a payment has a sum and a day');
+    }
+    return {
+      'appInstallId': installId,
+      'loanId': loanId,
+      'dbId': dbId,
+      if (!waived) 'amount': amount,
+      if (paidAt != null) 'paidAt': stamp(paidAt),
+      'mode': mode,
+      'partyType': partyType,
+      'partyId': partyId,
+      'createdBy': createdBy,
+      'currentInstallmentId': ?installmentId,
+      if (!fee && requestId != null) 'requestId': requestId,
+      if (waived) 'waived': true,
+    };
+  }
 
-  /// The server's answer: whether it said the payment is in, and the
-  /// reason it gave when it said it is not. Null when the answer cannot
-  /// be read at all, and then nobody knows what happened.
-  static ({bool ok, String error})? reply(String responseBody) {
+  static const installmentMode = 'installment';
+
+  /// Whether [id] is a name the server takes for an attempt: 8 to 36
+  /// letters, digits, dots, dashes and underscores, not starting with a
+  /// mark.
+  static bool requestIdFits(String id) =>
+      RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9._-]{7,35}$').hasMatch(id);
+
+  /// The server's answer: whether it said yes, and when it said no the
+  /// reason in its own words and the [code] it files the refusal under
+  /// (empty from a server too old to give one). [repeated] is a yes to
+  /// an attempt it already has, which is as good as any other yes.
+  /// Null when the answer cannot be read at all, and then nobody knows
+  /// what happened.
+  static FxReply? reply(String responseBody) {
     try {
       final data = jsonDecode(responseBody);
       if (data is! Map) return null;
       final error = data['error'];
       var text = error == null ? '' : '$error'.trim();
       if (text.length > 200) text = '${text.substring(0, 200)}…';
-      return (ok: data['ok'] == true, error: text);
+      final code = data['code'];
+      final count = data['installmentCount'];
+      return FxReply(
+        ok: data['ok'] == true,
+        error: text,
+        code: code is String ? code.trim() : '',
+        repeated: data['repeated'] == true,
+        owed: FxData.amount(data['owed']),
+        installments: count is int ? count : null,
+      );
     } catch (_) {
       return null;
     }
   }
+}
+
+/// What the server said to a payment or a payout.
+class FxReply {
+  const FxReply({
+    required this.ok,
+    this.error = '',
+    this.code = '',
+    this.repeated = false,
+    this.owed,
+    this.installments,
+  });
+
+  final bool ok;
+  final String error;
+  final String code;
+  final bool repeated;
+
+  /// What is in fact owed, sent along with a refusal for paying more.
+  final int? owed;
+
+  /// How many installments a payout wrote.
+  final int? installments;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FxReply &&
+      other.ok == ok &&
+      other.error == error &&
+      other.code == code &&
+      other.repeated == repeated &&
+      other.owed == owed &&
+      other.installments == installments;
+
+  @override
+  int get hashCode =>
+      Object.hash(ok, error, code, repeated, owed, installments);
+}
+
+/// The names one payment goes by at the server, kept while nobody knows
+/// whether it went in. An attempt is told apart by its [key] (the loan
+/// first, then all that was agreed to); trying the very same again
+/// sends the same name, so the server books it once.
+class PayAttempts {
+  final _names = <String, String>{};
+
+  /// What ties an attempt to what was agreed to: the same sum on the
+  /// same installment while that installment has not moved.
+  static String key({
+    required String loan,
+    required String installment,
+    required int amount,
+    required int? taken,
+    required int? left,
+  }) => '$loan|$installment|$amount|${taken ?? ''}|${left ?? ''}';
+
+  /// The name for [key]: the one it already has, else a new one from
+  /// [make].
+  String nameFor(String key, String Function() make) =>
+      _names.putIfAbsent(key, make);
+
+  /// The server has answered for [loan], yes or no: its attempts are
+  /// over, and the next payment on it is a new one.
+  void settle(String loan) =>
+      _names.removeWhere((key, _) => key.startsWith('$loan|'));
+
+  int get open => _names.length;
+}
+
+// ── paying out ────────────────────────────────────────────────────
+
+/// What stands between an approved loan and its money, in the order
+/// the desktop takes them (actions/loans.dart 120-170): the vault, the
+/// two fees, then the payout itself.
+enum PayoutStep { vault, processing, insurance, disburse }
+
+/// One of the two fees taken before a loan is paid out. Its [name] is
+/// the mode the server knows it by.
+enum LoanFee { processing, insurance }
+
+/// Why a payout may not be sent as it stands.
+enum PayoutFault {
+  /// The loan is not waiting to be paid out.
+  notApproved,
+  noVault,
+  processingUnpaid,
+  insuranceUnpaid,
+
+  /// Nothing to pay out.
+  noPrincipal,
+
+  /// The vault holds less than the loan.
+  vaultShort,
+
+  /// The day chosen has not come yet.
+  future,
+}
+
+/// Why a fee may not be taken, or waived, as it stands.
+enum FeeFault {
+  notApproved,
+  noVault,
+
+  /// Already paid, or waived.
+  paid,
+
+  /// The fee is nothing: it can only be waived.
+  zero,
+
+  /// This person may not waive fees.
+  noWaiver,
+  future,
+}
+
+/// What a refusal by the server comes to.
+enum Refusal {
+  badRequest,
+  badAmount,
+  notWaivable,
+  noVault,
+  noPrincipal,
+  alreadyDisbursed,
+  notApproved,
+  insuranceUnpaid,
+  processingUnpaid,
+  vaultShort,
+  feePaid,
+  wrongLoan,
+  installmentPaid,
+  overpayment,
+  requestReused,
+  notAllowed,
+  wrongWorkspace,
+  alreadyRecorded,
+  failed,
+
+  /// No code, or one the phone does not know: an older server, or a
+  /// newer one.
+  unknown;
+
+  /// The refusal the server's [code] names.
+  static Refusal of(String code) => switch (code) {
+    'bad_mode' || 'bad_request' => badRequest,
+    'bad_amount' => badAmount,
+    'not_waivable' => notWaivable,
+    'no_vault' => noVault,
+    'no_principal' => noPrincipal,
+    'already_disbursed' => alreadyDisbursed,
+    'not_approved' => notApproved,
+    'insurance_unpaid' => insuranceUnpaid,
+    'processing_unpaid' => processingUnpaid,
+    'vault_short' => vaultShort,
+    'fee_paid' => feePaid,
+    'wrong_loan' => wrongLoan,
+    'installment_paid' => installmentPaid,
+    'overpayment' => overpayment,
+    'request_reused' => requestReused,
+    'not_allowed' => notAllowed,
+    'wrong_workspace' => wrongWorkspace,
+    'already_recorded' => alreadyRecorded,
+    'failed' => failed,
+    _ => unknown,
+  };
+
+  /// What was asked for is already so: nothing went wrong, the phone
+  /// was a step behind, and the loan is read again.
+  bool get settled =>
+      this == alreadyDisbursed ||
+      this == alreadyRecorded ||
+      this == feePaid ||
+      this == installmentPaid;
+}
+
+/// An approved loan as its payout sees it: the loan's own row and its
+/// vault's, read past what the role is shown. The checklist is drawn
+/// from this, and the same is read again just before anything is sent.
+class PayoutBasis {
+  const PayoutBasis({
+    this.status = '',
+    this.fund,
+    this.balance,
+    this.principal,
+    this.processingFee,
+    this.insurance,
+    this.processingPaid = false,
+    this.insurancePaid = false,
+  });
+
+  final String status;
+
+  /// The vault the money leaves from; null when none is chosen.
+  final String? fund;
+
+  /// What that vault holds; null when it cannot be read.
+  final int? balance;
+  final int? principal;
+  final int? processingFee;
+  final int? insurance;
+  final bool processingPaid;
+  final bool insurancePaid;
+
+  bool get approved => status == 'approved';
+
+  int? fee(LoanFee fee) =>
+      fee == LoanFee.processing ? processingFee : insurance;
+
+  bool paid(LoanFee fee) =>
+      fee == LoanFee.processing ? processingPaid : insurancePaid;
+
+  /// The vault may still be chosen, or changed: only until a fee has
+  /// gone into one.
+  bool get vaultOpen => approved && !processingPaid && !insurancePaid;
+
+  /// The next thing to do, in order; null for a loan that is not
+  /// waiting to be paid out.
+  PayoutStep? get next => !approved
+      ? null
+      : fund == null
+      ? PayoutStep.vault
+      : !processingPaid
+      ? PayoutStep.processing
+      : !insurancePaid
+      ? PayoutStep.insurance
+      : PayoutStep.disburse;
+
+  /// How many of the three things before the payout are done.
+  int get done =>
+      (fund == null ? 0 : 1) +
+      (processingPaid ? 1 : 0) +
+      (insurancePaid ? 1 : 0);
+
+  /// The vault is known to hold less than the loan.
+  bool get short =>
+      balance != null && principal != null && balance! < principal!;
+
+  /// Whether what was agreed to against this still stands now that the
+  /// loan has been read again as [fresh]. What the vault holds is left
+  /// out: it moves with every payment anyone takes, and each action
+  /// checks it for itself.
+  bool same(PayoutBasis fresh) =>
+      fresh.status == status &&
+      fresh.fund == fund &&
+      fresh.principal == principal &&
+      fresh.processingFee == processingFee &&
+      fresh.insurance == insurance &&
+      fresh.processingPaid == processingPaid &&
+      fresh.insurancePaid == insurancePaid;
+}
+
+/// The rules for paying a loan out. The server holds every one of them
+/// too; the phone keeps them so that nothing is sent it can already
+/// see will be refused.
+class FxOut {
+  FxOut._();
+
+  /// The vault is chosen while the loan is approved and neither fee is
+  /// paid, by someone granted the change of that one column (desktop:
+  /// actions/loans.dart 55-62).
+  static bool mayChooseVault(PayoutBasis basis, {required bool grant}) =>
+      basis.vaultOpen && grant;
+
+  /// The first thing in the way of taking [fee], or of waiving it, or
+  /// null when it may be sent. A fee that comes to nothing cannot be
+  /// paid, only waived.
+  static FeeFault? feeFault(
+    PayoutBasis basis,
+    LoanFee fee, {
+    required bool waived,
+    required bool mayWaive,
+    required DateTime paidAt,
+    required DateTime now,
+  }) {
+    if (!basis.approved) return FeeFault.notApproved;
+    if (basis.fund == null) return FeeFault.noVault;
+    if (basis.paid(fee)) return FeeFault.paid;
+    if (waived) return mayWaive ? null : FeeFault.noWaiver;
+    if ((basis.fee(fee) ?? 0) <= 0) return FeeFault.zero;
+    if (paidAt.isAfter(now)) return FeeFault.future;
+    return null;
+  }
+
+  /// A fee that comes to nothing starts out waived for someone who may
+  /// waive, and is out of reach for someone who may not.
+  static bool zero(PayoutBasis basis, LoanFee fee) =>
+      (basis.fee(fee) ?? 0) <= 0;
+
+  /// The first thing in the way of paying the loan out on [date], or
+  /// null when it may be sent: the desktop's guards in its order
+  /// (actions/disburse.dart 128-168), then the vault holding enough. A
+  /// vault whose balance cannot be read is left to the server.
+  static PayoutFault? fault(
+    PayoutBasis basis, {
+    required DateTime date,
+    required DateTime now,
+  }) {
+    if (!basis.approved) return PayoutFault.notApproved;
+    if (basis.fund == null) return PayoutFault.noVault;
+    if (!basis.insurancePaid) return PayoutFault.insuranceUnpaid;
+    if (!basis.processingPaid) return PayoutFault.processingUnpaid;
+    if ((basis.principal ?? 0) <= 0) return PayoutFault.noPrincipal;
+    if (basis.short) return PayoutFault.vaultShort;
+    if (date.isAfter(now)) return PayoutFault.future;
+    return null;
+  }
+
+  /// What the server is asked to do to pay a loan out (desktop:
+  /// actions/disburse.dart 185-194). The sum is not sent: it is the
+  /// loan's.
+  static Map<String, dynamic> body({
+    required String installId,
+    required String loanId,
+    required String dbId,
+    required DateTime date,
+    required String partyType,
+    required String partyId,
+    required String createdBy,
+  }) => {
+    'appInstallId': installId,
+    'loanId': loanId,
+    'dbId': dbId,
+    'mode': 'disburse',
+    'dateIssued': FxPay.stamp(date),
+    'partyType': partyType,
+    'partyId': partyId,
+    'createdBy': createdBy,
+  };
 }
 
 // ── the reads ─────────────────────────────────────────────────────

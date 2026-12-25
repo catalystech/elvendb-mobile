@@ -170,4 +170,5 @@ class Iconsax {
   static const flash_1_outline = IconData(0xecfb, fontFamily: 'Iconsax');
   static const routing_2_outline = IconData(0xee59, fontFamily: 'Iconsax');
   static const chart_21_outline = IconData(0xec5d, fontFamily: 'Iconsax');
+  static const shield_tick_outline = IconData(0xee8d, fontFamily: 'Iconsax');
 }

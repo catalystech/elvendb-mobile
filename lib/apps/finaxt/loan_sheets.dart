@@ -1,7 +1,8 @@
 // The two sheets that change a loan: recording a repayment and
 // approving. Each says back in words what is about to happen before
 // anything is sent, cannot be sent twice, and cannot be put away while
-// the answer is awaited.
+// the answer is awaited. The pieces they are built from are shared with
+// the sheets that pay a loan out (payout_sheets.dart).
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/loan_actions.dart';
 import 'package:elvendb/apps/finaxt/money_parts.dart';
@@ -40,12 +41,42 @@ String payFault(S s, PayFault fault, PayBasis basis) => switch (fault) {
   PayFault.overOwed => s.finPayOver(fxMoney(basis.owed)),
 };
 
-Color _red(Deck d) =>
+/// What a refusal by the server is called, in plain words; null for
+/// one the phone has no words for, where the server's own are shown.
+/// [owed] is what the server says is in fact owed, when it said.
+String? refusalWords(S s, Refusal refusal, {int? owed}) => switch (refusal) {
+  Refusal.badRequest => s.finCodeBadRequest,
+  Refusal.badAmount => s.finCodeBadAmount,
+  Refusal.notWaivable => s.finCodeNotWaivable,
+  Refusal.noVault => s.finCodeNoVault,
+  Refusal.noPrincipal => s.finOutNoPrincipal,
+  Refusal.alreadyDisbursed => s.finCodeAlreadyDisbursed,
+  Refusal.notApproved => s.finOutNotApproved,
+  Refusal.insuranceUnpaid => s.finOutInsuranceUnpaid,
+  Refusal.processingUnpaid => s.finOutProcessingUnpaid,
+  Refusal.vaultShort => s.finOutVaultShortBare,
+  Refusal.feePaid => s.finFeeAlreadyPaid,
+  Refusal.wrongLoan => s.finCodeWrongLoan,
+  Refusal.installmentPaid => s.finCodeInstallmentPaid,
+  Refusal.overpayment =>
+    owed == null
+        ? s.finCodeOverpaymentBare
+        : s.finCodeOverpayment(fxMoney(owed)),
+  Refusal.requestReused => s.finCodeRequestReused,
+  Refusal.notAllowed => s.finCodeNotAllowed,
+  Refusal.wrongWorkspace => s.finCodeWrongWorkspace,
+  Refusal.alreadyRecorded => s.finCodeAlreadyRecorded,
+  Refusal.failed => s.finCodeFailed,
+  Refusal.unknown => null,
+};
+
+/// The red a fault in a sheet is written in.
+Color fxRed(Deck d) =>
     d.isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
 
 /// Who the loan is to, with a line under the name.
-class _Who extends StatelessWidget {
-  const _Who({required this.loan, required this.line});
+class LoanWho extends StatelessWidget {
+  const LoanWho({super.key, required this.loan, required this.line});
 
   final Loan loan;
   final String line;
@@ -237,8 +268,10 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
       paidAt: FxPay.paidAt(_day, fxNow()),
     );
     if (!mounted) return;
-    if (outcome.state == PayState.done) {
-      return Navigator.pop(context, PayState.done);
+    // In, or found to be in already: either way the page behind reads
+    // the loan again and says which.
+    if (outcome.state == PayState.done || outcome.state == PayState.already) {
+      return Navigator.pop(context, outcome.state);
     }
     setState(() {
       _sending = false;
@@ -272,11 +305,6 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
       ),
     );
   }
-
-  Widget _title(Deck d, String text) => Semantics(
-    header: true,
-    child: Text(text, style: DeckText.title(d).copyWith(fontSize: 20)),
-  );
 
   Widget _form(BuildContext context) {
     final d = Deck.of(context);
@@ -322,7 +350,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
           if (!snug) ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: sheetInset),
-              child: _Who(
+              child: LoanWho(
                 loan: loan,
                 line: [
                   if (step != null)
@@ -415,7 +443,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
           // or none may be typed here.
           if (basis.opening != null && scale != null)
             _keep(
-              _Option(
+              LoanOption(
                 title: s.finPartial,
                 sub: s.finPartialSub,
                 onTap: () => _setPartial(!_partial),
@@ -423,7 +451,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               ),
             ),
           if (!tight)
-            _Option(
+            LoanOption(
               title: s.finPayDate,
               onTap: _pickDay,
               trailing: Container(
@@ -455,7 +483,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
                 payFault(s, _fault!, basis),
                 style: DeckText.small(
                   d,
-                ).copyWith(color: _red(d), fontWeight: FontWeight.w500),
+                ).copyWith(color: fxRed(d), fontWeight: FontWeight.w500),
               ),
             ),
           const SizedBox(height: 2),
@@ -534,20 +562,70 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
 
   /// A payment that did not end with the server saying it is in.
   Widget _ended(BuildContext context) {
-    final d = Deck.of(context);
     final s = S.of(context);
     final outcome = _outcome!;
+    return LoanEnded(
+      outcome: outcome,
+      unknown: (s.finPayUnknownTitle, s.finPayUnknown),
+      refused: s.finPayRefusedTitle,
+      moved: s.finPayMoved,
+      unsent: s.finPayUnsent,
+      unable: (s.finPayUnableTitle, s.finPayUnable),
+      onClose: () => Navigator.pop(context, outcome.state),
+    );
+  }
+}
+
+/// How something sent for a loan ended, when it did not end with the
+/// server saying yes: what happened, the reason in plain words where
+/// the phone has them and in the server's own where it has not, and
+/// one way on, back to the loan.
+class LoanEnded extends StatelessWidget {
+  const LoanEnded({
+    super.key,
+    required this.outcome,
+    required this.unknown,
+    required this.refused,
+    required this.moved,
+    required this.unsent,
+    required this.unable,
+    required this.onClose,
+  });
+
+  final PayOutcome outcome;
+
+  /// The title and the words for an answer that never came.
+  final (String, String) unknown;
+
+  /// The title over a refusal.
+  final String refused;
+  final String moved;
+  final String unsent;
+  final (String, String) unable;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = Deck.of(context);
+    final s = S.of(context);
+    // The phone's own words for the refusal; where it has none (an
+    // older server gives only its reason) the server's are shown.
+    final known = outcome.state == PayState.refused
+        ? refusalWords(s, outcome.refusal, owed: outcome.owed)
+        : null;
+    final quoted = known == null ? outcome.error : '';
     final (title, words) = switch (outcome.state) {
-      PayState.moved => (s.finPayMovedTitle, s.finPayMoved),
-      PayState.unsent => (s.finPayUnsentTitle, s.finPayUnsent),
-      PayState.unable => (s.finPayUnableTitle, s.finPayUnable),
+      PayState.moved => (s.finPayMovedTitle, moved),
+      PayState.unsent => (s.finPayUnsentTitle, unsent),
+      PayState.unable => unable,
       PayState.refused => (
-        s.finPayRefusedTitle,
-        outcome.error.isEmpty
-            ? '${s.finPayRefused} ${s.finCheckLoanFirst}'
-            : s.finCheckLoanFirst,
+        refused,
+        fxSentences(context, [
+          if (known != null) known else if (quoted.isEmpty) s.finPayRefused,
+          s.finCheckLoanFirst,
+        ]),
       ),
-      _ => (s.finPayUnknownTitle, s.finPayUnknown),
+      _ => unknown,
     };
     // Sent and not known to be in is the one to worry about.
     final grave =
@@ -556,7 +634,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
       footer: DeckButton(
         label: s.finCheckLoan,
         kind: DeckButtonKind.ink,
-        onPressed: () => Navigator.pop(context, outcome.state),
+        onPressed: onClose,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: sheetInset),
@@ -571,8 +649,14 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               size: 44,
             ),
             const SizedBox(height: 14),
-            _title(d, title),
-            if (outcome.error.isNotEmpty) ...[
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: DeckText.title(d).copyWith(fontSize: 20),
+              ),
+            ),
+            if (quoted.isNotEmpty) ...[
               const SizedBox(height: 12),
               Container(
                 width: double.infinity,
@@ -583,7 +667,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
                 ),
                 // The server's own words, as it sent them.
                 child: Text(
-                  outcome.error,
+                  quoted,
                   style: DeckText.body(d).copyWith(fontSize: 14, height: 1.4),
                 ),
               ),
@@ -602,8 +686,9 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
 }
 
 /// A choice in the sheet: what it is, a line about it, and its control.
-class _Option extends StatelessWidget {
-  const _Option({
+class LoanOption extends StatelessWidget {
+  const LoanOption({
+    super.key,
     required this.title,
     this.sub,
     required this.trailing,
@@ -737,7 +822,7 @@ class _ApproveSheetState extends State<_ApproveSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: sheetInset),
-              child: _Who(loan: loan, line: loan.account),
+              child: LoanWho(loan: loan, line: loan.account),
             ),
             if (lines.isNotEmpty) ...[
               const SizedBox(height: 16),

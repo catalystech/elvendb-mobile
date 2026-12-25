@@ -306,15 +306,15 @@ void main() {
   });
 
   test('what the amount starts at', () {
+    // What is left on the installment it goes to, whatever the loan
+    // says one installment is: the last takes up the rounding, and one
+    // paid in part has less left.
+    expect(FxPay.opening(installment: 56500, balance: 56500), 56500);
+    expect(FxPay.opening(installment: 56500, balance: 56489), 56489);
+    expect(FxPay.opening(installment: 56500, balance: 11500), 11500);
+    // An installment with no balance written on it starts at the
+    // loan's.
     expect(FxPay.opening(installment: 56500), 56500);
-    // One already paid in part starts at what is left of it.
-    expect(
-      FxPay.opening(installment: 56500, partial: true, balance: 11500),
-      11500,
-    );
-    // A part-paid one with no balance on it starts empty, as on the
-    // desktop, not at the whole installment.
-    expect(FxPay.opening(installment: 56500, partial: true), isNull);
     expect(FxPay.opening(), isNull);
   });
 
@@ -456,16 +456,16 @@ void main() {
   });
 
   test('the server\'s answer', () {
-    expect(FxPay.reply('{"ok":true}'), (ok: true, error: ''));
+    expect(FxPay.reply('{"ok":true}'), const FxReply(ok: true));
     expect(FxPay.reply('{"ok":true,"loanUpdate":{"amountPaid":5}}')!.ok, true);
-    expect(FxPay.reply('{"ok":false,"error":" Fund is closed "}'), (
-      ok: false,
-      error: 'Fund is closed',
-    ));
+    expect(
+      FxPay.reply('{"ok":false,"error":" Fund is closed "}'),
+      const FxReply(ok: false, error: 'Fund is closed'),
+    );
     // Only a plain true is a yes.
     expect(FxPay.reply('{"ok":"true"}')!.ok, isFalse);
     expect(FxPay.reply('{"ok":1}')!.ok, isFalse);
-    expect(FxPay.reply('{}'), (ok: false, error: ''));
+    expect(FxPay.reply('{}'), const FxReply(ok: false));
     expect(
       FxPay.reply('{"ok":false,"error":"${'x' * 500}"}')!.error.length,
       201,

@@ -2275,7 +2275,7 @@ abstract class S {
   /// No description provided for @finPayNoFund.
   ///
   /// In en, this message translates to:
-  /// **'This loan has no vault to pay into. Choose one on the desktop first.'**
+  /// **'This loan has no vault to pay into yet.'**
   String get finPayNoFund;
 
   /// No description provided for @finPayNoAmount.
@@ -2425,7 +2425,7 @@ abstract class S {
   /// No description provided for @finApproveNote.
   ///
   /// In en, this message translates to:
-  /// **'Once approved it waits to be paid out, which is done on the desktop.'**
+  /// **'Once approved it waits to be paid out: its vault is chosen, its fees are taken, then it is disbursed.'**
   String get finApproveNote;
 
   /// No description provided for @finApproved.
@@ -4479,6 +4479,522 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Or start from a field'**
   String get filterStart;
+
+  /// No description provided for @finPayingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Before paying out'**
+  String get finPayingOut;
+
+  /// No description provided for @finOutVaultTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the money comes from'**
+  String get finOutVaultTodo;
+
+  /// No description provided for @finOutVaultFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the vault first'**
+  String get finOutVaultFirst;
+
+  /// No description provided for @finOutHolds.
+  ///
+  /// In en, this message translates to:
+  /// **'holds {amount}'**
+  String finOutHolds(String amount);
+
+  /// No description provided for @finOutHoldsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'holds {amount}, less than the principal'**
+  String finOutHoldsShort(String amount);
+
+  /// No description provided for @finOutToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get finOutToPay;
+
+  /// No description provided for @finOutToWaive.
+  ///
+  /// In en, this message translates to:
+  /// **'To waive'**
+  String get finOutToWaive;
+
+  /// No description provided for @finWaived.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived'**
+  String get finWaived;
+
+  /// No description provided for @finChooseVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose vault'**
+  String get finChooseVault;
+
+  /// No description provided for @finChangeVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Change vault'**
+  String get finChangeVault;
+
+  /// No description provided for @finPayProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay processing fee'**
+  String get finPayProcessing;
+
+  /// No description provided for @finPayInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay insurance fee'**
+  String get finPayInsurance;
+
+  /// No description provided for @finDisburse.
+  ///
+  /// In en, this message translates to:
+  /// **'Disburse'**
+  String get finDisburse;
+
+  /// No description provided for @finOutNeedsVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who may choose the vault has to do that first.'**
+  String get finOutNeedsVault;
+
+  /// No description provided for @finOutNeedsFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who may record payments has to take this fee.'**
+  String get finOutNeedsFee;
+
+  /// No description provided for @finOutNeedsDisburser.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to be paid out by someone who may disburse.'**
+  String get finOutNeedsDisburser;
+
+  /// No description provided for @finChooseVaultSub.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay out {amount}'**
+  String finChooseVaultSub(String amount);
+
+  /// No description provided for @finVaultShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get finVaultShort;
+
+  /// No description provided for @finVaultChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault chosen'**
+  String get finVaultChosen;
+
+  /// No description provided for @finVaultMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has changed, so its vault was left as it was.'**
+  String get finVaultMoved;
+
+  /// No description provided for @finVaultDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not choose the vault for this loan.'**
+  String get finVaultDenied;
+
+  /// No description provided for @finVaultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault couldn\'t be saved. Try again.'**
+  String get finVaultFailed;
+
+  /// No description provided for @finFeeInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes into {vault}'**
+  String finFeeInto(String vault);
+
+  /// No description provided for @finFeeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date'**
+  String get finFeeDate;
+
+  /// No description provided for @finWaiveFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive this fee'**
+  String get finWaiveFee;
+
+  /// No description provided for @finWaiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is collected'**
+  String get finWaiveSub;
+
+  /// No description provided for @finWaiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing goes into the vault'**
+  String get finWaiveNote;
+
+  /// No description provided for @finFeeZero.
+  ///
+  /// In en, this message translates to:
+  /// **'This fee is zero. Someone who may waive fees has to waive it.'**
+  String get finFeeZero;
+
+  /// No description provided for @finFeeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record this fee?'**
+  String get finFeeConfirmTitle;
+
+  /// No description provided for @finWaiveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive this fee?'**
+  String get finWaiveConfirmTitle;
+
+  /// No description provided for @finFeeConfirmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes into {vault}. It can\'t be undone from the phone.'**
+  String finFeeConfirmNote(String vault);
+
+  /// No description provided for @finWaiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Not collected from {name}. The fee is marked as waived.'**
+  String finWaiveConfirm(String name);
+
+  /// No description provided for @finWaiveConfirmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing goes into the vault. It can\'t be undone from the phone.'**
+  String get finWaiveConfirmNote;
+
+  /// No description provided for @finFeeRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record fee'**
+  String get finFeeRecord;
+
+  /// No description provided for @finFeeRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee recorded'**
+  String get finFeeRecorded;
+
+  /// No description provided for @finFeeWaived.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee waived'**
+  String get finFeeWaived;
+
+  /// No description provided for @finAlreadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'That was already done. The loan has been read again.'**
+  String get finAlreadyDone;
+
+  /// No description provided for @finDisburseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disburse loan'**
+  String get finDisburseTitle;
+
+  /// No description provided for @finOutBalanceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In the vault now'**
+  String get finOutBalanceNow;
+
+  /// No description provided for @finOutBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Left after'**
+  String get finOutBalanceAfter;
+
+  /// No description provided for @finDisburseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date paid out'**
+  String get finDisburseDate;
+
+  /// No description provided for @finDisburseConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disburse this loan?'**
+  String get finDisburseConfirmTitle;
+
+  /// No description provided for @finDisburseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out to {name} on {date}.'**
+  String finDisburseConfirm(String name, String date);
+
+  /// No description provided for @finDisburseConfirmToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out to {name} today, {date}.'**
+  String finDisburseConfirmToday(String name, String date);
+
+  /// No description provided for @finDisburseConfirmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The money leaves {vault} and the repayment schedule is created. It can\'t be undone from the phone.'**
+  String finDisburseConfirmNote(String vault);
+
+  /// No description provided for @finDisburseConfirmNoteBare.
+  ///
+  /// In en, this message translates to:
+  /// **'The money leaves the vault and the repayment schedule is created. It can\'t be undone from the phone.'**
+  String get finDisburseConfirmNoteBare;
+
+  /// No description provided for @finDisbursedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get finDisbursedTitle;
+
+  /// No description provided for @finDisbursedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} has left {vault} for {name}.'**
+  String finDisbursedBody(String amount, String vault, String name);
+
+  /// No description provided for @finDisbursedBodyBare.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} has been paid out to {name}.'**
+  String finDisbursedBodyBare(String amount, String name);
+
+  /// No description provided for @finDisbursedSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The repayment schedule has 1 installment.} other{The repayment schedule has {count} installments.}}'**
+  String finDisbursedSchedule(int count);
+
+  /// No description provided for @finDisbursedPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'The repayment schedule has been created.'**
+  String get finDisbursedPlain;
+
+  /// No description provided for @finOutNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan is no longer waiting to be paid out.'**
+  String get finOutNotApproved;
+
+  /// No description provided for @finOutProcessingUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The processing fee has not been paid yet.'**
+  String get finOutProcessingUnpaid;
+
+  /// No description provided for @finOutInsuranceUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'The insurance fee has not been paid yet.'**
+  String get finOutInsuranceUnpaid;
+
+  /// No description provided for @finOutVaultShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{vault} holds {balance}, less than the {amount} to pay out.'**
+  String finOutVaultShort(String vault, String balance, String amount);
+
+  /// No description provided for @finOutVaultShortBare.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault does not hold enough to pay this loan out.'**
+  String get finOutVaultShortBare;
+
+  /// No description provided for @finOutNoPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has no principal to pay out.'**
+  String get finOutNoPrincipal;
+
+  /// No description provided for @finOutFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the future.'**
+  String get finOutFuture;
+
+  /// No description provided for @finFeeAlreadyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This fee has already been paid.'**
+  String get finFeeAlreadyPaid;
+
+  /// No description provided for @finNoWaiver.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not waive fees.'**
+  String get finNoWaiver;
+
+  /// No description provided for @finOutRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server said no'**
+  String get finOutRefusedTitle;
+
+  /// No description provided for @finOutMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone has acted on it since you opened it, so nothing was sent. Look at it again.'**
+  String get finOutMoved;
+
+  /// No description provided for @finOutUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan couldn\'t be checked just now, so nothing was sent. Try again in a moment.'**
+  String get finOutUnsent;
+
+  /// No description provided for @finOutUnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be done here'**
+  String get finOutUnableTitle;
+
+  /// No description provided for @finOutUnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Who the loan is to couldn\'t be read from its account, so nothing was sent. Do this on the desktop.'**
+  String get finOutUnable;
+
+  /// No description provided for @finFeeUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This fee may not have been recorded'**
+  String get finFeeUnknownTitle;
+
+  /// No description provided for @finFeeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back. The loan was read again and the fee still shows as not paid, but it may yet go through. Check the loan before trying again.'**
+  String get finFeeUnknown;
+
+  /// No description provided for @finDisburseUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The payout may not have gone through'**
+  String get finDisburseUnknownTitle;
+
+  /// No description provided for @finDisburseUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came back. The loan was read again and still shows as not paid out, but it may yet go through. Check the loan and its vault before trying again.'**
+  String get finDisburseUnknown;
+
+  /// No description provided for @finCodeBadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not read this request. Update the app and try again.'**
+  String get finCodeBadRequest;
+
+  /// No description provided for @finCodeBadAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not take this amount.'**
+  String get finCodeBadAmount;
+
+  /// No description provided for @finCodeNotWaivable.
+  ///
+  /// In en, this message translates to:
+  /// **'This fee can\'t be waived.'**
+  String get finCodeNotWaivable;
+
+  /// No description provided for @finCodeNoVault.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has no vault yet. Choose one first.'**
+  String get finCodeNoVault;
+
+  /// No description provided for @finCodeAlreadyDisbursed.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has already been paid out.'**
+  String get finCodeAlreadyDisbursed;
+
+  /// No description provided for @finCodeWrongLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'That installment belongs to another loan. Look at the loan again.'**
+  String get finCodeWrongLoan;
+
+  /// No description provided for @finCodeInstallmentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This installment has already been paid.'**
+  String get finCodeInstallmentPaid;
+
+  /// No description provided for @finCodeOverpayment.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than is owed, which is {owed}.'**
+  String finCodeOverpayment(String owed);
+
+  /// No description provided for @finCodeOverpaymentBare.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than is owed.'**
+  String get finCodeOverpaymentBare;
+
+  /// No description provided for @finCodeRequestReused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has already seen this request with other details. Open the loan and start again.'**
+  String get finCodeRequestReused;
+
+  /// No description provided for @finCodeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role does not allow this.'**
+  String get finCodeNotAllowed;
+
+  /// No description provided for @finCodeWrongWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan belongs to another workspace.'**
+  String get finCodeWrongWorkspace;
+
+  /// No description provided for @finCodeAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else recorded this at the same moment.'**
+  String get finCodeAlreadyRecorded;
+
+  /// No description provided for @finCodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server ran into a problem.'**
+  String get finCodeFailed;
+
+  /// No description provided for @finOutVaultNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen yet'**
+  String get finOutVaultNone;
+
+  /// No description provided for @finWaiveOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'A fee of zero can only be waived'**
+  String get finWaiveOnly;
+
+  /// No description provided for @finOutNeedsWaiver.
+  ///
+  /// In en, this message translates to:
+  /// **'A fee of zero has to be waived by someone who may waive fees.'**
+  String get finOutNeedsWaiver;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

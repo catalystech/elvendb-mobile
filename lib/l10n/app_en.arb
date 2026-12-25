@@ -972,7 +972,7 @@
       }
     }
   },
-  "finPayNoFund": "This loan has no vault to pay into. Choose one on the desktop first.",
+  "finPayNoFund": "This loan has no vault to pay into yet.",
   "finPayNoAmount": "Enter the amount received.",
   "finPayNotPositive": "The amount must be more than zero.",
   "finPayOver": "That is more than the {amount} still owed on this loan.",
@@ -1041,7 +1041,7 @@
   "finPayUnsent": "The loan couldn't be checked just now, so the payment was not sent. Try again in a moment.",
   "finCheckLoan": "Check the loan",
   "finApproveTitle": "Approve this loan?",
-  "finApproveNote": "Once approved it waits to be paid out, which is done on the desktop.",
+  "finApproveNote": "Once approved it waits to be paid out: its vault is chosen, its fees are taken, then it is disbursed.",
   "finApproved": "Loan approved",
   "finApproveMoved": "This loan is no longer pending.",
   "finApproveDenied": "You can't approve this loan.",
@@ -2018,5 +2018,210 @@
       }
     }
   },
-  "filterStart": "Or start from a field"
+  "filterStart": "Or start from a field",
+  "finPayingOut": "Before paying out",
+  "finOutVaultTodo": "Choose where the money comes from",
+  "finOutVaultFirst": "Choose the vault first",
+  "finOutHolds": "holds {amount}",
+  "@finOutHolds": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finOutHoldsShort": "holds {amount}, less than the principal",
+  "@finOutHoldsShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finOutToPay": "To pay",
+  "finOutToWaive": "To waive",
+  "finWaived": "Waived",
+  "finChooseVault": "Choose vault",
+  "finChangeVault": "Change vault",
+  "finPayProcessing": "Pay processing fee",
+  "finPayInsurance": "Pay insurance fee",
+  "finDisburse": "Disburse",
+  "finOutNeedsVault": "Someone who may choose the vault has to do that first.",
+  "finOutNeedsFee": "Someone who may record payments has to take this fee.",
+  "finOutNeedsDisburser": "Ready to be paid out by someone who may disburse.",
+  "finChooseVaultSub": "To pay out {amount}",
+  "@finChooseVaultSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finVaultShort": "Short",
+  "finVaultChosen": "Vault chosen",
+  "finVaultMoved": "This loan has changed, so its vault was left as it was.",
+  "finVaultDenied": "You may not choose the vault for this loan.",
+  "finVaultFailed": "The vault couldn't be saved. Try again.",
+  "finFeeInto": "Goes into {vault}",
+  "@finFeeInto": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "finFeeDate": "Payment date",
+  "finWaiveFee": "Waive this fee",
+  "finWaiveSub": "Nothing is collected",
+  "finWaiveNote": "Nothing goes into the vault",
+  "finFeeZero": "This fee is zero. Someone who may waive fees has to waive it.",
+  "finFeeConfirmTitle": "Record this fee?",
+  "finWaiveConfirmTitle": "Waive this fee?",
+  "finFeeConfirmNote": "It goes into {vault}. It can't be undone from the phone.",
+  "@finFeeConfirmNote": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "finWaiveConfirm": "Not collected from {name}. The fee is marked as waived.",
+  "@finWaiveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finWaiveConfirmNote": "Nothing goes into the vault. It can't be undone from the phone.",
+  "finFeeRecord": "Record fee",
+  "finFeeRecorded": "Fee recorded",
+  "finFeeWaived": "Fee waived",
+  "finAlreadyDone": "That was already done. The loan has been read again.",
+  "finDisburseTitle": "Disburse loan",
+  "finOutBalanceNow": "In the vault now",
+  "finOutBalanceAfter": "Left after",
+  "finDisburseDate": "Date paid out",
+  "finDisburseConfirmTitle": "Disburse this loan?",
+  "finDisburseConfirm": "Paid out to {name} on {date}.",
+  "@finDisburseConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finDisburseConfirmToday": "Paid out to {name} today, {date}.",
+  "@finDisburseConfirmToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finDisburseConfirmNote": "The money leaves {vault} and the repayment schedule is created. It can't be undone from the phone.",
+  "@finDisburseConfirmNote": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "finDisburseConfirmNoteBare": "The money leaves the vault and the repayment schedule is created. It can't be undone from the phone.",
+  "finDisbursedTitle": "Paid out",
+  "finDisbursedBody": "{amount} has left {vault} for {name}.",
+  "@finDisbursedBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "vault": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finDisbursedBodyBare": "{amount} has been paid out to {name}.",
+  "@finDisbursedBodyBare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finDisbursedSchedule": "{count, plural, =1{The repayment schedule has 1 installment.} other{The repayment schedule has {count} installments.}}",
+  "@finDisbursedSchedule": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finDisbursedPlain": "The repayment schedule has been created.",
+  "finOutNotApproved": "This loan is no longer waiting to be paid out.",
+  "finOutProcessingUnpaid": "The processing fee has not been paid yet.",
+  "finOutInsuranceUnpaid": "The insurance fee has not been paid yet.",
+  "finOutVaultShort": "{vault} holds {balance}, less than the {amount} to pay out.",
+  "@finOutVaultShort": {
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finOutVaultShortBare": "The vault does not hold enough to pay this loan out.",
+  "finOutNoPrincipal": "This loan has no principal to pay out.",
+  "finOutFuture": "The date can't be in the future.",
+  "finFeeAlreadyPaid": "This fee has already been paid.",
+  "finNoWaiver": "You may not waive fees.",
+  "finOutRefusedTitle": "The server said no",
+  "finOutMoved": "Someone has acted on it since you opened it, so nothing was sent. Look at it again.",
+  "finOutUnsent": "The loan couldn't be checked just now, so nothing was sent. Try again in a moment.",
+  "finOutUnableTitle": "This can't be done here",
+  "finOutUnable": "Who the loan is to couldn't be read from its account, so nothing was sent. Do this on the desktop.",
+  "finFeeUnknownTitle": "This fee may not have been recorded",
+  "finFeeUnknown": "No answer came back. The loan was read again and the fee still shows as not paid, but it may yet go through. Check the loan before trying again.",
+  "finDisburseUnknownTitle": "The payout may not have gone through",
+  "finDisburseUnknown": "No answer came back. The loan was read again and still shows as not paid out, but it may yet go through. Check the loan and its vault before trying again.",
+  "finCodeBadRequest": "The server could not read this request. Update the app and try again.",
+  "finCodeBadAmount": "The server does not take this amount.",
+  "finCodeNotWaivable": "This fee can't be waived.",
+  "finCodeNoVault": "This loan has no vault yet. Choose one first.",
+  "finCodeAlreadyDisbursed": "This loan has already been paid out.",
+  "finCodeWrongLoan": "That installment belongs to another loan. Look at the loan again.",
+  "finCodeInstallmentPaid": "This installment has already been paid.",
+  "finCodeOverpayment": "That is more than is owed, which is {owed}.",
+  "@finCodeOverpayment": {
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "finCodeOverpaymentBare": "That is more than is owed.",
+  "finCodeRequestReused": "The server has already seen this request with other details. Open the loan and start again.",
+  "finCodeNotAllowed": "Your role does not allow this.",
+  "finCodeWrongWorkspace": "This loan belongs to another workspace.",
+  "finCodeAlreadyRecorded": "Someone else recorded this at the same moment.",
+  "finCodeFailed": "The server ran into a problem.",
+  "finOutVaultNone": "Not chosen yet",
+  "finWaiveOnly": "A fee of zero can only be waived",
+  "finOutNeedsWaiver": "A fee of zero has to be waived by someone who may waive fees."
 }
