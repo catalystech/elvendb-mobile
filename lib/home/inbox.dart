@@ -498,12 +498,9 @@ class _InboxPageState extends State<InboxPage> {
                               ),
                           ],
                         ),
-                  empty: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Text(
-                      s.nothingNew,
-                      style: DeckText.body(d).copyWith(color: d.muted),
-                    ),
+                  empty: DeckEmpty(
+                    icon: Iconsax.notification_outline,
+                    title: s.nothingNew,
                   ),
                   itemBuilder: _entry,
                 ),

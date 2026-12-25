@@ -168,12 +168,10 @@ class _RequestLeavePageState extends State<RequestLeavePage> {
               child: BoneFacts(count: 4),
             );
     } else if (LeaveRepo.employeeId == null || k == null) {
-      content = Padding(
-        padding: const EdgeInsets.all(8),
-        child: Text(
-          LeaveRepo.employeeId == null ? s.notLinkedMsg : s.noLeaveTypes,
-          style: DeckText.body(d).copyWith(color: d.muted, fontSize: 17),
-        ),
+      content = DeckEmpty(
+        icon: Iconsax.calendar_1_outline,
+        title: LeaveRepo.employeeId == null ? s.notLinkedMsg : s.noLeaveTypes,
+        top: 72,
       );
     } else {
       final n = days;

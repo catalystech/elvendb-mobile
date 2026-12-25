@@ -166,12 +166,13 @@ class _WorkPageState extends State<WorkPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (w.tasks.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 40),
-                          child: Text(
-                            w.linked ? s.nothingAssigned : s.pmNotLinked,
-                            style: DeckText.body(d).copyWith(color: d.muted),
-                          ),
+                        DeckEmpty(
+                          icon: w.linked
+                              ? Iconsax.tick_square_outline
+                              : Iconsax.note_2_outline,
+                          title: w.linked ? s.nothingAssigned : s.pmNotLinked,
+                          // Under the projects it sits closer.
+                          top: w.projects.isEmpty ? 96 : 48,
                         ),
                       for (final (key, label) in [
                         ('late', s.overdue),

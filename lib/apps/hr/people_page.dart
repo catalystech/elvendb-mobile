@@ -305,9 +305,13 @@ class PeoplePageState extends State<PeoplePage> {
                   ...arrive([
                     const SizedBox(height: 18),
                     if (!p.linked)
-                      Text(
-                        s.notLinkedMsg,
-                        style: DeckText.body(d).copyWith(color: d.muted),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          s.notLinkedMsg,
+                          textAlign: TextAlign.center,
+                          style: DeckText.body(d).copyWith(color: d.muted),
+                        ),
                       ),
                     if (p.everyone.isNotEmpty)
                       PresenceTray(people: p, busy: clocking, onClock: _clock),
