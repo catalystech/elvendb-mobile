@@ -20,6 +20,7 @@ import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/paged_rows.dart';
 import 'package:elvendb/base/row_form.dart';
+import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/base/tables_repo.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
@@ -335,7 +336,10 @@ class LoanForms {
     String field,
     String text,
   ) async {
-    if (kDemo) return Demo.read(() => DemoFinaxt.parties(field, text));
+    if (kDemo) {
+      final found = await Demo.read(() => DemoFinaxt.parties(field, text));
+      return text.trim().isEmpty ? found : nearest(found, text);
+    }
     final related = _related(spec, field);
     if (related == null) throw StateError('not linked');
     return among(related, text);
@@ -345,12 +349,13 @@ class LoanForms {
   /// as someone to show.
   static Future<List<LoanParty>> among(DBTable related, String text) async {
     final q = text.trim();
+    final accounts = related.$id == Fx.tableOrNull(Fx.accounts)?.$id;
     final List<aw.Row> rows;
     if (q.isEmpty) {
       rows = await TablesRepo.pick(related, '');
     } else {
-      final plan = TablesRepo.plan(related);
-      rows = plan.any
+      final plan = accounts ? holders(related) : TablesRepo.plan(related);
+      final found = plan.any
           ? (await PagedRows.search(
               related.$id,
               plan,
@@ -358,11 +363,98 @@ class LoanForms {
               select: _select(related),
               limit: 50,
             )).rows
+          : accounts
+          ? const <aw.Row>[]
           : await TablesRepo.search(related, q);
+      rows = accounts ? [...await _numbered(related, q), ...found] : found;
     }
-    return [
-      for (final r in rows) party(related, {...r.data, r'$id': r.$id}),
+    final seen = <String>{};
+    final all = [
+      for (final r in rows)
+        if (seen.add(r.$id)) party(related, {...r.data, r'$id': r.$id}),
     ];
+    return q.isEmpty ? all : nearest(all, q);
+  }
+
+  /// Where an account is looked for: by its own name and by the name of
+  /// whoever holds it, the person or the company. Not by its fund, its
+  /// comments or anything further away, which would bring back accounts
+  /// for no reason anyone could see.
+  static SearchPlan holders(DBTable accounts) {
+    final name = Fx.seen(Fx.accounts, 'name');
+    return SearchPlan.of(
+      accounts,
+      Cells.table,
+      maxDepth: 1,
+      skip: {
+        for (final index in accounts.indexes)
+          for (final column in index.columns)
+            if (column != name) column,
+      },
+      links: {
+        ?Fx.seen(Fx.accounts, 'individual'),
+        ?Fx.seen(Fx.accounts, 'entity'),
+      },
+      hidden: Cells.hidden,
+    );
+  }
+
+  /// The digits of [text] when it is an account's number, or part of
+  /// one: three digits or more and nothing else but spaces and dashes.
+  static String? digits(String text) {
+    final bare = text.replaceAll(RegExp(r'[\s-]'), '');
+    return RegExp(r'^\d{3,}$').hasMatch(bare) ? bare : null;
+  }
+
+  /// The accounts whose number has [text] in it. A server that cannot
+  /// look there gives none.
+  static Future<List<aw.Row>> _numbered(DBTable accounts, String text) async {
+    final part = digits(text);
+    if (part == null) return const [];
+    try {
+      final res = await Core.instance.tablesDB.listRows(
+        databaseId: Core.instance.db,
+        tableId: accounts.$id,
+        queries: [
+          Query.contains(r'$id', [part]),
+          Query.select(_select(accounts)),
+          Query.limit(20),
+        ],
+        total: false,
+      );
+      return res.rows;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// [found] with the nearest to [text] first: a number that holds it,
+  /// a name that starts with it, a name that holds it, then the rest as
+  /// they came.
+  static List<LoanParty> nearest(List<LoanParty> found, String text) {
+    String bare(String v) => v.toLowerCase().replaceAll(RegExp(r'[\s-]'), '');
+    final q = bare(text);
+    final part = digits(text);
+    int rank(LoanParty p) {
+      if (part != null && bare(p.id).contains(part)) return 0;
+      final name = bare(p.name);
+      if (name.startsWith(q)) return 1;
+      if (name.contains(q)) return 2;
+      return bare(p.line).contains(q) ? 3 : 4;
+    }
+
+    final ranked = [for (final (i, p) in found.indexed) (rank(p), i, p)]
+      ..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+    return [for (final r in ranked) r.$3];
+  }
+
+  /// An account's number in fours, as on a card.
+  static String grouped(String number) {
+    final bare = number.replaceAll(RegExp(r'[\s-]'), '');
+    return [
+      for (var i = 0; i < bare.length; i += 4)
+        bare.substring(i, i + 4 > bare.length ? bare.length : i + 4),
+    ].join(' ');
   }
 
   /// A linked record as someone to show: an account by whoever holds
@@ -398,7 +490,7 @@ class LoanForms {
         name: name.isEmpty ? id : name,
         line: [
           if (called != name) called,
-          number,
+          grouped(number),
         ].where((x) => x.isNotEmpty).join(' · '),
         company: person == null && firm != null,
         face: FxFaces.of(person),
