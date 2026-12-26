@@ -121,6 +121,27 @@ class FilesRepo {
         .toList();
   }
 
+  /// The newest files whose name holds [text], among those this
+  /// person may see: for Home's search.
+  static Future<List<ElvenFile>> find(String text, {int limit = 20}) async {
+    if (kDemo) return DemoBase.findFiles(text, limit);
+    if (!StorageAccess.canOpen) return const [];
+    final seen = await rules();
+    final res = await Core.instance.tablesDB.listRows(
+      databaseId: Core.instance.db,
+      tableId: Environment.files,
+      queries: [
+        Query.contains('name', text),
+        Query.orderDesc(r'$createdAt'),
+        Query.limit(limit),
+      ],
+      total: false,
+    );
+    return [for (final r in res.rows) ElvenFile.fromRow(r)]
+        .where((f) => seen.file(parent: f.parent, createdBy: f.createdBy))
+        .toList();
+  }
+
   static final _known = <String, ElvenFile>{};
 
   /// The details of the file [id], as a table cell names it.

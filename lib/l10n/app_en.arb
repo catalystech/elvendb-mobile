@@ -2479,5 +2479,128 @@
   "finNobodyFoundSub": "Try another name, mobile or account number.",
   "finNobodyFoundAdd": "Try another name, mobile or account number, or add them as a new borrower.",
   "finNewAccount": "New account",
-  "finAccountOpened": "Account opened"
+  "finAccountOpened": "Account opened",
+  "sxHint": "Search names, numbers, anything",
+  "sxBorrower": "Borrower",
+  "sxLoan": "Loan",
+  "sxEmployee": "Employee",
+  "sxTask": "Task",
+  "sxProject": "Project",
+  "sxFile": "File",
+  "sxRecord": "Record",
+  "sxAction": "Action",
+  "sxGoTo": "Go to",
+  "sxAll": "All",
+  "sxTasks": "Tasks",
+  "sxActions": "Actions",
+  "sxRecent": "Recent",
+  "sxTry": "Try",
+  "sxDo": "Do",
+  "sxBest": "Best match",
+  "sxMore": "More results",
+  "sxClearAll": "Clear all",
+  "sxRemove": "Remove {name}",
+  "@sxRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sxTryDueToday": "Loans due today",
+  "sxTryOverdue": "Overdue loans",
+  "sxTryApprovals": "Waiting for my approval",
+  "sxTryOnLeave": "Who is on leave today",
+  "sxTryMyWeek": "My tasks due this week",
+  "sxUpload": "Upload a file",
+  "sxAskAi": "Ask ElvenAI",
+  "sxLateDays": "{n, plural, =1{≥ 1 day late} other{≥ {n} days late}}",
+  "@sxLateDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sxDueTomorrow": "Due tomorrow",
+  "sxDueThisWeek": "Due this week",
+  "sxDueNextWeek": "Due next week",
+  "sxAmount": "Amount {amount}",
+  "@sxAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sxOnLeave": "On leave today",
+  "sxMyTasks": "My tasks",
+  "sxAccounts": "{n, plural, =1{1 account} other{{n} accounts}}",
+  "@sxAccounts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sxOwed": "{amount} owed",
+  "@sxOwed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sxDaysLate": "{n, plural, =1{1 day late} other{{n} days late}}",
+  "@sxDaysLate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sxOwes": "Owes",
+  "sxStatus": "Status",
+  "sxPost": "Post",
+  "sxCall": "Call",
+  "sxMessage": "Message",
+  "sxWhyAccount": "Account",
+  "sxWhy": "{label}: {value}",
+  "@sxWhy": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sxAskAiAbout": "Ask ElvenAI: “{query}”",
+  "@sxAskAiAbout": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "sxAskAiSub": "Hand this search to the assistant",
+  "sxNothing": "Nothing found for “{query}”",
+  "@sxNothing": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "sxNothingSub": "Try a name, a mobile or account number, or words like “overdue” and “due today”.",
+  "sxNothingFiltered": "Nothing matches these filters",
+  "sxNothingFilteredSub": "Remove a filter to widen the search.",
+  "sxShowMore": "Show more",
+  "sxNoOpenLoans": "No open loans",
+  "sxChooseLoan": "Which loan is being paid?",
+  "sxGone": "This can't be opened any more.",
+  "sxNoCall": "This phone can't do that from here.",
+  "sxIdleSub": "People, loans, tasks, files and records in one place. Words like “overdue” or “due today” work too.",
+  "sxOpenLoans": "Open loans"
 }

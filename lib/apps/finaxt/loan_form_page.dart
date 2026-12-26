@@ -25,9 +25,14 @@ const _white = Color(0xFFFFFFFF);
 
 /// Opens the form on a new loan. On saving it gives way to the loan's
 /// own page.
-Future<void> openNewLoan(BuildContext context) => Navigator.of(
-  context,
-).push(deckRoute(fullscreenDialog: true, builder: (_) => const LoanFormPage()));
+/// With [borrower], the loan starts out as theirs.
+Future<void> openNewLoan(BuildContext context, {LoanParty? borrower}) =>
+    Navigator.of(context).push(
+      deckRoute(
+        fullscreenDialog: true,
+        builder: (_) => LoanFormPage(borrower: borrower),
+      ),
+    );
 
 /// Opens the form on the loan [id], to change it.
 Future<void> openEditLoan(BuildContext context, String id) =>
@@ -44,7 +49,11 @@ class LoanFormPage extends StatefulWidget {
     this.loanId,
     this.desk = const LoanDesk(),
     this.onSaved,
+    this.borrower,
   });
+
+  /// The account a new loan is for, chosen before the form opened.
+  final LoanParty? borrower;
 
   /// The loan being changed; none when adding one.
   final String? loanId;
@@ -155,6 +164,14 @@ class _LoanFormPageState extends State<LoanFormPage> {
       final id = widget.loanId;
       if (id == null) {
         _open(spec, spec.blank(), const {});
+        if (widget.borrower case final who? when spec.has(LoanKey.account)) {
+          setState(() {
+            _parties[LoanKey.account] = who;
+            _d.account = who.id;
+            // Theirs from the start, as the officer is.
+            _was.account = who.id;
+          });
+        }
         // Whoever is signed in is usually the officer.
         final me = await widget.desk.me(spec);
         if (me != null && mounted && !_officerSet && _d.officer == null) {

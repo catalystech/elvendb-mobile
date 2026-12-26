@@ -122,7 +122,7 @@ class DemoLists {
     final departments = _work.keys.toList();
     // Nobody shares a name with a colleague, so a search for one finds
     // one.
-    final taken = {for (final p in Demo.people().everyone) p.name};
+    final taken = {'张伟', for (final p in Demo.people().everyone) p.name};
     String name() {
       while (true) {
         final made = pick(100) < 12
@@ -138,9 +138,12 @@ class DemoLists {
         () {
           final department = departments[pick(departments.length)];
           final roles = _work[department]!;
+          final made = name();
           return Person(
             id: 'e$n',
-            name: name(),
+            // One of them is the namesake of a borrower, so a search
+            // for that name has two kinds of person to tell apart.
+            name: n == 8 ? '张伟' : made,
             role: roles[pick(roles.length)],
             department: department,
             email: 'lt${(100 + n).toString().padLeft(4, '0')}@lanting.cn',

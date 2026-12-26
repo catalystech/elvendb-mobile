@@ -952,6 +952,116 @@ class MoneyRepo {
     );
   }
 
+  /// Whether the loans can be asked for by their due date, and by the
+  /// sum lent: the columns are mapped and this role may read them.
+  static bool get asksByDue => kDemo || Fx.seen(Fx.loans, 'dueDate') != null;
+
+  static List<String> get _sums => [
+    ?Fx.seen(Fx.loans, 'principal'),
+    ?Fx.seen(Fx.loans, 'amount'),
+  ];
+
+  static bool get asksBySum => kDemo || (_sums.isNotEmpty && coin != null);
+
+  /// The loans inside [window], for a search that names a status, a
+  /// due date or how late: one page of them, narrowed to what [ask]
+  /// searches for and, with [sum], to those lent or to be repaid in
+  /// exactly that many minor units. The same questions the lists ask,
+  /// with another window.
+  static Future<PageOf<Loan>> loansIn(
+    LoanWindow window,
+    PageAsk ask, {
+    required bool everyone,
+    int? sum,
+  }) async {
+    if (kDemo) {
+      return DemoFinaxt.loansIn(window, ask, everyone: everyone, sum: sum);
+    }
+    final officer = await _officer(everyone);
+    final table = Fx.tableOrNull(Fx.loans);
+    final status = FxData.l('status');
+    if (table == null || status == null) throw StateError('not mapped');
+    final due = FxData.l('dueDate');
+    final inside = window.where(status: status, due: due);
+    if (inside == null) throw StateError('due date not mapped');
+    final by = FxData.l('officer');
+    if (officer != null && by == null) throw StateError('officer not mapped');
+    final sums = _sums;
+    if (sum != null && sums.isEmpty) throw StateError('amounts not mapped');
+    final where = [
+      if (officer != null) Query.equal(by!, officer),
+      ...inside,
+      if (sum != null)
+        sums.length == 1
+            ? Query.equal(sums.single, sum)
+            : Query.or([for (final c in sums) Query.equal(c, sum)]),
+    ];
+    PageOf<Loan> shown(PageOf<aw.Row> page) => PageOf(
+      [for (final r in page.rows) _loan(r)],
+      total: page.total,
+      unpaged: page.unpaged,
+      capped: page.capped,
+    );
+    final plan = loanSearch;
+    if (ask.searching && !plan.paged) {
+      return shown(
+        await PagedRows.search(
+          table.$id,
+          plan,
+          ask.search,
+          where: where,
+          select: FxData.loanSelect(),
+          limit: ask.size,
+        ),
+      );
+    }
+    return shown(
+      await PagedRows.page(
+        table.$id,
+        ask,
+        where: [
+          if (ask.searching) plan.probes.single.query(ask.search),
+          ...where,
+        ],
+        select: FxData.loanSelect(),
+        order: [
+          if (window.byDue && due != null)
+            Query.orderAsc(due)
+          else
+            Query.orderDesc(r'$updatedAt'),
+        ],
+        total: false,
+      ),
+    );
+  }
+
+  /// The loans of [accounts] that are not over, the latest changed
+  /// first: what a borrower owes, read in one request.
+  static Future<List<Loan>> loansOf(
+    List<String> accounts, {
+    required bool everyone,
+  }) async {
+    if (accounts.isEmpty) return const [];
+    if (kDemo) return DemoFinaxt.loansOf(accounts, everyone: everyone);
+    final officer = await _officer(everyone);
+    final table = Fx.tableOrNull(Fx.loans);
+    final account = Fx.seen(Fx.loans, 'account');
+    if (table == null || account == null) throw StateError('not mapped');
+    final res = await Core.instance.tablesDB.listRows(
+      databaseId: Core.instance.db,
+      tableId: table.$id,
+      queries: [
+        Query.equal(account, accounts.take(100).toList()),
+        ...FxData.listWhere(null, fxNow(), officer: officer)!,
+        Query.select(FxData.loanSelect()),
+        Query.orderDesc(r'$updatedAt'),
+        Query.limit(50),
+      ],
+      total: false,
+    );
+    return [for (final r in res.rows) _loan(r)];
+  }
+
   /// How many loans [list] holds; null when that could not be counted.
   /// With [search], how many loans of every list it finds instead, as
   /// [loans] looks: null where the search is a short list of matches

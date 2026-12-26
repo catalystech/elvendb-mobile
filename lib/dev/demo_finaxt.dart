@@ -444,6 +444,60 @@ class DemoFinaxt {
     );
   }
 
+  /// The loans inside [window], as a search that names a status or a
+  /// due date asks for them.
+  static Future<PageOf<Loan>> loansIn(
+    LoanWindow window,
+    PageAsk ask, {
+    required bool everyone,
+    int? sum,
+  }) async {
+    await DemoLists.reach();
+    String bare(String text) => text.toLowerCase().replaceAll(' ', '');
+    final q = bare(ask.search);
+    final found = [
+      for (final s in _all)
+        if (everyone || s.officer == me)
+          if (s.loan case final l)
+            if (window.admits(l.status, l.due) &&
+                (sum == null || l.principal == sum || l.amount == sum) &&
+                (q.isEmpty ||
+                    [
+                      l.borrower,
+                      l.account,
+                      l.mobile ?? '',
+                    ].any((v) => bare(v).contains(q))))
+              l,
+    ];
+    final far = DateTime(9999);
+    found.sort((a, b) {
+      final order = window.byDue
+          ? (a.due ?? far).compareTo(b.due ?? far)
+          : (b.updated ?? DateTime(0)).compareTo(a.updated ?? DateTime(0));
+      return order != 0 ? order : a.id.compareTo(b.id);
+    });
+    return PageOf(
+      found.skip(ask.offset).take(ask.size).toList(),
+      total: found.length,
+    );
+  }
+
+  /// The loans of [accounts] that are not over.
+  static Future<List<Loan>> loansOf(
+    List<String> accounts, {
+    required bool everyone,
+  }) async {
+    await DemoLists.reach(120);
+    final open = LoanWindow.of(null, fxNow());
+    return [
+      for (final s in _all)
+        if (everyone || s.officer == me)
+          if (accounts.contains(s.accountId ?? 'a${s.id}'))
+            if (s.loan case final l)
+              if (open.admits(l.status, l.due)) l,
+    ];
+  }
+
   static Future<int?> count(LoanList? list, {required bool everyone}) async {
     await DemoLists.reach(120);
     final window = LoanWindow.of(list, fxNow());

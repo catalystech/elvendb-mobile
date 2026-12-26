@@ -277,9 +277,12 @@ class _HomePageState extends State<HomePage> with Answering<HomePage> {
                     RoundAction(
                       label: s.searchHome,
                       size: _Bell.size,
-                      onPressed: () => Navigator.of(
-                        context,
-                      ).push(deckRoute(builder: (_) => const SearchPage())),
+                      onPressed: () => Navigator.of(context).push(
+                        deckRoute(
+                          builder: (_) =>
+                              SearchPage(feed: _feed, onTab: widget.onTab),
+                        ),
+                      ),
                       child: Icon(
                         Iconsax.search_normal_1_outline,
                         size: 21,

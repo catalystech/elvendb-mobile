@@ -3610,4 +3610,213 @@ class SEn extends S {
 
   @override
   String get finAccountOpened => 'Account opened';
+
+  @override
+  String get sxHint => 'Search names, numbers, anything';
+
+  @override
+  String get sxBorrower => 'Borrower';
+
+  @override
+  String get sxLoan => 'Loan';
+
+  @override
+  String get sxEmployee => 'Employee';
+
+  @override
+  String get sxTask => 'Task';
+
+  @override
+  String get sxProject => 'Project';
+
+  @override
+  String get sxFile => 'File';
+
+  @override
+  String get sxRecord => 'Record';
+
+  @override
+  String get sxAction => 'Action';
+
+  @override
+  String get sxGoTo => 'Go to';
+
+  @override
+  String get sxAll => 'All';
+
+  @override
+  String get sxTasks => 'Tasks';
+
+  @override
+  String get sxActions => 'Actions';
+
+  @override
+  String get sxRecent => 'Recent';
+
+  @override
+  String get sxTry => 'Try';
+
+  @override
+  String get sxDo => 'Do';
+
+  @override
+  String get sxBest => 'Best match';
+
+  @override
+  String get sxMore => 'More results';
+
+  @override
+  String get sxClearAll => 'Clear all';
+
+  @override
+  String sxRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get sxTryDueToday => 'Loans due today';
+
+  @override
+  String get sxTryOverdue => 'Overdue loans';
+
+  @override
+  String get sxTryApprovals => 'Waiting for my approval';
+
+  @override
+  String get sxTryOnLeave => 'Who is on leave today';
+
+  @override
+  String get sxTryMyWeek => 'My tasks due this week';
+
+  @override
+  String get sxUpload => 'Upload a file';
+
+  @override
+  String get sxAskAi => 'Ask ElvenAI';
+
+  @override
+  String sxLateDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '≥ $n days late',
+      one: '≥ 1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sxDueTomorrow => 'Due tomorrow';
+
+  @override
+  String get sxDueThisWeek => 'Due this week';
+
+  @override
+  String get sxDueNextWeek => 'Due next week';
+
+  @override
+  String sxAmount(String amount) {
+    return 'Amount $amount';
+  }
+
+  @override
+  String get sxOnLeave => 'On leave today';
+
+  @override
+  String get sxMyTasks => 'My tasks';
+
+  @override
+  String sxAccounts(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sxOwed(String amount) {
+    return '$amount owed';
+  }
+
+  @override
+  String sxDaysLate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sxOwes => 'Owes';
+
+  @override
+  String get sxStatus => 'Status';
+
+  @override
+  String get sxPost => 'Post';
+
+  @override
+  String get sxCall => 'Call';
+
+  @override
+  String get sxMessage => 'Message';
+
+  @override
+  String get sxWhyAccount => 'Account';
+
+  @override
+  String sxWhy(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String sxAskAiAbout(String query) {
+    return 'Ask ElvenAI: “$query”';
+  }
+
+  @override
+  String get sxAskAiSub => 'Hand this search to the assistant';
+
+  @override
+  String sxNothing(String query) {
+    return 'Nothing found for “$query”';
+  }
+
+  @override
+  String get sxNothingSub =>
+      'Try a name, a mobile or account number, or words like “overdue” and “due today”.';
+
+  @override
+  String get sxNothingFiltered => 'Nothing matches these filters';
+
+  @override
+  String get sxNothingFilteredSub => 'Remove a filter to widen the search.';
+
+  @override
+  String get sxShowMore => 'Show more';
+
+  @override
+  String get sxNoOpenLoans => 'No open loans';
+
+  @override
+  String get sxChooseLoan => 'Which loan is being paid?';
+
+  @override
+  String get sxGone => 'This can\'t be opened any more.';
+
+  @override
+  String get sxNoCall => 'This phone can\'t do that from here.';
+
+  @override
+  String get sxIdleSub =>
+      'People, loans, tasks, files and records in one place. Words like “overdue” or “due today” work too.';
+
+  @override
+  String get sxOpenLoans => 'Open loans';
 }

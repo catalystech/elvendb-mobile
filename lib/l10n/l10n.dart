@@ -5889,6 +5889,348 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Account opened'**
   String get finAccountOpened;
+
+  /// No description provided for @sxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search names, numbers, anything'**
+  String get sxHint;
+
+  /// No description provided for @sxBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrower'**
+  String get sxBorrower;
+
+  /// No description provided for @sxLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get sxLoan;
+
+  /// No description provided for @sxEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get sxEmployee;
+
+  /// No description provided for @sxTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get sxTask;
+
+  /// No description provided for @sxProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get sxProject;
+
+  /// No description provided for @sxFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get sxFile;
+
+  /// No description provided for @sxRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get sxRecord;
+
+  /// No description provided for @sxAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get sxAction;
+
+  /// No description provided for @sxGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get sxGoTo;
+
+  /// No description provided for @sxAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get sxAll;
+
+  /// No description provided for @sxTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get sxTasks;
+
+  /// No description provided for @sxActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get sxActions;
+
+  /// No description provided for @sxRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get sxRecent;
+
+  /// No description provided for @sxTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try'**
+  String get sxTry;
+
+  /// No description provided for @sxDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Do'**
+  String get sxDo;
+
+  /// No description provided for @sxBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best match'**
+  String get sxBest;
+
+  /// No description provided for @sxMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More results'**
+  String get sxMore;
+
+  /// No description provided for @sxClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get sxClearAll;
+
+  /// No description provided for @sxRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String sxRemove(String name);
+
+  /// No description provided for @sxTryDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans due today'**
+  String get sxTryDueToday;
+
+  /// No description provided for @sxTryOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue loans'**
+  String get sxTryOverdue;
+
+  /// No description provided for @sxTryApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for my approval'**
+  String get sxTryApprovals;
+
+  /// No description provided for @sxTryOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is on leave today'**
+  String get sxTryOnLeave;
+
+  /// No description provided for @sxTryMyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'My tasks due this week'**
+  String get sxTryMyWeek;
+
+  /// No description provided for @sxUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a file'**
+  String get sxUpload;
+
+  /// No description provided for @sxAskAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask ElvenAI'**
+  String get sxAskAi;
+
+  /// No description provided for @sxLateDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{≥ 1 day late} other{≥ {n} days late}}'**
+  String sxLateDays(int n);
+
+  /// No description provided for @sxDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get sxDueTomorrow;
+
+  /// No description provided for @sxDueThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Due this week'**
+  String get sxDueThisWeek;
+
+  /// No description provided for @sxDueNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Due next week'**
+  String get sxDueNextWeek;
+
+  /// No description provided for @sxAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount {amount}'**
+  String sxAmount(String amount);
+
+  /// No description provided for @sxOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave today'**
+  String get sxOnLeave;
+
+  /// No description provided for @sxMyTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My tasks'**
+  String get sxMyTasks;
+
+  /// No description provided for @sxAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 account} other{{n} accounts}}'**
+  String sxAccounts(int n);
+
+  /// No description provided for @sxOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} owed'**
+  String sxOwed(String amount);
+
+  /// No description provided for @sxDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day late} other{{n} days late}}'**
+  String sxDaysLate(int n);
+
+  /// No description provided for @sxOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes'**
+  String get sxOwes;
+
+  /// No description provided for @sxStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get sxStatus;
+
+  /// No description provided for @sxPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get sxPost;
+
+  /// No description provided for @sxCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get sxCall;
+
+  /// No description provided for @sxMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get sxMessage;
+
+  /// No description provided for @sxWhyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get sxWhyAccount;
+
+  /// No description provided for @sxWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String sxWhy(String label, String value);
+
+  /// No description provided for @sxAskAiAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask ElvenAI: “{query}”'**
+  String sxAskAiAbout(String query);
+
+  /// No description provided for @sxAskAiSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand this search to the assistant'**
+  String get sxAskAiSub;
+
+  /// No description provided for @sxNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found for “{query}”'**
+  String sxNothing(String query);
+
+  /// No description provided for @sxNothingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a name, a mobile or account number, or words like “overdue” and “due today”.'**
+  String get sxNothingSub;
+
+  /// No description provided for @sxNothingFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches these filters'**
+  String get sxNothingFiltered;
+
+  /// No description provided for @sxNothingFilteredSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a filter to widen the search.'**
+  String get sxNothingFilteredSub;
+
+  /// No description provided for @sxShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get sxShowMore;
+
+  /// No description provided for @sxNoOpenLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No open loans'**
+  String get sxNoOpenLoans;
+
+  /// No description provided for @sxChooseLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Which loan is being paid?'**
+  String get sxChooseLoan;
+
+  /// No description provided for @sxGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be opened any more.'**
+  String get sxGone;
+
+  /// No description provided for @sxNoCall.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t do that from here.'**
+  String get sxNoCall;
+
+  /// No description provided for @sxIdleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'People, loans, tasks, files and records in one place. Words like “overdue” or “due today” work too.'**
+  String get sxIdleSub;
+
+  /// No description provided for @sxOpenLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Open loans'**
+  String get sxOpenLoans;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

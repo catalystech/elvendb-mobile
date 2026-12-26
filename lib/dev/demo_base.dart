@@ -99,6 +99,7 @@ class DemoBase {
           _col('phone', 'string'),
           _col('email', 'string', more: {'format': 'email'}),
           _col('city', 'string'),
+          _col('address', 'string'),
           _col(
             'tier',
             'string',
@@ -428,6 +429,7 @@ class DemoBase {
         'phone': '+86 512 5555 0190',
         'email': 'lin.fang@hengrui.cn',
         'city': 'Suzhou',
+        'address': '苏州市工业园区星湖街 218 号',
         'tier': 'regular',
         'creditLimit': 20000000,
         'since': _day(2023, 8, 1),
@@ -460,6 +462,7 @@ class DemoBase {
         'contact': '郑洁',
         'email': 'zheng.jie@haitong.cn',
         'city': 'Ningbo',
+        'address': '88 Zhongshan East Rd, Yinzhou',
         'tier': 'key',
         'creditLimit': 80000000,
         'since': _day(2020, 6, 30),
@@ -914,6 +917,14 @@ class DemoBase {
       20,
     ),
     _file('file-10', 'Delivery notes.txt', 'text/plain', 1840, null, 17),
+    _file(
+      'file-11',
+      '张伟 loan contract.pdf',
+      'application/pdf',
+      1258291,
+      'f-contracts',
+      12,
+    ),
   ];
 
   static Future<Listing> list(String? folder) async {
@@ -934,6 +945,17 @@ class DemoBase {
     final all = [..._files]
       ..sort((a, b) => b.$createdAt.compareTo(a.$createdAt));
     return all.take(count).toList();
+  }
+
+  /// The files whose name holds [text], the newest first.
+  static Future<List<ElvenFile>> findFiles(String text, int limit) async {
+    await Future<void>.delayed(const Duration(milliseconds: 240));
+    final q = text.toLowerCase();
+    final found = [
+      for (final f in _files)
+        if (f.name.toLowerCase().contains(q)) f,
+    ]..sort((a, b) => b.$createdAt.compareTo(a.$createdAt));
+    return found.take(limit).toList();
   }
 
   static Future<ElvenFile?> file(String id) async {

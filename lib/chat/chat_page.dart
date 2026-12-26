@@ -25,11 +25,16 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 /// Opens ElvenAI over whatever is showing, on a new conversation.
-Future<void> openElvenAI(BuildContext context) =>
-    Navigator.of(context).push(deckRoute(builder: (_) => const ChatPage()));
+/// With [ask], that is the first thing asked.
+Future<void> openElvenAI(BuildContext context, {String? ask}) =>
+    Navigator.of(context).push(deckRoute(builder: (_) => ChatPage(ask: ask)));
 
 class ChatPage extends StatefulWidget {
-  const ChatPage({super.key});
+  const ChatPage({super.key, this.ask});
+
+  /// A question to open the new conversation with: Home's search hands
+  /// over what it could not find.
+  final String? ask;
 
   @override
   State<ChatPage> createState() => _ChatPageState();
@@ -97,6 +102,16 @@ class _ChatPageState extends State<ChatPage>
       _store = store;
       _new();
       _list();
+      final ask = widget.ask?.trim() ?? '';
+      if (ask.isNotEmpty) {
+        final talk = _talk;
+        if (talk != null && !talk.working && ChatUsage.canChat) {
+          _send(ask);
+        } else {
+          // Not to be asked just now: left in the box, ready to send.
+          _box.text = ask;
+        }
+      }
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }

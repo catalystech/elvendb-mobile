@@ -3354,4 +3354,193 @@ class SZh extends S {
 
   @override
   String get finAccountOpened => '已开户';
+
+  @override
+  String get sxHint => '搜索姓名、号码或任何内容';
+
+  @override
+  String get sxBorrower => '借款人';
+
+  @override
+  String get sxLoan => '贷款';
+
+  @override
+  String get sxEmployee => '员工';
+
+  @override
+  String get sxTask => '任务';
+
+  @override
+  String get sxProject => '项目';
+
+  @override
+  String get sxFile => '文件';
+
+  @override
+  String get sxRecord => '记录';
+
+  @override
+  String get sxAction => '操作';
+
+  @override
+  String get sxGoTo => '前往';
+
+  @override
+  String get sxAll => '全部';
+
+  @override
+  String get sxTasks => '任务';
+
+  @override
+  String get sxActions => '操作';
+
+  @override
+  String get sxRecent => '最近';
+
+  @override
+  String get sxTry => '试试';
+
+  @override
+  String get sxDo => '快捷操作';
+
+  @override
+  String get sxBest => '最佳匹配';
+
+  @override
+  String get sxMore => '更多结果';
+
+  @override
+  String get sxClearAll => '全部清除';
+
+  @override
+  String sxRemove(String name) {
+    return '移除$name';
+  }
+
+  @override
+  String get sxTryDueToday => '今天到期的贷款';
+
+  @override
+  String get sxTryOverdue => '逾期贷款';
+
+  @override
+  String get sxTryApprovals => '等我审批';
+
+  @override
+  String get sxTryOnLeave => '今天谁请假';
+
+  @override
+  String get sxTryMyWeek => '本周到期的我的任务';
+
+  @override
+  String get sxUpload => '上传文件';
+
+  @override
+  String get sxAskAi => '问 ElvenAI';
+
+  @override
+  String sxLateDays(int n) {
+    return '逾期 ≥ $n 天';
+  }
+
+  @override
+  String get sxDueTomorrow => '明天到期';
+
+  @override
+  String get sxDueThisWeek => '本周到期';
+
+  @override
+  String get sxDueNextWeek => '下周到期';
+
+  @override
+  String sxAmount(String amount) {
+    return '金额 $amount';
+  }
+
+  @override
+  String get sxOnLeave => '今天请假';
+
+  @override
+  String get sxMyTasks => '我的任务';
+
+  @override
+  String sxAccounts(int n) {
+    return '$n 个账户';
+  }
+
+  @override
+  String sxOwed(String amount) {
+    return '欠 $amount';
+  }
+
+  @override
+  String sxDaysLate(int n) {
+    return '逾期 $n 天';
+  }
+
+  @override
+  String get sxOwes => '欠款';
+
+  @override
+  String get sxStatus => '状态';
+
+  @override
+  String get sxPost => '职位';
+
+  @override
+  String get sxCall => '拨打';
+
+  @override
+  String get sxMessage => '短信';
+
+  @override
+  String get sxWhyAccount => '账户';
+
+  @override
+  String sxWhy(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String sxAskAiAbout(String query) {
+    return '问 ElvenAI：“$query”';
+  }
+
+  @override
+  String get sxAskAiSub => '把这次搜索交给助手';
+
+  @override
+  String sxNothing(String query) {
+    return '没有找到“$query”';
+  }
+
+  @override
+  String get sxNothingSub => '试试姓名、手机号或账号，或者“逾期”“今天到期”这样的词。';
+
+  @override
+  String get sxNothingFiltered => '没有符合这些条件的结果';
+
+  @override
+  String get sxNothingFilteredSub => '移除一个条件，扩大搜索范围。';
+
+  @override
+  String get sxShowMore => '显示更多';
+
+  @override
+  String get sxNoOpenLoans => '没有未结清的贷款';
+
+  @override
+  String get sxChooseLoan => '要记录哪笔贷款的还款？';
+
+  @override
+  String get sxGone => '已经无法打开。';
+
+  @override
+  String get sxNoCall => '这部手机无法在这里完成该操作。';
+
+  @override
+  String get sxIdleSub => '人员、贷款、任务、文件和记录，一处搜索。也可以输入“逾期”“今天到期”这样的词。';
+
+  @override
+  String get sxOpenLoans => '未结清贷款';
 }

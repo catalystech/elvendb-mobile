@@ -330,6 +330,14 @@ class Demo {
       due: DateTime(2027, 1, 12),
       assignee: '赵敏',
     ),
+    WorkTask(
+      id: '10',
+      title: 'Send 张伟 the revised lease terms',
+      project: 'Office Move',
+      status: 'todo',
+      due: DateTime(2026, 12, 29),
+      assignee: '王丽',
+    ),
   ];
 
   static final _projects = [
