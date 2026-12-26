@@ -3321,14 +3321,15 @@ class SEn extends S {
 
   @override
   String get finTerminateEnds =>
-      'It ends the loan in the books: its status becomes Terminated.';
+      'The loan is closed for good. This cannot be undone.';
 
   @override
   String get finTerminateKeeps =>
-      'Money already paid out or collected is not moved. Nothing is refunded or reversed.';
+      'Money already paid out or paid back stays as it is. Nothing is refunded.';
 
   @override
-  String get finTerminateFinal => 'It cannot be undone from the phone.';
+  String get finTerminateFinal =>
+      'Unpaid installments stay on record and stop falling overdue.';
 
   @override
   String get finTerminateDo => 'Terminate';
@@ -3536,4 +3537,11 @@ class SEn extends S {
 
   @override
   String get finBadDay => 'Enter the whole date';
+
+  @override
+  String get finCodeLoanClosed =>
+      'This loan is closed. Nothing more can be paid on it.';
+
+  @override
+  String get finTerminateWhy => 'Reason (optional)';
 }

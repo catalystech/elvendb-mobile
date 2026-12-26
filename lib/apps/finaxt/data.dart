@@ -530,12 +530,19 @@ class FxPay {
     required String installId,
     required String loanId,
     required String dbId,
-  }) => {
-    'mode': 'terminate',
-    'appInstallId': installId,
-    'loanId': loanId,
-    'dbId': dbId,
-  };
+    String reason = '',
+  }) {
+    // One line, as the server keeps it.
+    final why = reason.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return {
+      'mode': 'terminate',
+      'appInstallId': installId,
+      'loanId': loanId,
+      'dbId': dbId,
+      if (why.isNotEmpty)
+        'reason': why.length > 200 ? why.substring(0, 200) : why,
+    };
+  }
 
   /// What the server's answer to ending a loan comes to: 'done',
   /// 'already', 'moved', 'denied', 'refused', 'old' for a server that
@@ -1009,6 +1016,7 @@ enum Refusal {
   notAllowed,
   wrongWorkspace,
   alreadyRecorded,
+  loanClosed,
   failed,
 
   /// No code, or one the phone does not know: an older server, or a
@@ -1034,6 +1042,7 @@ enum Refusal {
     'request_reused' => requestReused,
     'not_allowed' => notAllowed,
     'wrong_workspace' => wrongWorkspace,
+    'loan_closed' => loanClosed,
     'already_recorded' => alreadyRecorded,
     'failed' => failed,
     _ => unknown,

@@ -2341,9 +2341,9 @@
   "finTerminate": "Terminate loan",
   "finTerminateSub": "End it in the books",
   "finTerminateTitle": "Terminate this loan?",
-  "finTerminateEnds": "It ends the loan in the books: its status becomes Terminated.",
-  "finTerminateKeeps": "Money already paid out or collected is not moved. Nothing is refunded or reversed.",
-  "finTerminateFinal": "It cannot be undone from the phone.",
+  "finTerminateEnds": "The loan is closed for good. This cannot be undone.",
+  "finTerminateKeeps": "Money already paid out or paid back stays as it is. Nothing is refunded.",
+  "finTerminateFinal": "Unpaid installments stay on record and stop falling overdue.",
   "finTerminateDo": "Terminate",
   "finTerminatedTitle": "Loan terminated",
   "finTerminatedNote": "It no longer appears in the lists of loans or in search. This page stays open until you leave it.",
@@ -2434,5 +2434,7 @@
   "finNeedName": "Enter a name",
   "finNeedCompanyName": "Enter the company's name",
   "finBadEmail": "This does not look like an email address",
-  "finBadDay": "Enter the whole date"
+  "finBadDay": "Enter the whole date",
+  "finCodeLoanClosed": "This loan is closed. Nothing more can be paid on it.",
+  "finTerminateWhy": "Reason (optional)"
 }

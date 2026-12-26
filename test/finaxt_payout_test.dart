@@ -543,6 +543,7 @@ void main() {
       'request_reused': Refusal.requestReused,
       'not_allowed': Refusal.notAllowed,
       'wrong_workspace': Refusal.wrongWorkspace,
+      'loan_closed': Refusal.loanClosed,
       'already_recorded': Refusal.alreadyRecorded,
       'failed': Refusal.failed,
     };

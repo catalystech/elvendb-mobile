@@ -883,9 +883,9 @@
   "finTerminate": "终止贷款",
   "finTerminateSub": "在账目中结束这笔贷款",
   "finTerminateTitle": "终止这笔贷款？",
-  "finTerminateEnds": "贷款在账目中结束，状态变为“已终止”。",
-  "finTerminateKeeps": "已发放和已收回的款项不会变动，不会退款，也不会冲回。",
-  "finTerminateFinal": "在手机上无法撤销。",
+  "finTerminateEnds": "贷款将永久关闭，无法撤销。",
+  "finTerminateKeeps": "已发放和已收回的款项保持不变，不会退款。",
+  "finTerminateFinal": "未还的分期保留记录，不再计为逾期。",
   "finTerminateDo": "终止",
   "finTerminatedTitle": "贷款已终止",
   "finTerminatedNote": "它不会再出现在贷款列表和搜索结果中。在你离开之前，这一页仍可查看。",
@@ -948,5 +948,7 @@
   "finNeedName": "请填写姓名",
   "finNeedCompanyName": "请填写公司名称",
   "finBadEmail": "邮箱地址格式不正确",
-  "finBadDay": "请填写完整的日期"
+  "finBadDay": "请填写完整的日期",
+  "finCodeLoanClosed": "这笔贷款已关闭，不能再付款。",
+  "finTerminateWhy": "原因（选填）"
 }

@@ -57,6 +57,7 @@ String? refusalWords(S s, Refusal refusal, {int? owed}) => switch (refusal) {
   Refusal.vaultShort => s.finOutVaultShortBare,
   Refusal.feePaid => s.finFeeAlreadyPaid,
   Refusal.wrongLoan => s.finCodeWrongLoan,
+  Refusal.loanClosed => s.finCodeLoanClosed,
   Refusal.installmentPaid => s.finCodeInstallmentPaid,
   Refusal.overpayment =>
     owed == null

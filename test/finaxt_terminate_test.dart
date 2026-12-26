@@ -167,9 +167,10 @@ void main() {
     testWidgets('says what it does and does not do, and asks', (tester) async {
       await open(tester);
       expect(find.text('Terminate this loan?'), findsOneWidget);
-      expect(find.textContaining('status becomes Terminated'), findsOneWidget);
-      expect(find.textContaining('is not moved'), findsOneWidget);
-      expect(find.textContaining('cannot be undone'), findsOneWidget);
+      expect(find.textContaining('closed for good'), findsOneWidget);
+      expect(find.textContaining('stays as it is'), findsOneWidget);
+      expect(find.textContaining('stop falling overdue'), findsOneWidget);
+      expect(find.text('Reason (optional)'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
       final go = tester.widget<DeckButton>(
         find.widgetWithText(DeckButton, 'Terminate'),
@@ -227,6 +228,15 @@ void main() {
       'loanId': 'l',
       'dbId': 'd',
     });
+    expect(
+      FxPay.endBody(
+        installId: 'i',
+        loanId: 'l',
+        dbId: 'd',
+        reason: '  moved\n abroad ${'x' * 300}',
+      )['reason'],
+      hasLength(200),
+    );
     FxReply no(String code) => FxReply(ok: false, code: code);
     expect(FxPay.endOf(const FxReply(ok: true)), 'done');
     expect(FxPay.endOf(no('already_terminated')), 'already');

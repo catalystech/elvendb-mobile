@@ -549,11 +549,11 @@ class LoanActions {
 
   /// Terminates [loan]: its status alone, as the desktop's Terminate
   /// does. Money already paid out or collected stays where it is.
-  static Future<EndState> terminate(Loan loan) async {
+  static Future<EndState> terminate(Loan loan, {String reason = ''}) async {
     if (_busy) return EndState.unsent;
     _busy = true;
     try {
-      final outcome = await _terminate(loan);
+      final outcome = await _terminate(loan, reason);
       // Whatever came back, the loan may not be as the pages have it.
       if (outcome != EndState.unsent) MoneyRepo.changed();
       return outcome;
@@ -562,7 +562,7 @@ class LoanActions {
     }
   }
 
-  static Future<EndState> _terminate(Loan loan) async {
+  static Future<EndState> _terminate(Loan loan, String reason) async {
     if (kDemo) {
       await Future<void>.delayed(const Duration(milliseconds: 1000));
       if (DemoHr.limited) return EndState.denied;
@@ -585,7 +585,7 @@ class LoanActions {
     // The server ends it where it can: it also clears what was due and
     // keeps a record. One that cannot yet is given the status alone, as
     // the desktop does.
-    final said = await _end(loan.id);
+    final said = await _end(loan.id, reason);
     switch (said) {
       case 'done':
         return EndState.done;
@@ -617,7 +617,7 @@ class LoanActions {
   }
 
   /// Asks the server to end the loan, once; null when no answer came.
-  static Future<String?> _end(String loanId) async {
+  static Future<String?> _end(String loanId, String reason) async {
     final String installId;
     try {
       installId = Core.instance.central.getApp(Fx.appId).$id;
@@ -633,6 +633,7 @@ class LoanActions {
                 installId: installId,
                 loanId: loanId,
                 dbId: Core.instance.db,
+                reason: reason,
               ),
             ),
             xasync: false,

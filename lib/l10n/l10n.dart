@@ -5395,19 +5395,19 @@ abstract class S {
   /// No description provided for @finTerminateEnds.
   ///
   /// In en, this message translates to:
-  /// **'It ends the loan in the books: its status becomes Terminated.'**
+  /// **'The loan is closed for good. This cannot be undone.'**
   String get finTerminateEnds;
 
   /// No description provided for @finTerminateKeeps.
   ///
   /// In en, this message translates to:
-  /// **'Money already paid out or collected is not moved. Nothing is refunded or reversed.'**
+  /// **'Money already paid out or paid back stays as it is. Nothing is refunded.'**
   String get finTerminateKeeps;
 
   /// No description provided for @finTerminateFinal.
   ///
   /// In en, this message translates to:
-  /// **'It cannot be undone from the phone.'**
+  /// **'Unpaid installments stay on record and stop falling overdue.'**
   String get finTerminateFinal;
 
   /// No description provided for @finTerminateDo.
@@ -5787,6 +5787,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Enter the whole date'**
   String get finBadDay;
+
+  /// No description provided for @finCodeLoanClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan is closed. Nothing more can be paid on it.'**
+  String get finCodeLoanClosed;
+
+  /// No description provided for @finTerminateWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get finTerminateWhy;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

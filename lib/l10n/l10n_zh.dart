@@ -3091,13 +3091,13 @@ class SZh extends S {
   String get finTerminateTitle => '终止这笔贷款？';
 
   @override
-  String get finTerminateEnds => '贷款在账目中结束，状态变为“已终止”。';
+  String get finTerminateEnds => '贷款将永久关闭，无法撤销。';
 
   @override
-  String get finTerminateKeeps => '已发放和已收回的款项不会变动，不会退款，也不会冲回。';
+  String get finTerminateKeeps => '已发放和已收回的款项保持不变，不会退款。';
 
   @override
-  String get finTerminateFinal => '在手机上无法撤销。';
+  String get finTerminateFinal => '未还的分期保留记录，不再计为逾期。';
 
   @override
   String get finTerminateDo => '终止';
@@ -3295,4 +3295,10 @@ class SZh extends S {
 
   @override
   String get finBadDay => '请填写完整的日期';
+
+  @override
+  String get finCodeLoanClosed => '这笔贷款已关闭，不能再付款。';
+
+  @override
+  String get finTerminateWhy => '原因（选填）';
 }

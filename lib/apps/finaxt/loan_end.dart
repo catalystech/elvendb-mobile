@@ -61,12 +61,19 @@ class _EndSheet extends StatefulWidget {
 class _EndSheetState extends State<_EndSheet> {
   bool _sending = false;
   EndState? _ended;
+  final _why = TextEditingController();
+
+  @override
+  void dispose() {
+    _why.dispose();
+    super.dispose();
+  }
 
   Future<void> _send() async {
     if (_sending) return;
     setState(() => _sending = true);
     HapticFeedback.mediumImpact();
-    final outcome = await LoanActions.terminate(widget.loan);
+    final outcome = await LoanActions.terminate(widget.loan, reason: _why.text);
     if (mounted) {
       setState(() {
         _sending = false;
@@ -200,8 +207,18 @@ class _EndSheetState extends State<_EndSheet> {
                   Container(height: 1, color: d.faint),
                   point(Iconsax.dollar_circle_outline, s.finTerminateKeeps),
                   Container(height: 1, color: d.faint),
-                  point(Iconsax.lock_1_outline, s.finTerminateFinal),
+                  point(Iconsax.calendar_1_outline, s.finTerminateFinal),
                 ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: sheetInset),
+              child: DeckField(
+                controller: _why,
+                hint: s.finTerminateWhy,
+                maxLength: 200,
+                textInputAction: TextInputAction.done,
               ),
             ),
             const SizedBox(height: 6),
