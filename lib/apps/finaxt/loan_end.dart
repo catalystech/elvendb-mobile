@@ -212,8 +212,12 @@ class _EndSheetState extends State<_EndSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: sheetInset),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              decoration: BoxDecoration(
+                color: d.sunk,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: DeckField(
                 controller: _why,
                 hint: s.finTerminateWhy,
