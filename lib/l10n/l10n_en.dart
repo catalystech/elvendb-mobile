@@ -3544,4 +3544,70 @@ class SEn extends S {
 
   @override
   String get finTerminateWhy => 'Reason (optional)';
+
+  @override
+  String get finSearchBorrower => 'Name, mobile or account number';
+
+  @override
+  String get finHoldersAll => 'All';
+
+  @override
+  String get finHoldersPeople => 'People';
+
+  @override
+  String get finHoldersCompanies => 'Companies';
+
+  @override
+  String get finNoAccountYet => 'No account yet';
+
+  @override
+  String finAccountsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finLoansCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n loans',
+      one: '1 loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finOpenAccount => 'Open account';
+
+  @override
+  String finNewAccountFor(String name) {
+    return 'New account for $name';
+  }
+
+  @override
+  String finOwnerIs(String name) {
+    return 'Owner $name';
+  }
+
+  @override
+  String get finNobodyFound => 'No borrower found';
+
+  @override
+  String get finNobodyFoundSub => 'Try another name, mobile or account number.';
+
+  @override
+  String get finNobodyFoundAdd =>
+      'Try another name, mobile or account number, or add them as a new borrower.';
+
+  @override
+  String get finNewAccount => 'New account';
+
+  @override
+  String get finAccountOpened => 'Account opened';
 }

@@ -707,7 +707,7 @@ void main() {
       final party = out.party!;
       expect(party.id, '4021234567890126');
       expect(party.name, '陈伟');
-      expect(party.line, '4021234567890126');
+      expect(party.line, '4021 2345 6789 0126');
       expect(party.company, isFalse);
     });
 
@@ -911,7 +911,7 @@ void main() {
       final first = DemoFinaxt.parties(LoanKey.account, '').first;
       expect(first.id, id);
       expect(first.name, '林晓');
-      expect(first.line, id);
+      expect(first.line, LoanForms.grouped(id));
       expect(DemoFinaxt.parties(LoanKey.account, id), hasLength(1));
       expect(DemoFinaxt.people('').first.name, '林晓');
 

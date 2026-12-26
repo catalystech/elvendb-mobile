@@ -5799,6 +5799,96 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Reason (optional)'**
   String get finTerminateWhy;
+
+  /// No description provided for @finSearchBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, mobile or account number'**
+  String get finSearchBorrower;
+
+  /// No description provided for @finHoldersAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get finHoldersAll;
+
+  /// No description provided for @finHoldersPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get finHoldersPeople;
+
+  /// No description provided for @finHoldersCompanies.
+  ///
+  /// In en, this message translates to:
+  /// **'Companies'**
+  String get finHoldersCompanies;
+
+  /// No description provided for @finNoAccountYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get finNoAccountYet;
+
+  /// No description provided for @finAccountsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 account} other{{n} accounts}}'**
+  String finAccountsCount(int n);
+
+  /// No description provided for @finLoansCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 loan} other{{n} loans}}'**
+  String finLoansCount(int n);
+
+  /// No description provided for @finOpenAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Open account'**
+  String get finOpenAccount;
+
+  /// No description provided for @finNewAccountFor.
+  ///
+  /// In en, this message translates to:
+  /// **'New account for {name}'**
+  String finNewAccountFor(String name);
+
+  /// No description provided for @finOwnerIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner {name}'**
+  String finOwnerIs(String name);
+
+  /// No description provided for @finNobodyFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No borrower found'**
+  String get finNobodyFound;
+
+  /// No description provided for @finNobodyFoundSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name, mobile or account number.'**
+  String get finNobodyFoundSub;
+
+  /// No description provided for @finNobodyFoundAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name, mobile or account number, or add them as a new borrower.'**
+  String get finNobodyFoundAdd;
+
+  /// No description provided for @finNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New account'**
+  String get finNewAccount;
+
+  /// No description provided for @finAccountOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Account opened'**
+  String get finAccountOpened;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

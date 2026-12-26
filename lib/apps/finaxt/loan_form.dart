@@ -11,6 +11,8 @@ import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/borrower.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/faces.dart';
+import 'package:elvendb/apps/finaxt/holder_search.dart';
+import 'package:elvendb/apps/finaxt/holders.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/loan_draft.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
@@ -20,7 +22,6 @@ import 'package:elvendb/apps/hr/keys.dart';
 import 'package:elvendb/base/cells.dart';
 import 'package:elvendb/base/paged_rows.dart';
 import 'package:elvendb/base/row_form.dart';
-import 'package:elvendb/base/search_plan.dart';
 import 'package:elvendb/base/tables_repo.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
@@ -345,17 +346,36 @@ class LoanForms {
     return among(related, text);
   }
 
+  /// Whether the borrower is chosen by who holds the account: where
+  /// the loan's account is one of Finaxt's own accounts.
+  static bool byHolder(LoanSpec spec) {
+    if (kDemo) return true;
+    final related = _related(spec, LoanKey.account);
+    return related != null && related.$id == Fx.tableOrNull(Fx.accounts)?.$id;
+  }
+
+  /// The people and companies a loan can go to, each with their
+  /// accounts, narrowed by [text]; with nothing typed, those of the
+  /// accounts changed last.
+  static Future<List<Holder>> holders(String text) => kDemo
+      ? Demo.read(() => DemoFinaxt.holders(text))
+      : HolderSearch.find(text);
+
+  /// How many loans each of [accounts] has; null when there is no
+  /// telling.
+  static Future<Map<String, int>?> loanCounts(List<String> accounts) async =>
+      kDemo ? DemoFinaxt.loanCounts(accounts) : HolderSearch.loans(accounts);
+
   /// The records of [related] to choose from, narrowed by [text], each
   /// as someone to show.
   static Future<List<LoanParty>> among(DBTable related, String text) async {
     final q = text.trim();
-    final accounts = related.$id == Fx.tableOrNull(Fx.accounts)?.$id;
     final List<aw.Row> rows;
     if (q.isEmpty) {
       rows = await TablesRepo.pick(related, '');
     } else {
-      final plan = accounts ? holders(related) : TablesRepo.plan(related);
-      final found = plan.any
+      final plan = TablesRepo.plan(related);
+      rows = plan.any
           ? (await PagedRows.search(
               related.$id,
               plan,
@@ -363,10 +383,7 @@ class LoanForms {
               select: _select(related),
               limit: 50,
             )).rows
-          : accounts
-          ? const <aw.Row>[]
           : await TablesRepo.search(related, q);
-      rows = accounts ? [...await _numbered(related, q), ...found] : found;
     }
     final seen = <String>{};
     final all = [
@@ -376,56 +393,11 @@ class LoanForms {
     return q.isEmpty ? all : nearest(all, q);
   }
 
-  /// Where an account is looked for: by its own name and by the name of
-  /// whoever holds it, the person or the company. Not by its fund, its
-  /// comments or anything further away, which would bring back accounts
-  /// for no reason anyone could see.
-  static SearchPlan holders(DBTable accounts) {
-    final name = Fx.seen(Fx.accounts, 'name');
-    return SearchPlan.of(
-      accounts,
-      Cells.table,
-      maxDepth: 1,
-      skip: {
-        for (final index in accounts.indexes)
-          for (final column in index.columns)
-            if (column != name) column,
-      },
-      links: {
-        ?Fx.seen(Fx.accounts, 'individual'),
-        ?Fx.seen(Fx.accounts, 'entity'),
-      },
-      hidden: Cells.hidden,
-    );
-  }
-
   /// The digits of [text] when it is an account's number, or part of
   /// one: three digits or more and nothing else but spaces and dashes.
   static String? digits(String text) {
     final bare = text.replaceAll(RegExp(r'[\s-]'), '');
     return RegExp(r'^\d{3,}$').hasMatch(bare) ? bare : null;
-  }
-
-  /// The accounts whose number has [text] in it. A server that cannot
-  /// look there gives none.
-  static Future<List<aw.Row>> _numbered(DBTable accounts, String text) async {
-    final part = digits(text);
-    if (part == null) return const [];
-    try {
-      final res = await Core.instance.tablesDB.listRows(
-        databaseId: Core.instance.db,
-        tableId: accounts.$id,
-        queries: [
-          Query.contains(r'$id', [part]),
-          Query.select(_select(accounts)),
-          Query.limit(20),
-        ],
-        total: false,
-      );
-      return res.rows;
-    } catch (_) {
-      return const [];
-    }
   }
 
   /// [found] with the nearest to [text] first: a number that holds it,
@@ -893,6 +865,25 @@ class LoanDesk {
 
   Future<List<LoanParty>> parties(LoanSpec spec, String field, String text) =>
       LoanForms.parties(spec, field, text);
+
+  /// Whether the borrower is looked for by who holds the account.
+  bool byHolder(LoanSpec spec) => LoanForms.byHolder(spec);
+
+  /// The people and companies a loan can go to, with their accounts.
+  Future<List<Holder>> holders(String text) => LoanForms.holders(text);
+
+  /// How many loans each of [accounts] has; null when there is no
+  /// telling.
+  Future<Map<String, int>?> loanCounts(List<String> accounts) =>
+      LoanForms.loanCounts(accounts);
+
+  /// Whether an account can be opened from the form for a person who
+  /// is on the books already, and for a company.
+  ({bool person, bool company}) get opens => BorrowerForms.opens;
+
+  /// What the page that adds a borrower, or an account, asks the
+  /// server through.
+  BorrowerDesk get borrowers => const BorrowerDesk();
 
   Future<SaveOutcome> create(
     LoanSpec spec,

@@ -3301,4 +3301,57 @@ class SZh extends S {
 
   @override
   String get finTerminateWhy => '原因（选填）';
+
+  @override
+  String get finSearchBorrower => '姓名、手机号或账号';
+
+  @override
+  String get finHoldersAll => '全部';
+
+  @override
+  String get finHoldersPeople => '个人';
+
+  @override
+  String get finHoldersCompanies => '公司';
+
+  @override
+  String get finNoAccountYet => '尚无账户';
+
+  @override
+  String finAccountsCount(int n) {
+    return '$n 个账户';
+  }
+
+  @override
+  String finLoansCount(int n) {
+    return '$n 笔贷款';
+  }
+
+  @override
+  String get finOpenAccount => '开户';
+
+  @override
+  String finNewAccountFor(String name) {
+    return '为$name新开账户';
+  }
+
+  @override
+  String finOwnerIs(String name) {
+    return '负责人 $name';
+  }
+
+  @override
+  String get finNobodyFound => '没有找到借款人';
+
+  @override
+  String get finNobodyFoundSub => '换个姓名、手机号或账号试试。';
+
+  @override
+  String get finNobodyFoundAdd => '换个姓名、手机号或账号试试，或者新建借款人。';
+
+  @override
+  String get finNewAccount => '新开账户';
+
+  @override
+  String get finAccountOpened => '已开户';
 }

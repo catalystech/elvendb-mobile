@@ -950,5 +950,20 @@
   "finBadEmail": "邮箱地址格式不正确",
   "finBadDay": "请填写完整的日期",
   "finCodeLoanClosed": "这笔贷款已关闭，不能再付款。",
-  "finTerminateWhy": "原因（选填）"
+  "finTerminateWhy": "原因（选填）",
+  "finSearchBorrower": "姓名、手机号或账号",
+  "finHoldersAll": "全部",
+  "finHoldersPeople": "个人",
+  "finHoldersCompanies": "公司",
+  "finNoAccountYet": "尚无账户",
+  "finAccountsCount": "{n} 个账户",
+  "finLoansCount": "{n} 笔贷款",
+  "finOpenAccount": "开户",
+  "finNewAccountFor": "为{name}新开账户",
+  "finOwnerIs": "负责人 {name}",
+  "finNobodyFound": "没有找到借款人",
+  "finNobodyFoundSub": "换个姓名、手机号或账号试试。",
+  "finNobodyFoundAdd": "换个姓名、手机号或账号试试，或者新建借款人。",
+  "finNewAccount": "新开账户",
+  "finAccountOpened": "已开户"
 }

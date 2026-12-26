@@ -400,6 +400,10 @@ class BorrowerDraft {
 
   /// What kind of holder the account has, where the person had to say.
   String? type;
+
+  /// The holder's name, where they are on the books already and only
+  /// an account is being added for them.
+  String? named;
 }
 
 /// What is wrong with a field.
@@ -419,6 +423,7 @@ class BorrowerRules {
 
   /// Whoever holds the account, by name.
   static String holder(BorrowerSpec spec, BorrowerDraft d) {
+    if (d.named case final name?) return name;
     if (d.company) {
       return _text(d.firm[spec.firm?.ask('name')?.key]);
     }
@@ -493,13 +498,18 @@ class BorrowerRules {
   static const typeField = 'type';
 
   /// What is wrong, in the order the page asks: the record's part
-  /// ('holder' or 'account'), the field, and the fault.
+  /// ('holder' or 'account'), the field, and the fault. Of a holder who
+  /// is on the books already nothing is asked.
   static List<(String, String, BorrowerFault)> faults(
     BorrowerSpec spec,
     BorrowerDraft d,
   ) {
     final out = <(String, String, BorrowerFault)>[];
-    final part = d.company ? spec.firm : spec.person;
+    final part = d.named != null
+        ? null
+        : d.company
+        ? spec.firm
+        : spec.person;
     final values = d.company ? d.firm : d.person;
     if (part != null) {
       final found = _faults(part, values).toList();
@@ -632,7 +642,7 @@ class BorrowerRules {
       name: name.isEmpty ? called : name,
       line: [
         if (called != name) called,
-        number,
+        LoanForms.grouped(number),
       ].where((x) => x.isNotEmpty).join(' · '),
       company: d.company,
       face: d.company ? null : d.photo,
@@ -785,6 +795,22 @@ class BorrowerForms {
     } catch (_) {
       // No workspace is open.
       return null;
+    }
+  }
+
+  /// Whether an account can be added for someone who is on the books
+  /// already: for a person, and for a company. It takes what adding
+  /// them anew takes, and an account the phone can fill in.
+  static ({bool person, bool company}) get opens {
+    const no = (person: false, company: false);
+    if (!canAdd) return no;
+    try {
+      final s = spec();
+      final account = s.account;
+      if (account == null || account.blocked != null) return no;
+      return (person: s.person != null, company: s.firm != null);
+    } catch (_) {
+      return no;
     }
   }
 

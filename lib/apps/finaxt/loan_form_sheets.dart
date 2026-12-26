@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:elvendb/apps/finaxt/borrower_page.dart';
+import 'package:elvendb/apps/finaxt/borrower_picker.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/loan_draft.dart';
 import 'package:elvendb/apps/finaxt/loan_form.dart';
@@ -105,6 +106,10 @@ Future<LoanParty?> pickParty(
 }) {
   final s = S.of(context);
   final account = field == LoanKey.account;
+  // A borrower is looked for by who holds the account.
+  if (account && desk.byHolder(spec)) {
+    return pickBorrower(context, desk: desk, title: title, chosen: chosen);
+  }
   return pickAmong(
     context,
     title: title,
@@ -115,7 +120,7 @@ Future<LoanParty?> pickParty(
         ? PartyAdd(
             title: s.finNewBorrower,
             sub: s.finNewBorrowerSub,
-            open: openNewBorrower,
+            open: (context) => openNewBorrower(context, desk: desk.borrowers),
           )
         : null,
   );

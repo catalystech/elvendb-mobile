@@ -2436,5 +2436,48 @@
   "finBadEmail": "This does not look like an email address",
   "finBadDay": "Enter the whole date",
   "finCodeLoanClosed": "This loan is closed. Nothing more can be paid on it.",
-  "finTerminateWhy": "Reason (optional)"
+  "finTerminateWhy": "Reason (optional)",
+  "finSearchBorrower": "Name, mobile or account number",
+  "finHoldersAll": "All",
+  "finHoldersPeople": "People",
+  "finHoldersCompanies": "Companies",
+  "finNoAccountYet": "No account yet",
+  "finAccountsCount": "{n, plural, =1{1 account} other{{n} accounts}}",
+  "@finAccountsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finLoansCount": "{n, plural, =1{1 loan} other{{n} loans}}",
+  "@finLoansCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finOpenAccount": "Open account",
+  "finNewAccountFor": "New account for {name}",
+  "@finNewAccountFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finOwnerIs": "Owner {name}",
+  "@finOwnerIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finNobodyFound": "No borrower found",
+  "finNobodyFoundSub": "Try another name, mobile or account number.",
+  "finNobodyFoundAdd": "Try another name, mobile or account number, or add them as a new borrower.",
+  "finNewAccount": "New account",
+  "finAccountOpened": "Account opened"
 }

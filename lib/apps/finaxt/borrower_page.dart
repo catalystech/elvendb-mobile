@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:elvendb/apps/finaxt/borrower.dart';
+import 'package:elvendb/apps/finaxt/holders.dart';
 import 'package:elvendb/apps/finaxt/loan_form.dart';
 import 'package:elvendb/apps/finaxt/loan_form_sheets.dart';
 import 'package:elvendb/apps/finaxt/loan_sheets.dart' show fxRed;
@@ -26,22 +27,43 @@ import 'package:image_picker/image_picker.dart';
 
 /// Opens the page on a new borrower. Gives their account, or null when
 /// the person backed out.
-Future<LoanParty?> openNewBorrower(BuildContext context) =>
-    Navigator.of(context).push<LoanParty>(
-      deckRoute(fullscreenDialog: true, builder: (_) => const BorrowerPage()),
-    );
+Future<LoanParty?> openNewBorrower(
+  BuildContext context, {
+  BorrowerDesk desk = const BorrowerDesk(),
+}) => Navigator.of(context).push<LoanParty>(
+  deckRoute(fullscreenDialog: true, builder: (_) => BorrowerPage(desk: desk)),
+);
+
+/// Opens the page on one more account for [holder], who is on the
+/// books already: only the account is asked for. Gives the new account,
+/// or null when the person backed out.
+Future<LoanParty?> openNewAccount(
+  BuildContext context,
+  Holder holder, {
+  BorrowerDesk desk = const BorrowerDesk(),
+}) => Navigator.of(context).push<LoanParty>(
+  deckRoute(
+    fullscreenDialog: true,
+    builder: (_) => BorrowerPage(desk: desk, holder: holder),
+  ),
+);
 
 class BorrowerPage extends StatefulWidget {
   const BorrowerPage({
     super.key,
     this.desk = const BorrowerDesk(),
     this.personOnly = false,
+    this.holder,
   });
 
   final BorrowerDesk desk;
 
   /// A person with no account: someone to stand for a company.
   final bool personOnly;
+
+  /// Someone on the books already, for whom an account is added: they
+  /// are not asked for again, and never written twice.
+  final Holder? holder;
 
   @override
   State<BorrowerPage> createState() => _BorrowerPageState();
@@ -51,7 +73,13 @@ class _BorrowerPageState extends State<BorrowerPage> {
   BorrowerSpec? _spec;
   bool _failed = false;
   final _d = BorrowerDraft();
-  late final _attempt = BorrowerAttempt(widget.desk.newId());
+  late final BorrowerAttempt _attempt = switch (widget.holder) {
+    final holder? =>
+      BorrowerAttempt(holder.id)
+        ..holderSent = true
+        ..holderSaved = true,
+    null => BorrowerAttempt(widget.desk.newId()),
+  };
 
   /// What is typed, where the cursor is, and where each field is on
   /// the page, by the record's part and the column.
@@ -105,6 +133,12 @@ class _BorrowerPageState extends State<BorrowerPage> {
       var spec = widget.desk.spec();
       if (widget.personOnly) spec = spec.personOnly;
       _d.company = spec.person == null;
+      if (widget.holder case final holder?) {
+        _d
+          ..company = holder.company
+          ..named = holder.name
+          ..photo = holder.company ? null : holder.face;
+      }
       for (final (part, values) in [
         (spec.person, _d.person),
         (spec.firm, _d.firm),
@@ -372,7 +406,11 @@ class _BorrowerPageState extends State<BorrowerPage> {
       case BorrowerState.done:
         deckToast(
           context,
-          widget.personOnly ? s.finPersonAdded : s.finBorrowerAdded,
+          widget.holder != null
+              ? s.finAccountOpened
+              : widget.personOnly
+              ? s.finPersonAdded
+              : s.finBorrowerAdded,
         );
         setState(() => _done = true);
         Navigator.of(context).pop(outcome.party);
@@ -420,8 +458,9 @@ class _BorrowerPageState extends State<BorrowerPage> {
       Navigator.of(context).pop();
     }
 
-    if (!_touched && !_held) return leave();
-    final saved = _attempt.holderSaved && spec != null;
+    final known = widget.holder != null;
+    if (!_touched && (known || !_held)) return leave();
+    final saved = !known && _attempt.holderSaved && spec != null;
     final go = saved
         ? await deckConfirm(
             context,
@@ -767,8 +806,14 @@ class _BorrowerPageState extends State<BorrowerPage> {
     final spec = _spec;
     final part = _part;
     final account = spec?.account;
-    final blocked = spec == null ? null : part?.blocked ?? account?.blocked;
-    final both = spec?.person != null && spec?.firm != null;
+    final known = widget.holder;
+    // Of someone on the books already only the account is asked.
+    final blocked = spec == null
+        ? null
+        : known != null
+        ? account?.blocked
+        : part?.blocked ?? account?.blocked;
+    final both = known == null && spec?.person != null && spec?.firm != null;
 
     final Widget body;
     if (spec == null || part == null) {
@@ -798,7 +843,11 @@ class _BorrowerPageState extends State<BorrowerPage> {
             children: [
               DeckHead(
                 close: true,
-                title: widget.personOnly ? s.finNewPerson : s.finNewBorrower,
+                title: known != null
+                    ? s.finNewAccount
+                    : widget.personOnly
+                    ? s.finNewPerson
+                    : s.finNewBorrower,
               ),
               if (both)
                 Padding(
@@ -900,22 +949,32 @@ class _BorrowerPageState extends State<BorrowerPage> {
     final type = spec.type;
     final typeId = 'account/${BorrowerRules.typeField}';
     final photoId = 'person/${BorrowerRules.photoField}';
-    final saved = _attempt.holderSaved;
+    final known = widget.holder;
+    final saved = _attempt.holderSaved && known == null;
 
     final head = Column(
       children: [
-        _Face(
-          key: _key(photoId),
-          name: name,
-          company: _d.company,
-          photo: _photo,
-          busy: _uploading,
-          wrong: _faults.containsKey(photoId),
-          onTap: _d.company || spec.avatar == null || _held
-              ? null
-              : _choosePhoto,
-          label: _d.photo == null ? s.finAddPhoto : s.finChangePhoto,
-        ),
+        if (known != null)
+          PartyFace(
+            name: known.name,
+            company: known.company,
+            face: known.face,
+            firmId: known.firmId,
+            size: _Face.size,
+          )
+        else
+          _Face(
+            key: _key(photoId),
+            name: name,
+            company: _d.company,
+            photo: _photo,
+            busy: _uploading,
+            wrong: _faults.containsKey(photoId),
+            onTap: _d.company || spec.avatar == null || _held
+                ? null
+                : _choosePhoto,
+            label: _d.photo == null ? s.finAddPhoto : s.finChangePhoto,
+          ),
         const SizedBox(height: 14),
         Semantics(
           header: true,
@@ -931,7 +990,26 @@ class _BorrowerPageState extends State<BorrowerPage> {
             ).copyWith(fontSize: 24, color: name.isEmpty ? d.muted : d.ink),
           ),
         ),
-        if (!_d.company && spec.avatar != null && !_held) ...[
+        if (known != null &&
+            Holders.line(
+              known.copyWith(accounts: const []),
+              owner: s.finOwnerIs,
+            ).isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            Holders.line(
+              known.copyWith(accounts: const []),
+              owner: s.finOwnerIs,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: DeckText.small(d).copyWith(
+              fontSize: 14,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+        if (known == null && !_d.company && spec.avatar != null && !_held) ...[
           const SizedBox(height: 4),
           _faults.containsKey(photoId)
               ? Text(
@@ -1019,13 +1097,14 @@ class _BorrowerPageState extends State<BorrowerPage> {
             const SizedBox(height: 18),
             _Notice(s.finHolderSaved(name)),
           ],
-          const SizedBox(height: 22),
+          SizedBox(height: known == null ? 22 : 6),
           // Once the holder may be with the server, only the account
           // is left to put right.
-          IgnorePointer(
-            ignoring: _held || _sending,
-            child: Opacity(opacity: _held ? .5 : 1, child: holder),
-          ),
+          if (known == null)
+            IgnorePointer(
+              ignoring: _held || _sending,
+              child: Opacity(opacity: _held ? .5 : 1, child: holder),
+            ),
           if (account != null) ...[
             DeckSection(s.account),
             IgnorePointer(

@@ -12,6 +12,7 @@ import 'package:appwrite/appwrite.dart' show AppwriteException;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/borrower.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/holders.dart';
 import 'package:elvendb/apps/finaxt/loan_draft.dart';
 import 'package:elvendb/apps/finaxt/loan_form.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
@@ -186,8 +187,10 @@ class DemoFinaxt {
     _added.clear();
     _faces.clear();
     _mobiles.clear();
-    for (final rows in _records.values) {
-      rows.clear();
+    for (final e in _known().entries) {
+      _records[e.key]!
+        ..clear()
+        ..addAll(e.value);
     }
   }
 
@@ -991,13 +994,79 @@ class DemoFinaxt {
 
   // ── writing a loan ──────────────────────────────────────────────
 
-  /// People with an account and no loan yet, for a new loan to go to.
-  static const _fresh = [
-    (id: 'c1', last: '顾', first: '晓东', firm: '', account: '个人经营贷 6120'),
-    (id: 'c2', last: '沈', first: '雨桐', firm: '', account: '消费贷 4471'),
-    (id: 'c3', last: '', first: '', firm: '绍兴明远包装有限公司', account: '流动资金贷 0091'),
-    (id: 'c4', last: 'Rossi', first: 'Sofia', firm: '', account: '消费贷 2806'),
-    (id: 'c5', last: '司马', first: '思远', firm: '', account: '车辆抵押贷 7318'),
+  /// The people the lender knows. Two of them share a name, and two
+  /// have no account yet.
+  static const _folk = [
+    (id: 'i1', last: '顾', first: '晓东', mobile: '138 5712 6120'),
+    (id: 'i2', last: '沈', first: '雨桐', mobile: '139 0574 4471'),
+    (id: 'i3', last: 'Rossi', first: 'Sofia', mobile: '186 6741 2806'),
+    (id: 'i4', last: '张', first: '伟', mobile: '138 1620 4471'),
+    (id: 'i5', last: '李', first: '伟', mobile: '136 1620 3357'),
+    (id: 'i6', last: '李', first: '伟', mobile: '158 2166 7402'),
+    (id: 'i7', last: '李', first: '娜', mobile: '150 5740 6639'),
+    (id: 'i8', last: '陈', first: '思雨', mobile: '133 0571 9024'),
+    (id: 'i9', last: '司马', first: '思远', mobile: '177 0571 7318'),
+  ];
+
+  /// The companies, each with the person who stands for it.
+  static const _firms = [
+    (id: 'f1', name: '绍兴明远包装有限公司', owner: 'i1'),
+    (id: 'f2', name: '宁波海通物流有限公司', owner: 'i9'),
+    (id: 'f3', name: '宁波李氏贸易有限公司', owner: 'i5'),
+  ];
+
+  /// Their accounts, by number: some hold one, some several, and an
+  /// account that was never named is called what its holder is.
+  static const _ledger = [
+    (id: '4023006120004418', name: '个人经营贷', holder: 'i1'),
+    (id: '4023006120007326', name: '车辆抵押贷', holder: 'i1'),
+    (id: '4023004471002093', name: '沈雨桐', holder: 'i2'),
+    (id: '4023000091002254', name: '流动资金贷', holder: 'f1'),
+    (id: '4023002806005541', name: 'Sofia Rossi', holder: 'i3'),
+    (id: '4023008841003367', name: '消费贷', holder: 'i4'),
+    (id: '4023008841009902', name: '车辆抵押贷', holder: 'i4'),
+    (id: '4023003357001185', name: '李伟', holder: 'i5'),
+    (id: '4023007402006630', name: '周转贷', holder: 'i6'),
+    (id: '4023007318004479', name: '车辆抵押贷', holder: 'i9'),
+    (id: '4023000527008813', name: '设备贷', holder: 'f2'),
+    (id: '4023000388001746', name: '流动资金贷', holder: 'f3'),
+  ];
+
+  /// Loans written out whose borrower is one of the people or the
+  /// companies above: the loan's own account is one more of theirs.
+  static const _kin = {'l1': 'i4', 'l8': 'f2'};
+
+  /// The records the book starts with, as a workspace keeps them.
+  static Map<String, Map<String, Map<String, dynamic>>> _known() => {
+    'individuals': {
+      for (final p in _folk)
+        p.id: {'firstname': p.first, 'lastname': p.last, 'mobile': p.mobile},
+    },
+    'entities': {
+      for (final f in _firms) f.id: {'name': f.name, 'owner': f.owner},
+    },
+    'accounts': {
+      for (final a in _ledger)
+        a.id: {
+          'name': a.name,
+          a.holder.startsWith('f') ? 'entity' : 'individual': a.holder,
+        },
+    },
+  };
+
+  /// The accounts above as a loan is made to them.
+  static List<
+    ({String id, String last, String first, String firm, String account})
+  >
+  get _fresh => [
+    for (final a in _ledger)
+      (
+        id: a.id,
+        last: '${_records['individuals']![a.holder]?['lastname'] ?? ''}',
+        first: '${_records['individuals']![a.holder]?['firstname'] ?? ''}',
+        firm: '${_records['entities']![a.holder]?['name'] ?? ''}',
+        account: a.name,
+      ),
   ];
 
   /// Who stands behind a loan.
@@ -1031,28 +1100,117 @@ class DemoFinaxt {
       ),
   ];
 
-  static LoanParty _client(
-    ({String id, String last, String first, String firm, String account}) c,
-  ) {
-    final name = FxCalc.borrower(first: c.first, last: c.last, entity: c.firm);
-    // One added from the phone has a number for an id, as a real
-    // workspace's accounts do, and shows it.
-    final numbered = _records['accounts']!.containsKey(c.id);
-    return LoanParty(
-      id: c.id,
-      name: name,
-      line: numbered
-          ? [if (c.account != name) c.account, c.id].join(' · ')
-          : c.account,
-      company: c.firm.isNotEmpty,
-      face: _faces[c.id],
+  /// A number for the account of a loan written out here, which has
+  /// none of its own: the same one every time, ending as the account's
+  /// name does.
+  static String _number(String id, String name) {
+    var x = 0;
+    for (final c in id.codeUnits) {
+      x = (x * 131 + c) % 100000000;
+    }
+    final tail = RegExp(r'(\d{4})$').firstMatch(name)?.group(1) ?? '0000';
+    return '4023${x.toString().padLeft(8, '0')}$tail';
+  }
+
+  /// Everyone the book knows, with their accounts: those added from
+  /// the phone first, the newest leading, then the rest.
+  static List<Holder> _holders() {
+    Map<String, dynamic>? person(Object? id) =>
+        switch (_records['individuals']![id]) {
+          final p? => {...p, r'$id': id},
+          null => null,
+        };
+    Map<String, dynamic>? firm(Object? id) =>
+        switch (_records['entities']![id]) {
+          final f? => {...f, r'$id': id, 'owner': person(f['owner'])},
+          null => null,
+        };
+    final rows = <Map<String, dynamic>>[
+      for (final id in [
+        for (final c in _added) c.id,
+        for (final a in _ledger) a.id,
+      ])
+        if (_records['accounts']![id] case final a?)
+          {
+            r'$id': id,
+            'name': a['name'],
+            'individual': person(a['individual']),
+            'entity': firm(a['entity']),
+          },
+      for (final s in _written())
+        {
+          r'$id': 'a${s.id}',
+          'name': s.account,
+          if (_kin[s.id] case final String kin)
+            kin.startsWith('f') ? 'entity' : 'individual': kin.startsWith('f')
+                ? firm(kin)
+                : person(kin)
+          else if (s.firm.isNotEmpty)
+            'entity': {r'$id': 'h${s.id}', 'name': s.firm}
+          else
+            'individual': {
+              r'$id': 'h${s.id}',
+              'firstname': s.first,
+              'lastname': s.last,
+              'mobile': s.mobile ?? '',
+            },
+        },
+    ];
+    final found = Holders.gather(
+      accounts: rows,
+      people: [for (final id in _records['individuals']!.keys) person(id)!],
+      firms: [for (final id in _records['entities']!.keys) firm(id)!],
     );
+    return [
+      for (final h in found)
+        h.copyWith(
+          accounts: [
+            for (final a in h.accounts)
+              a.number.isNotEmpty
+                  ? a
+                  : HolderAccount(
+                      id: a.id,
+                      name: a.name,
+                      number: _number(a.id, a.name),
+                    ),
+          ],
+        ),
+    ];
+  }
+
+  /// Who a loan can go to, narrowed by [text]: holders, each with
+  /// their accounts. With nothing typed, those with an account.
+  static List<Holder> holders(String text) {
+    final all = _holders();
+    if (text.trim().isEmpty) {
+      return [
+        for (final h in all)
+          if (h.accounts.isNotEmpty) h,
+      ].take(Holders.most).toList();
+    }
+    return Holders.arrange([
+      for (final h in all)
+        if (Holders.matches(h, text)) h,
+    ], text).take(Holders.most).toList();
+  }
+
+  /// How many loans each of [accounts] has in the book.
+  static Map<String, int> loanCounts(List<String> accounts) {
+    final out = <String, int>{};
+    for (final s in _all) {
+      final id = s.accountId ?? 'a${s.id}';
+      if (accounts.contains(id)) out[id] = (out[id] ?? 0) + 1;
+    }
+    return out;
   }
 
   /// Who can be chosen for a loan's [field], narrowed by [text].
   static List<LoanParty> parties(String field, String text) {
     final all = switch (field) {
-      LoanKey.account => [for (final c in _clients) _client(c)],
+      LoanKey.account => [
+        for (final h in _holders())
+          for (final a in h.accounts) Holders.party(h, a),
+      ],
       LoanKey.guarantor => [
         for (final p in _backers)
           LoanParty(id: p.id, name: p.name, line: p.mobile),
@@ -1158,11 +1316,7 @@ class DemoFinaxt {
   /// was written for each record, by its id.
   static final _added =
       <({String id, String last, String first, String firm, String account})>[];
-  static final _records = <String, Map<String, Map<String, dynamic>>>{
-    'individuals': {},
-    'entities': {},
-    'accounts': {},
-  };
+  static final _records = _known();
   static final _faces = <String, String>{};
   static final _mobiles = <String, String>{};
 
