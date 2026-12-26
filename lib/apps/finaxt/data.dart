@@ -505,6 +505,66 @@ class FxPay {
   static bool mayApprove({required String status, required bool approver}) =>
       status == 'pending' && approver;
 
+  /// Loans that have been ended already, or put away: there is nothing
+  /// left to terminate.
+  static const ended = ['terminated', 'rejected', 'archived'];
+
+  /// Whether a loan in [status] is offered to be terminated to someone
+  /// who is, or is not, a [terminator]. The desktop offers it for any
+  /// saved loan to whoever holds the action (actions/loans.dart
+  /// 169-190); the phone leaves out the loans it would change nothing
+  /// for.
+  static bool mayTerminate({
+    required String status,
+    required bool terminator,
+  }) => terminator && !closed(status);
+
+  /// Nothing is left to end: it has ended, or is paid off.
+  static bool closed(String status) =>
+      status == 'cleared' || ended.contains(status);
+
+  /// What the server is asked to end a loan with: it sets the status,
+  /// clears what was next due and late, and keeps a record. No money
+  /// moves.
+  static Map<String, dynamic> endBody({
+    required String installId,
+    required String loanId,
+    required String dbId,
+    String reason = '',
+  }) {
+    // One line, as the server keeps it.
+    final why = reason.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return {
+      'mode': 'terminate',
+      'appInstallId': installId,
+      'loanId': loanId,
+      'dbId': dbId,
+      if (why.isNotEmpty)
+        'reason': why.length > 200 ? why.substring(0, 200) : why,
+    };
+  }
+
+  /// What the server's answer to ending a loan comes to: 'done',
+  /// 'already', 'moved', 'denied', 'refused', 'old' for a server that
+  /// does not end loans yet, and null when nobody knows.
+  static String? endOf(FxReply? reply) {
+    if (reply == null) return null;
+    if (reply.ok) return 'done';
+    return switch (reply.code) {
+      'already_terminated' => 'already',
+      'loan_cleared' || 'loan_closed' => 'moved',
+      'not_allowed' || 'wrong_workspace' => 'denied',
+      'bad_mode' => 'old',
+      _ => 'refused',
+    };
+  }
+
+  /// What terminating writes: the status alone (actions/loans.dart
+  /// 208-212). No money is moved back.
+  static Map<String, dynamic> terminated(String statusColumn) => {
+    statusColumn: 'terminated',
+  };
+
   /// The installment a payment goes to: the one the loan names as next
   /// if the server says it is not paid, else the first unpaid one in
   /// order (desktop: actions/payment.dart 95-137). An installment is
@@ -956,6 +1016,7 @@ enum Refusal {
   notAllowed,
   wrongWorkspace,
   alreadyRecorded,
+  loanClosed,
   failed,
 
   /// No code, or one the phone does not know: an older server, or a
@@ -981,6 +1042,7 @@ enum Refusal {
     'request_reused' => requestReused,
     'not_allowed' => notAllowed,
     'wrong_workspace' => wrongWorkspace,
+    'loan_closed' => loanClosed,
     'already_recorded' => alreadyRecorded,
     'failed' => failed,
     _ => unknown,

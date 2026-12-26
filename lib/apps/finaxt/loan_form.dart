@@ -8,8 +8,11 @@ import 'dart:async';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as aw;
 import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/finaxt/borrower.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/faces.dart';
+import 'package:elvendb/apps/finaxt/holder_search.dart';
+import 'package:elvendb/apps/finaxt/holders.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
 import 'package:elvendb/apps/finaxt/loan_draft.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
@@ -334,9 +337,38 @@ class LoanForms {
     String field,
     String text,
   ) async {
-    if (kDemo) return Demo.read(() => DemoFinaxt.parties(field, text));
+    if (kDemo) {
+      final found = await Demo.read(() => DemoFinaxt.parties(field, text));
+      return text.trim().isEmpty ? found : nearest(found, text);
+    }
     final related = _related(spec, field);
     if (related == null) throw StateError('not linked');
+    return among(related, text);
+  }
+
+  /// Whether the borrower is chosen by who holds the account: where
+  /// the loan's account is one of Finaxt's own accounts.
+  static bool byHolder(LoanSpec spec) {
+    if (kDemo) return true;
+    final related = _related(spec, LoanKey.account);
+    return related != null && related.$id == Fx.tableOrNull(Fx.accounts)?.$id;
+  }
+
+  /// The people and companies a loan can go to, each with their
+  /// accounts, narrowed by [text]; with nothing typed, those of the
+  /// accounts changed last.
+  static Future<List<Holder>> holders(String text) => kDemo
+      ? Demo.read(() => DemoFinaxt.holders(text))
+      : HolderSearch.find(text);
+
+  /// How many loans each of [accounts] has; null when there is no
+  /// telling.
+  static Future<Map<String, int>?> loanCounts(List<String> accounts) async =>
+      kDemo ? DemoFinaxt.loanCounts(accounts) : HolderSearch.loans(accounts);
+
+  /// The records of [related] to choose from, narrowed by [text], each
+  /// as someone to show.
+  static Future<List<LoanParty>> among(DBTable related, String text) async {
     final q = text.trim();
     final List<aw.Row> rows;
     if (q.isEmpty) {
@@ -353,9 +385,48 @@ class LoanForms {
             )).rows
           : await TablesRepo.search(related, q);
     }
-    return [
-      for (final r in rows) party(related, {...r.data, r'$id': r.$id}),
+    final seen = <String>{};
+    final all = [
+      for (final r in rows)
+        if (seen.add(r.$id)) party(related, {...r.data, r'$id': r.$id}),
     ];
+    return q.isEmpty ? all : nearest(all, q);
+  }
+
+  /// The digits of [text] when it is an account's number, or part of
+  /// one: three digits or more and nothing else but spaces and dashes.
+  static String? digits(String text) {
+    final bare = text.replaceAll(RegExp(r'[\s-]'), '');
+    return RegExp(r'^\d{3,}$').hasMatch(bare) ? bare : null;
+  }
+
+  /// [found] with the nearest to [text] first: a number that holds it,
+  /// a name that starts with it, a name that holds it, then the rest as
+  /// they came.
+  static List<LoanParty> nearest(List<LoanParty> found, String text) {
+    String bare(String v) => v.toLowerCase().replaceAll(RegExp(r'[\s-]'), '');
+    final q = bare(text);
+    final part = digits(text);
+    int rank(LoanParty p) {
+      if (part != null && bare(p.id).contains(part)) return 0;
+      final name = bare(p.name);
+      if (name.startsWith(q)) return 1;
+      if (name.contains(q)) return 2;
+      return bare(p.line).contains(q) ? 3 : 4;
+    }
+
+    final ranked = [for (final (i, p) in found.indexed) (rank(p), i, p)]
+      ..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+    return [for (final r in ranked) r.$3];
+  }
+
+  /// An account's number in fours, as on a card.
+  static String grouped(String number) {
+    final bare = number.replaceAll(RegExp(r'[\s-]'), '');
+    return [
+      for (var i = 0; i < bare.length; i += 4)
+        bare.substring(i, i + 4 > bare.length ? bare.length : i + 4),
+    ].join(' ');
   }
 
   /// A linked record as someone to show: an account by whoever holds
@@ -391,7 +462,7 @@ class LoanForms {
         name: name.isEmpty ? id : name,
         line: [
           if (called != name) called,
-          number,
+          grouped(number),
         ].where((x) => x.isNotEmpty).join(' · '),
         company: person == null && firm != null,
         face: FxFaces.of(person),
@@ -784,12 +855,35 @@ class LoanDesk {
 
   String newId() => LoanForms.newId();
 
+  /// Whether a borrower who is not on the list yet can be added from
+  /// the form.
+  bool get addsBorrowers => BorrowerForms.canAdd;
+
   Future<LoanParty?> me(LoanSpec spec) => LoanForms.me(spec);
 
   Future<LoanOpened> open(LoanSpec spec, String id) => LoanForms.open(spec, id);
 
   Future<List<LoanParty>> parties(LoanSpec spec, String field, String text) =>
       LoanForms.parties(spec, field, text);
+
+  /// Whether the borrower is looked for by who holds the account.
+  bool byHolder(LoanSpec spec) => LoanForms.byHolder(spec);
+
+  /// The people and companies a loan can go to, with their accounts.
+  Future<List<Holder>> holders(String text) => LoanForms.holders(text);
+
+  /// How many loans each of [accounts] has; null when there is no
+  /// telling.
+  Future<Map<String, int>?> loanCounts(List<String> accounts) =>
+      LoanForms.loanCounts(accounts);
+
+  /// Whether an account can be opened from the form for a person who
+  /// is on the books already, and for a company.
+  ({bool person, bool company}) get opens => BorrowerForms.opens;
+
+  /// What the page that adds a borrower, or an account, asks the
+  /// server through.
+  BorrowerDesk get borrowers => const BorrowerDesk();
 
   Future<SaveOutcome> create(
     LoanSpec spec,

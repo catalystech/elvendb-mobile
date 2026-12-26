@@ -4,11 +4,19 @@
 // it is set around 23 December 2026. Nothing here is reachable in a
 // normal build.
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:appwrite/appwrite.dart' show AppwriteException;
+import 'package:elvendb/apis/core.dart';
+import 'package:elvendb/apps/finaxt/borrower.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
+import 'package:elvendb/apps/finaxt/holders.dart';
 import 'package:elvendb/apps/finaxt/loan_draft.dart';
 import 'package:elvendb/apps/finaxt/loan_form.dart';
 import 'package:elvendb/apps/finaxt/money_repo.dart';
+import 'package:elvendb/apps/helpers/fuid_generator.dart';
 import 'package:elvendb/dev/demo_hr.dart';
 import 'package:elvendb/dev/demo_lists.dart';
 import 'package:elvendb/models/db.dart';
@@ -176,6 +184,14 @@ class DemoFinaxt {
   static void reset() {
     _cash = {..._opening};
     _all = _seeds();
+    _added.clear();
+    _faces.clear();
+    _mobiles.clear();
+    for (final e in _known().entries) {
+      _records[e.key]!
+        ..clear()
+        ..addAll(e.value);
+    }
   }
 
   static List<_Seed> _seeds() => [..._written(), ..._grown()];
@@ -841,6 +857,10 @@ class DemoFinaxt {
       // write them.
       canEdit: LoanRules.open.contains(loan.status) && !DemoHr.limited,
       canSubmit: loan.status == 'incomplete' && !DemoHr.limited,
+      canTerminate: FxPay.mayTerminate(
+        status: loan.status,
+        terminator: !DemoHr.limited,
+      ),
       payout: loan.status != 'approved'
           ? null
           : Payout(
@@ -963,15 +983,90 @@ class DemoFinaxt {
     return true;
   }
 
+  /// Terminates a loan; false when it has been ended already.
+  static bool terminate(String id) {
+    final seed = _all.firstWhere((s) => s.id == id);
+    if (FxPay.ended.contains(seed.status)) return false;
+    seed.status = 'terminated';
+    seed.updated = fxNow();
+    return true;
+  }
+
   // ── writing a loan ──────────────────────────────────────────────
 
-  /// People with an account and no loan yet, for a new loan to go to.
-  static const _fresh = [
-    (id: 'c1', last: '顾', first: '晓东', firm: '', account: '个人经营贷 6120'),
-    (id: 'c2', last: '沈', first: '雨桐', firm: '', account: '消费贷 4471'),
-    (id: 'c3', last: '', first: '', firm: '绍兴明远包装有限公司', account: '流动资金贷 0091'),
-    (id: 'c4', last: 'Rossi', first: 'Sofia', firm: '', account: '消费贷 2806'),
-    (id: 'c5', last: '司马', first: '思远', firm: '', account: '车辆抵押贷 7318'),
+  /// The people the lender knows. Two of them share a name, and two
+  /// have no account yet.
+  static const _folk = [
+    (id: 'i1', last: '顾', first: '晓东', mobile: '138 5712 6120'),
+    (id: 'i2', last: '沈', first: '雨桐', mobile: '139 0574 4471'),
+    (id: 'i3', last: 'Rossi', first: 'Sofia', mobile: '186 6741 2806'),
+    (id: 'i4', last: '张', first: '伟', mobile: '138 1620 4471'),
+    (id: 'i5', last: '李', first: '伟', mobile: '136 1620 3357'),
+    (id: 'i6', last: '李', first: '伟', mobile: '158 2166 7402'),
+    (id: 'i7', last: '李', first: '娜', mobile: '150 5740 6639'),
+    (id: 'i8', last: '陈', first: '思雨', mobile: '133 0571 9024'),
+    (id: 'i9', last: '司马', first: '思远', mobile: '177 0571 7318'),
+  ];
+
+  /// The companies, each with the person who stands for it.
+  static const _firms = [
+    (id: 'f1', name: '绍兴明远包装有限公司', owner: 'i1'),
+    (id: 'f2', name: '宁波海通物流有限公司', owner: 'i9'),
+    (id: 'f3', name: '宁波李氏贸易有限公司', owner: 'i5'),
+  ];
+
+  /// Their accounts, by number: some hold one, some several, and an
+  /// account that was never named is called what its holder is.
+  static const _ledger = [
+    (id: '4023006120004418', name: '个人经营贷', holder: 'i1'),
+    (id: '4023006120007326', name: '车辆抵押贷', holder: 'i1'),
+    (id: '4023004471002093', name: '沈雨桐', holder: 'i2'),
+    (id: '4023000091002254', name: '流动资金贷', holder: 'f1'),
+    (id: '4023002806005541', name: 'Sofia Rossi', holder: 'i3'),
+    (id: '4023008841003367', name: '消费贷', holder: 'i4'),
+    (id: '4023008841009902', name: '车辆抵押贷', holder: 'i4'),
+    (id: '4023003357001185', name: '李伟', holder: 'i5'),
+    (id: '4023007402006630', name: '周转贷', holder: 'i6'),
+    (id: '4023007318004479', name: '车辆抵押贷', holder: 'i9'),
+    (id: '4023000527008813', name: '设备贷', holder: 'f2'),
+    (id: '4023000388001746', name: '流动资金贷', holder: 'f3'),
+  ];
+
+  /// Loans written out whose borrower is one of the people or the
+  /// companies above: the loan's own account is one more of theirs.
+  static const _kin = {'l1': 'i4', 'l8': 'f2'};
+
+  /// The records the book starts with, as a workspace keeps them.
+  static Map<String, Map<String, Map<String, dynamic>>> _known() => {
+    'individuals': {
+      for (final p in _folk)
+        p.id: {'firstname': p.first, 'lastname': p.last, 'mobile': p.mobile},
+    },
+    'entities': {
+      for (final f in _firms) f.id: {'name': f.name, 'owner': f.owner},
+    },
+    'accounts': {
+      for (final a in _ledger)
+        a.id: {
+          'name': a.name,
+          a.holder.startsWith('f') ? 'entity' : 'individual': a.holder,
+        },
+    },
+  };
+
+  /// The accounts above as a loan is made to them.
+  static List<
+    ({String id, String last, String first, String firm, String account})
+  >
+  get _fresh => [
+    for (final a in _ledger)
+      (
+        id: a.id,
+        last: '${_records['individuals']![a.holder]?['lastname'] ?? ''}',
+        first: '${_records['individuals']![a.holder]?['firstname'] ?? ''}',
+        firm: '${_records['entities']![a.holder]?['name'] ?? ''}',
+        account: a.name,
+      ),
   ];
 
   /// Who stands behind a loan.
@@ -993,6 +1088,7 @@ class DemoFinaxt {
     ({String id, String last, String first, String firm, String account})
   >
   get _clients => [
+    ..._added,
     ..._fresh,
     for (final s in _written())
       (
@@ -1004,19 +1100,117 @@ class DemoFinaxt {
       ),
   ];
 
-  static LoanParty _client(
-    ({String id, String last, String first, String firm, String account}) c,
-  ) => LoanParty(
-    id: c.id,
-    name: FxCalc.borrower(first: c.first, last: c.last, entity: c.firm),
-    line: c.account,
-    company: c.firm.isNotEmpty,
-  );
+  /// A number for the account of a loan written out here, which has
+  /// none of its own: the same one every time, ending as the account's
+  /// name does.
+  static String _number(String id, String name) {
+    var x = 0;
+    for (final c in id.codeUnits) {
+      x = (x * 131 + c) % 100000000;
+    }
+    final tail = RegExp(r'(\d{4})$').firstMatch(name)?.group(1) ?? '0000';
+    return '4023${x.toString().padLeft(8, '0')}$tail';
+  }
+
+  /// Everyone the book knows, with their accounts: those added from
+  /// the phone first, the newest leading, then the rest.
+  static List<Holder> _holders() {
+    Map<String, dynamic>? person(Object? id) =>
+        switch (_records['individuals']![id]) {
+          final p? => {...p, r'$id': id},
+          null => null,
+        };
+    Map<String, dynamic>? firm(Object? id) =>
+        switch (_records['entities']![id]) {
+          final f? => {...f, r'$id': id, 'owner': person(f['owner'])},
+          null => null,
+        };
+    final rows = <Map<String, dynamic>>[
+      for (final id in [
+        for (final c in _added) c.id,
+        for (final a in _ledger) a.id,
+      ])
+        if (_records['accounts']![id] case final a?)
+          {
+            r'$id': id,
+            'name': a['name'],
+            'individual': person(a['individual']),
+            'entity': firm(a['entity']),
+          },
+      for (final s in _written())
+        {
+          r'$id': 'a${s.id}',
+          'name': s.account,
+          if (_kin[s.id] case final String kin)
+            kin.startsWith('f') ? 'entity' : 'individual': kin.startsWith('f')
+                ? firm(kin)
+                : person(kin)
+          else if (s.firm.isNotEmpty)
+            'entity': {r'$id': 'h${s.id}', 'name': s.firm}
+          else
+            'individual': {
+              r'$id': 'h${s.id}',
+              'firstname': s.first,
+              'lastname': s.last,
+              'mobile': s.mobile ?? '',
+            },
+        },
+    ];
+    final found = Holders.gather(
+      accounts: rows,
+      people: [for (final id in _records['individuals']!.keys) person(id)!],
+      firms: [for (final id in _records['entities']!.keys) firm(id)!],
+    );
+    return [
+      for (final h in found)
+        h.copyWith(
+          accounts: [
+            for (final a in h.accounts)
+              a.number.isNotEmpty
+                  ? a
+                  : HolderAccount(
+                      id: a.id,
+                      name: a.name,
+                      number: _number(a.id, a.name),
+                    ),
+          ],
+        ),
+    ];
+  }
+
+  /// Who a loan can go to, narrowed by [text]: holders, each with
+  /// their accounts. With nothing typed, those with an account.
+  static List<Holder> holders(String text) {
+    final all = _holders();
+    if (text.trim().isEmpty) {
+      return [
+        for (final h in all)
+          if (h.accounts.isNotEmpty) h,
+      ].take(Holders.most).toList();
+    }
+    return Holders.arrange([
+      for (final h in all)
+        if (Holders.matches(h, text)) h,
+    ], text).take(Holders.most).toList();
+  }
+
+  /// How many loans each of [accounts] has in the book.
+  static Map<String, int> loanCounts(List<String> accounts) {
+    final out = <String, int>{};
+    for (final s in _all) {
+      final id = s.accountId ?? 'a${s.id}';
+      if (accounts.contains(id)) out[id] = (out[id] ?? 0) + 1;
+    }
+    return out;
+  }
 
   /// Who can be chosen for a loan's [field], narrowed by [text].
   static List<LoanParty> parties(String field, String text) {
     final all = switch (field) {
-      LoanKey.account => [for (final c in _clients) _client(c)],
+      LoanKey.account => [
+        for (final h in _holders())
+          for (final a in h.accounts) Holders.party(h, a),
+      ],
       LoanKey.guarantor => [
         for (final p in _backers)
           LoanParty(id: p.id, name: p.name, line: p.mobile),
@@ -1114,6 +1308,310 @@ class DemoFinaxt {
     seed.status = 'pending';
     seed.updated = fxNow();
     return SaveState.done;
+  }
+
+  // ── adding a borrower ───────────────────────────────────────────
+
+  /// The borrowers added from the phone, the newest first, and what
+  /// was written for each record, by its id.
+  static final _added =
+      <({String id, String last, String first, String firm, String account})>[];
+  static final _records = _known();
+  static final _faces = <String, String>{};
+  static final _mobiles = <String, String>{};
+
+  static const _at = '2026-11-02T09:00:00.000+00:00';
+
+  static Map<String, dynamic> _col(
+    String key,
+    String type, {
+    bool required = false,
+    bool array = false,
+    Object? fallback,
+    Map<String, dynamic> more = const {},
+  }) => {
+    'key': key,
+    'type': type,
+    'array': array,
+    'required': required,
+    'status': 'available',
+    'default': ?fallback,
+    r'$createdAt': _at,
+    r'$updatedAt': _at,
+    ...more,
+  };
+
+  static DBTable _table(
+    String id,
+    List<Map<String, dynamic>> columns,
+    List<Map<String, dynamic>> custom,
+  ) => DBTable.fromJson(
+    {
+      r'$id': id,
+      'name': id,
+      'enabled': true,
+      'rowSecurity': false,
+      'databaseId': 'demo',
+      r'$createdAt': _at,
+      r'$updatedAt': _at,
+      'columns': columns,
+      'indexes': const <Map<String, dynamic>>[],
+    },
+    customization: {
+      'table': id,
+      'displayNames': const <String>[],
+      'separator': ' ',
+      'columns': [for (final c in custom) jsonEncode(c)],
+    },
+  );
+
+  static const _enum = {'format': 'enum'};
+
+  /// What adding a borrower asks for in the demo's workspace. The
+  /// workspace's own words (a column's label, its choices) follow the
+  /// app's language, as a workspace set up in Chinese would have them.
+  static BorrowerSpec borrowerSpec() {
+    final zh = Core.instance.locale.languageCode == 'zh';
+    List<Map<String, String>> options(List<(String, String, String)> all) => [
+      for (final (value, en, cn) in all)
+        {'element': value, 'label': zh ? cn : en},
+    ];
+    final individuals = _table(
+      'individuals',
+      [
+        _col('firstname', 'string'),
+        _col('lastname', 'string'),
+        _col('mobile', 'string'),
+        _col(
+          'gender',
+          'string',
+          more: {
+            ..._enum,
+            'elements': ['female', 'male'],
+          },
+        ),
+        _col('dob', 'datetime'),
+        _col(
+          'idType',
+          'string',
+          more: {
+            ..._enum,
+            'elements': ['nationalId', 'passport', 'drivingLicence'],
+          },
+        ),
+        _col('nin', 'string'),
+        _col('email', 'string', more: {'format': 'email'}),
+        _col('address', 'string'),
+        _col('country', 'string'),
+        _col('avatar', 'string'),
+        _col('idImages', 'string', array: true),
+        _col('signature', 'string'),
+        _col('verified', 'boolean'),
+      ],
+      [
+        {'key': 'mobile', 'isPhone': true},
+        {
+          'key': 'gender',
+          'options': options([
+            ('female', 'Female', '女'),
+            ('male', 'Male', '男'),
+          ]),
+        },
+        {'key': 'dob', 'mode': 'date'},
+        {
+          'key': 'idType',
+          'options': options([
+            ('nationalId', 'National ID', '居民身份证'),
+            ('passport', 'Passport', '护照'),
+            ('drivingLicence', 'Driving licence', '驾驶证'),
+          ]),
+        },
+        {'key': 'country', 'isCountry': true},
+        {'key': 'avatar', 'isFile': true},
+        {'key': 'idImages', 'isFile': true},
+        {'key': 'signature', 'isFile': true},
+      ],
+    );
+    final entities = _table(
+      'entities',
+      [
+        _col('name', 'string', required: true),
+        _col('regNumber', 'string'),
+        _col('mobile', 'string'),
+        _col('email', 'string', more: {'format': 'email'}),
+        _col('address', 'string'),
+        _col(
+          'owner',
+          'relationship',
+          more: {
+            'relatedTable': 'individuals',
+            'relationType': 'manyToOne',
+            'side': 'parent',
+          },
+        ),
+      ],
+      [
+        {'key': 'regNumber', 'label': zh ? '统一社会信用代码' : 'Registration number'},
+        {'key': 'mobile', 'label': zh ? '联系电话' : 'Phone', 'isPhone': true},
+        {'key': 'email', 'label': zh ? '邮箱' : 'Email'},
+        {'key': 'address', 'label': zh ? '注册地址' : 'Registered address'},
+      ],
+    );
+    final accounts = _table(
+      'accounts',
+      [
+        _col('name', 'string'),
+        _col(
+          'type',
+          'string',
+          required: true,
+          more: {
+            ..._enum,
+            'elements': ['individual', 'entity'],
+          },
+        ),
+        _col(
+          'status',
+          'string',
+          fallback: 'active',
+          more: {
+            ..._enum,
+            'elements': ['active', 'closed'],
+          },
+        ),
+        _col(
+          'currency',
+          'string',
+          fallback: 'CNY',
+          more: {
+            ..._enum,
+            'elements': ['CNY', 'USD'],
+          },
+        ),
+        _col('balance', 'integer'),
+        _col('comments', 'string'),
+        _col(
+          'individual',
+          'relationship',
+          more: {
+            'relatedTable': 'individuals',
+            'relationType': 'manyToOne',
+            'side': 'parent',
+          },
+        ),
+        _col(
+          'entity',
+          'relationship',
+          more: {
+            'relatedTable': 'entities',
+            'relationType': 'manyToOne',
+            'side': 'parent',
+          },
+        ),
+      ],
+      [
+        {'key': 'currency', 'label': zh ? '币种' : 'Currency'},
+      ],
+    );
+    Map<String, String> same(DBTable t) => {
+      for (final c in t.columns) c.key: c.key,
+    };
+    // The plain role looks and takes payments; it adds nobody.
+    return BorrowerSpec.build(
+      BorrowerBook(
+        individuals: individuals,
+        entities: entities,
+        accounts: accounts,
+        bound: {
+          'individuals': same(individuals),
+          'entities': same(entities),
+          'accounts': same(accounts),
+        },
+        adds: DemoHr.limited
+            ? const {}
+            : const {'individuals', 'entities', 'accounts'},
+        prefix: '402',
+      ),
+    );
+  }
+
+  /// A picture to stand in for the one a camera would take: the demo
+  /// has no camera to ask.
+  static Future<Uint8List> portrait() async {
+    const side = 320.0;
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    const frame = ui.Rect.fromLTWH(0, 0, side, side);
+    canvas.drawRect(
+      frame,
+      ui.Paint()
+        ..shader = ui.Gradient.linear(frame.topLeft, frame.bottomRight, const [
+          ui.Color(0xFFCBD5F5),
+          ui.Color(0xFF8E9BD8),
+        ]),
+    );
+    final figure = ui.Paint()..color = const ui.Color(0xFF3B4A8C);
+    canvas.drawOval(
+      ui.Rect.fromCenter(
+        center: const ui.Offset(side / 2, side * 1.02),
+        width: side * .82,
+        height: side * .72,
+      ),
+      figure,
+    );
+    canvas.drawCircle(const ui.Offset(side / 2, side * .4), side * .19, figure);
+    final image = await recorder.endRecording().toImage(320, 320);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return data!.buffer.asUint8List();
+  }
+
+  /// Stands in for the server when a borrower is added.
+  static const BorrowerWire wire = _DemoWire();
+
+  static void _keep(DBTable table, String id, Map<String, dynamic> data) {
+    final rows = _records[table.$id]!;
+    if (rows.containsKey(id)) return;
+    rows[id] = data;
+    if (table.$id != 'accounts') return;
+    final person = _records['individuals']![data['individual']];
+    final firm = _records['entities']![data['entity']];
+    _added.insert(0, (
+      id: id,
+      last: '${person?['lastname'] ?? ''}',
+      first: '${person?['firstname'] ?? ''}',
+      firm: '${firm?['name'] ?? ''}',
+      account: '${data['name'] ?? ''}',
+    ));
+    if (person?['avatar'] case final String face) _faces[id] = face;
+    if (person?['mobile'] case final String mobile) _mobiles[id] = mobile;
+  }
+
+  /// The people a company's person can be chosen from: those added
+  /// from the phone, then those who stand behind loans.
+  static List<LoanParty> people(String text) {
+    String bare(String v) => v.toLowerCase().replaceAll(' ', '');
+    final q = bare(text);
+    final all = [
+      for (final e in _records['individuals']!.entries.toList().reversed)
+        LoanParty(
+          id: e.key,
+          name: FxCalc.borrower(
+            first: '${e.value['firstname'] ?? ''}',
+            last: '${e.value['lastname'] ?? ''}',
+          ),
+          line: '${e.value['mobile'] ?? ''}',
+          face: e.value['avatar'] is String
+              ? e.value['avatar'] as String
+              : null,
+        ),
+      for (final p in _backers)
+        LoanParty(id: p.id, name: p.name, line: p.mobile),
+    ];
+    return [
+      for (final p in all)
+        if (q.isEmpty || bare(p.name).contains(q) || bare(p.line).contains(q))
+          p,
+    ];
   }
 
   // Money in and out of each vault through 2026, in yuan.
@@ -1220,6 +1718,35 @@ class DemoFinaxt {
         ),
     ];
   }
+}
+
+/// The demo's book as the server a borrower is saved to.
+class _DemoWire extends BorrowerWire {
+  const _DemoWire();
+
+  @override
+  Future<void> create(
+    DBTable table,
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (DemoHr.limited) throw AppwriteException('Not allowed', 401);
+    DemoFinaxt._keep(table, id, data);
+  }
+
+  @override
+  Future<bool?> there(DBTable table, String id) async =>
+      DemoFinaxt._records[table.$id]!.containsKey(id);
+
+  @override
+  Future<String> accountNumber(DBTable accounts, String? prefix) =>
+      FinaxtAccountNumberGenerator(
+        institutionPrefix: prefix ?? '402',
+      ).generateUnique(
+        exists: (candidate) async =>
+            DemoFinaxt._records['accounts']!.containsKey(candidate),
+      );
 }
 
 /// One installment as the demo keeps it: what it comes to, and what
@@ -1458,7 +1985,8 @@ class _Seed {
     account: account,
     accountId: accountId ?? 'a$id',
     company: firm.isNotEmpty,
-    mobile: mobile,
+    face: DemoFinaxt._faces[accountId],
+    mobile: mobile ?? DemoFinaxt._mobiles[accountId],
     // What the form left empty is empty here too.
     principal: draft == null ? principal : draft!.principal,
     rate: draft == null ? rate : draft!.rate,

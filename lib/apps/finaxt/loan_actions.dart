@@ -1,12 +1,12 @@
 // What the phone may do to a loan: approve one that is pending; choose
 // the vault of an approved one, take or waive its two fees and pay it
-// out; and record a repayment. All of it touches real money, so each
-// looks at the loan again just before it acts, acts once, and never
-// tries again on its own.
+// out; record a repayment; and terminate it. All of it touches real
+// money, so each looks at the loan again just before it acts, acts
+// once, and never tries again on its own.
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:appwrite/appwrite.dart' show ID;
+import 'package:appwrite/appwrite.dart' show AppwriteException, ID;
 import 'package:elvendb/apis/core.dart';
 import 'package:elvendb/apps/finaxt/data.dart';
 import 'package:elvendb/apps/finaxt/keys.dart';
@@ -14,6 +14,7 @@ import 'package:elvendb/apps/finaxt/money_repo.dart';
 import 'package:elvendb/config/environment.dart';
 import 'package:elvendb/dev/demo.dart';
 import 'package:elvendb/dev/demo_finaxt.dart';
+import 'package:elvendb/dev/demo_hr.dart';
 
 /// How a payment, a fee or a payout ended.
 enum PayState {
@@ -111,6 +112,31 @@ enum VaultState {
   /// This person may not choose it after all.
   denied,
   failed,
+}
+
+/// How terminating a loan ended.
+enum EndState {
+  done,
+
+  /// Someone else terminated it first. Nothing is wrong.
+  already,
+
+  /// Not sent: the loan has been rejected or put away since.
+  moved,
+
+  /// This person may not terminate it after all.
+  denied,
+
+  /// Not sent: the loan could not be looked at again just now, or
+  /// another write is still going.
+  unsent,
+
+  /// Sent, and the server said no.
+  refused,
+
+  /// Sent, and no answer came back; the loan read again does not say
+  /// it is terminated, or could not be read.
+  unknown,
 }
 
 class LoanActions {
@@ -510,5 +536,124 @@ class LoanActions {
     } catch (_) {
       return ApproveState.failed;
     }
+  }
+
+  /// What a loan read again as [status] says about terminating it: an
+  /// ending when nothing is to be sent, null to go ahead.
+  static EndState? endGuard(String status, {required bool terminator}) {
+    if (!terminator) return EndState.denied;
+    if (status == 'terminated') return EndState.already;
+    if (FxPay.closed(status)) return EndState.moved;
+    return null;
+  }
+
+  /// Terminates [loan]: its status alone, as the desktop's Terminate
+  /// does. Money already paid out or collected stays where it is.
+  static Future<EndState> terminate(Loan loan, {String reason = ''}) async {
+    if (_busy) return EndState.unsent;
+    _busy = true;
+    try {
+      final outcome = await _terminate(loan, reason);
+      // Whatever came back, the loan may not be as the pages have it.
+      if (outcome != EndState.unsent) MoneyRepo.changed();
+      return outcome;
+    } finally {
+      _busy = false;
+    }
+  }
+
+  static Future<EndState> _terminate(Loan loan, String reason) async {
+    if (kDemo) {
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+      if (DemoHr.limited) return EndState.denied;
+      return DemoFinaxt.terminate(loan.id) ? EndState.done : EndState.already;
+    }
+    final status = FxData.l('status');
+    final table = Fx.tableOrNull(Fx.loans);
+    if (status == null || table == null) return EndState.unsent;
+    // Read again just before writing: someone else may have ended it
+    // since the page was read.
+    final String now;
+    try {
+      final fresh = await FxData.loan(loan.id).timeout(_patience);
+      now = FxData.text(fresh.data[status]);
+    } catch (_) {
+      return EndState.unsent;
+    }
+    final stop = endGuard(now, terminator: Fx.may(Fx.terminate));
+    if (stop != null) return stop;
+    // The server ends it where it can: it also clears what was due and
+    // keeps a record. One that cannot yet is given the status alone, as
+    // the desktop does.
+    final said = await _end(loan.id, reason);
+    switch (said) {
+      case 'done':
+        return EndState.done;
+      case 'already':
+        return EndState.already;
+      case 'moved':
+        return EndState.moved;
+      case 'denied':
+        return EndState.denied;
+      case 'refused':
+        return EndState.refused;
+      case null:
+        return _ended(loan.id, status);
+    }
+    try {
+      await Core.instance.tablesDB
+          .updateRow(
+            databaseId: Core.instance.db,
+            tableId: table.$id,
+            rowId: loan.id,
+            data: FxPay.terminated(status),
+          )
+          .timeout(_patience);
+      return EndState.done;
+    } on AppwriteException catch (e) {
+      if (e.code != null) return EndState.refused;
+    } catch (_) {}
+    return _ended(loan.id, status);
+  }
+
+  /// Asks the server to end the loan, once; null when no answer came.
+  static Future<String?> _end(String loanId, String reason) async {
+    final String installId;
+    try {
+      installId = Core.instance.central.getApp(Fx.appId).$id;
+    } catch (_) {
+      return 'old';
+    }
+    try {
+      final res = await Core.instance.functions
+          .createExecution(
+            functionId: Environment.finaxtTransact,
+            body: jsonEncode(
+              FxPay.endBody(
+                installId: installId,
+                loanId: loanId,
+                dbId: Core.instance.db,
+                reason: reason,
+              ),
+            ),
+            xasync: false,
+          )
+          .timeout(_patience);
+      return FxPay.endOf(FxPay.reply(res.responseBody));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// No answer. It is not sent again: the loan is read once more, and
+  /// says.
+  static Future<EndState> _ended(String loanId, String status) async {
+    try {
+      final after = await FxData.loan(loanId).timeout(_patience);
+      if (FxData.text(after.data[status]) == 'terminated') {
+        return EndState.done;
+      }
+    } catch (_) {}
+    return EndState.unknown;
   }
 }

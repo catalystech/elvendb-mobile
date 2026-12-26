@@ -719,4 +719,23 @@ void main() {
       expect(find.text('请填写贷款本金。'), findsOneWidget);
     });
   });
+
+  test('found borrowers come nearest first, and a number reads in fours', () {
+    const found = [
+      LoanParty(id: '4023000011112222', name: 'Zhao Lei', line: 'Li Trading'),
+      LoanParty(id: '4023000033334444', name: 'Anna Li'),
+      LoanParty(id: '4023000055556666', name: 'Li Wei'),
+      LoanParty(id: '4023000077778888', name: 'Chen Bo'),
+    ];
+    expect(
+      [for (final p in LoanForms.nearest(found, 'li')) p.name],
+      ['Li Wei', 'Anna Li', 'Zhao Lei', 'Chen Bo'],
+    );
+    expect(LoanForms.nearest(found, '7777 88').first.name, 'Chen Bo');
+    expect(LoanForms.digits('7777-88'), '777788');
+    expect(LoanForms.digits('77'), isNull);
+    expect(LoanForms.digits('li 77'), isNull);
+    expect(LoanForms.grouped('4023000011112222'), '4023 0000 1111 2222');
+    expect(LoanForms.grouped(''), '');
+  });
 }

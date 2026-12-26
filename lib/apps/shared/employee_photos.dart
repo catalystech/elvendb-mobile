@@ -92,6 +92,11 @@ class EmployeePhotos {
     );
   }
 
+  /// Keeps a picture this phone has just sent up, so that it shows at
+  /// once and is not fetched back.
+  static void keep(String fileId, Uint8List bytes) =>
+      _bytes[fileId] = Future.value(bytes);
+
   /// The picture's bytes. A cell may name the stored file itself, or the
   /// row that describes it: when the first is not there, the second is
   /// tried.

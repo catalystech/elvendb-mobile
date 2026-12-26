@@ -2336,5 +2336,148 @@
         "type": "String"
       }
     }
-  }
+  },
+  "finMore": "More",
+  "finTerminate": "Terminate loan",
+  "finTerminateSub": "End it in the books",
+  "finTerminateTitle": "Terminate this loan?",
+  "finTerminateEnds": "The loan is closed for good. This cannot be undone.",
+  "finTerminateKeeps": "Money already paid out or paid back stays as it is. Nothing is refunded.",
+  "finTerminateFinal": "Unpaid installments stay on record and stop falling overdue.",
+  "finTerminateDo": "Terminate",
+  "finTerminatedTitle": "Loan terminated",
+  "finTerminatedNote": "It no longer appears in the lists of loans or in search. This page stays open until you leave it.",
+  "finTerminateAlreadyTitle": "Already terminated",
+  "finTerminateAlready": "Someone else terminated this loan first. Nothing was changed.",
+  "finTerminateMoved": "It has been rejected or archived since, so there is nothing to terminate.",
+  "finTerminateDeniedTitle": "Not terminated",
+  "finTerminateDenied": "Your role may not terminate loans.",
+  "finTerminateUnsent": "The loan could not be checked just now, so nothing was sent. Try again in a moment.",
+  "finTerminateRefusedTitle": "The server did not terminate it",
+  "finTerminateRefused": "The loan is as it was. Your role may not be allowed to change it.",
+  "finTerminateUnknownTitle": "Not known whether it was terminated",
+  "finTerminateUnknown": "No answer came back, and the loan read again does not say it is terminated. Check the loan before trying again.",
+  "finNewBorrower": "New borrower",
+  "finNewBorrowerSub": "A person or a company",
+  "finNewPerson": "New person",
+  "finNewPersonSub": "Someone who is not on the list yet",
+  "finKindPerson": "Person",
+  "finKindCompany": "Company",
+  "finNamelessPerson": "New person",
+  "finNamelessCompany": "New company",
+  "finPhoto": "Photo",
+  "finAddPhoto": "Add a photo",
+  "finChangePhoto": "Change photo",
+  "finAddPhotoHint": "Tap to add a photo",
+  "finChangePhotoHint": "Tap to change the photo",
+  "finRemovePhoto": "Remove photo",
+  "finFirstName": "First name",
+  "finLastName": "Last name",
+  "finMobile": "Mobile",
+  "finGender": "Gender",
+  "finBirthDate": "Date of birth",
+  "finIdType": "ID type",
+  "finIdNumber": "ID number",
+  "finAddress": "Address",
+  "finCountry": "Country",
+  "finCompanyName": "Company name",
+  "finOwner": "Owner",
+  "finMoreDetails": "More details",
+  "finAccountName": "Account name",
+  "finAccountType": "Account type",
+  "finCurrency": "Currency",
+  "finAccountNote": "Loans are made to this account. It gets its number when it is saved.",
+  "finAddBorrower": "Add borrower",
+  "finAddPerson": "Add person",
+  "finSaveAccount": "Save account",
+  "finBorrowerAdded": "Borrower added",
+  "finPersonAdded": "Person added",
+  "finBorrowerRefused": "The server did not take this. Check what you entered and try again.",
+  "finBorrowerUnknownTitle": "It may not have been saved",
+  "finBorrowerUnknown": "No answer came back, and {name} could not be found just now. Saving again is safe: nobody is added twice.",
+  "@finBorrowerUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finHolderSaved": "{name} is saved, but the account is not yet. Check the account below and save again. {name} will not be added twice.",
+  "@finHolderSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finAccountRefused": "The server did not take the account.",
+  "finAccountUnknown": "No answer came back about the account. Saving again is safe.",
+  "finAccountUnsent": "A number for the account could not be found just now. Try again in a moment.",
+  "finLeaveNoAccountTitle": "Leave without an account?",
+  "finLeaveNoAccount": "{name} is saved but has no account, so cannot be lent to yet. An account can be added for them on the desktop.",
+  "@finLeaveNoAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finLeaveAnyway": "Leave",
+  "finBorrowerDesktop": "{name} can only be filled in on the desktop, so this borrower has to be added there.",
+  "@finBorrowerDesktop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finNeedName": "Enter a name",
+  "finNeedCompanyName": "Enter the company's name",
+  "finBadEmail": "This does not look like an email address",
+  "finBadDay": "Enter the whole date",
+  "finCodeLoanClosed": "This loan is closed. Nothing more can be paid on it.",
+  "finTerminateWhy": "Reason (optional)",
+  "finSearchBorrower": "Name, mobile or account number",
+  "finHoldersAll": "All",
+  "finHoldersPeople": "People",
+  "finHoldersCompanies": "Companies",
+  "finNoAccountYet": "No account yet",
+  "finAccountsCount": "{n, plural, =1{1 account} other{{n} accounts}}",
+  "@finAccountsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finLoansCount": "{n, plural, =1{1 loan} other{{n} loans}}",
+  "@finLoansCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "finOpenAccount": "Open account",
+  "finNewAccountFor": "New account for {name}",
+  "@finNewAccountFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finOwnerIs": "Owner {name}",
+  "@finOwnerIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finNobodyFound": "No borrower found",
+  "finNobodyFoundSub": "Try another name, mobile or account number.",
+  "finNobodyFoundAdd": "Try another name, mobile or account number, or add them as a new borrower.",
+  "finNewAccount": "New account",
+  "finAccountOpened": "Account opened"
 }
